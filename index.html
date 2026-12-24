@@ -1553,6 +1553,30 @@
         .watch-footer-actions { order: 3; }
         .ask-stepper > .ask-step-value { font-size: 1.6rem; margin-bottom: 8px; }
         #sleepBtn { order: 0 !important; }
+
+        /* ===== Added: Day Plan and glimpses ===== */
+        .plan-title { font-size: 1.15rem; font-weight: 700; }
+        .plan-bar { height: 22px; }
+        .plan-row { padding: 14px 0; border-bottom: 1px solid var(--border-subtle); }
+        .plan-row:first-child { padding-top: 0; }
+        .plan-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .plan-name { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .plan-tick { color: var(--accent-green); font-weight: 800; }
+        .plan-edit { display: flex; align-items: center; gap: 8px; }
+        .plan-edit label { display: flex; align-items: center; gap: 5px; color: var(--text-secondary); font-size: 0.85rem; }
+        .plan-edit input { width: 58px; min-height: 44px; text-align: center; font-size: 1rem; font-weight: 700; color: var(--text-primary); background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; }
+        .plan-step { width: 48px; min-height: 44px; font-size: 1.3rem; background: var(--bg-item); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .plan-done { font-size: 0.82rem; color: var(--text-secondary); margin: 8px 0 5px; }
+        .plan-row .progress-bar-bg { margin-bottom: 0; }
+        #planView details summary { cursor: pointer; font-weight: 700; }
+        #planOptions { margin-top: 14px; }
+        .plan-opt { flex: 1; min-width: 0; }
+        .glance { display: flex; flex-direction: column; gap: 7px; font-size: 0.92rem; text-align: left; }
+        .glance-row { display: flex; gap: 8px; align-items: baseline; color: var(--text-secondary); }
+        .glance-row.hit, .glance-row.focus { color: var(--text-primary); }
+        .glance-row.focus { font-weight: 700; }
+        .glance-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .glance-val { white-space: nowrap; }
     </style>
 </head>
 <body>
@@ -1567,6 +1591,7 @@
         <div class="header-right">
             <button class="header-action-btn" id="watchNavBtn" onclick="openWatchView()" title="Switch to Galaxy Watch Ultra View">⌚ Watch</button>
             <button class="header-action-btn" id="analyticsNavBtn" onclick="openAnalytics()" title="Open Daily, Weekly & Monthly Charts">📈 Analytics</button>
+            <button class="header-action-btn" id="planNavBtn" onclick="openPlan()" title="Plan today or tomorrow">🗓️ Day Plan</button>
             <button class="header-action-btn" id="notifToggleBtn" onclick="toggleNotifications()" title="Toggle Goal & Summary Alerts">🔕 Alerts Off</button>
             <button class="header-action-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / OLED / Light / Auto">🌙 Dark</button>
             <button class="header-action-btn" onclick="openSettingsModal()" title="Daily Summary & Auto-Dark Settings">⚙️</button>
@@ -1675,6 +1700,22 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- DAY PLAN PAGE (Separate View) -->
+    <div id="planView" class="hidden-view">
+        <div class="analytics-page-bar">
+            <button class="btn-back" onclick="closePlan()">← Back to Dashboard</button>
+            <div class="range-tabs" id="planTabs"></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div><div class="plan-title" id="planTitle"></div><div class="stat-label" id="planState"></div></div></div>
+            <div class="stacked-bar-label"><strong id="planTotal"></strong><strong id="planLeft"></strong></div>
+            <div class="stacked-bar plan-bar" id="planBar"></div>
+            <div class="backup-actions" id="planCopy"></div>
+        </div>
+        <div class="card"><div id="planRows"></div></div>
+        <details class="card"><summary>☀️ Morning activities & timer check</summary><div id="planOptions"></div></details>
     </div>
 
     <!-- DEDICATED ANALYTICS PAGE (Separate View) -->
@@ -1798,6 +1839,13 @@
         <div class="setting-group">
             <div class="setting-row"><strong>🔐 Private Sync</strong></div>
             <div id="syncBox"></div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-row"><strong>📅 Sunday Weekly Report</strong><input type="checkbox" id="setWeeklyEnabled"></div>
+            <div class="setting-row"><label for="setWeeklyTime">Report time:</label><input type="time" id="setWeeklyTime" value="21:00"></div>
+            <div class="setting-row"><button class="btn-backup" onclick="showWeeklyNow()">Show this week now</button></div>
+            <div class="setting-help">If the tracker is closed at that time, the report opens the next time you open it.</div>
         </div>
 
         <div class="setting-group">
@@ -1933,6 +1981,8 @@
         autoThemeEnd: '06:00',
         usualSleep: '22:30',
         usualWake: '05:30',
+        weeklyEnabled: true,
+        weeklyTime: '21:00',
         keepAwakeSec: 60,
         vibrate: true,
         watchOrder: 'frequent'
@@ -1951,6 +2001,14 @@
         return /^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : COLORS[Math.abs(idx || 0) % COLORS.length];
     }
 
+    // Optional per-activity choices (kept only when set)
+    function habitExtras(h) {
+        const x = {};
+        if (typeof h.morning === 'boolean') x.morning = h.morning;
+        if (typeof h.checkMin === 'number' || h.checkMin === null) x.checkMin = h.checkMin;
+        return x;
+    }
+
     function normalizeHabits(list) {
         if (!Array.isArray(list)) return JSON.parse(JSON.stringify(DEFAULT_HABITS));
         return list.filter(h => h && Number(h.id) > 0).map((h, idx) => ({
@@ -1959,6 +2017,7 @@
             logged: Math.max(0, Number(h.logged) || 0),
             target: Math.max(0, Number(h.target) || 0),
             color: cleanColor(h.color, idx),
+            ...habitExtras(h),
             tags: Array.isArray(h.tags)
                 ? h.tags.map(t => String(t).trim()).filter(Boolean)
                 : (DEFAULT_TAGS_BY_ID[h.id] ? [...DEFAULT_TAGS_BY_ID[h.id]] : [])
@@ -2038,6 +2097,7 @@
         const saved = safeJsonParse(localStorage.getItem(STORE_KEY), null);
         if (saved && saved.v === 6 && saved.habits && saved.days && saved.active && saved.timer) {
             if (!Array.isArray(saved.recent)) saved.recent = [];
+            if (!saved.prefs) saved.prefs = { checkMin: 45, at: 1 };
             return saved;
         }
         // First run of this version: carry over whatever the old version had on this device
@@ -2047,7 +2107,7 @@
         const savedDate = localStorage.getItem(OLD.date);
         const date = isDateKey(savedDate || '') ? savedDate : getLocalDateKey();
         const at = Number(localStorage.getItem(OLD.habitsAt)) || 1;
-        const s = { v: 6, habits: habitsToMap(oldHabits, 1), days: {}, active: { date, at: 1 }, timer: emptyTimer(), recent: [] };
+        const s = { v: 6, habits: habitsToMap(oldHabits, 1), days: {}, active: { date, at: 1 }, timer: emptyTimer(), prefs: { checkMin: 45, at: 1 }, recent: [] };
         Object.entries(oldHistory).forEach(([k, snap]) => {
             if (isDateKey(k) && snap && snap.habits) s.days[k] = dayFromSnapshot(snap);
         });
@@ -2097,9 +2157,12 @@
         const day = store.days[dayKey];
         if (!day) return;
         const meta = {};
-        liveConfig().forEach(h => { meta[h.id] = { name: h.name, target: h.target, color: h.color, tags: h.tags, order: h.order }; });
+        liveConfig().forEach(h => { 
+            meta[h.id] = { name: h.name, target: plannedTarget(dayKey, h), color: h.color, tags: h.tags, order: h.order };
+            if (h.target > 0 && !meta[h.id].target) meta[h.id].rest = true;   // planned day off
+        });
         day.meta = meta;
-        day.metaAt = Math.max(day.metaAt || 0, ...Object.values(store.habits).map(h => h.at || 0));
+        day.metaAt = Math.max(day.metaAt || 0, day.planAt || 0, ...Object.values(store.habits).map(h => h.at || 0));
     }
 
     function ensureDay(dayKey) {
@@ -2154,14 +2217,15 @@
     function derive() {
         const active = store.active.date;
         habits = liveConfig().map(h => ({
-            id: h.id, name: h.name, target: h.target, color: h.color, tags: [...(h.tags || [])], logged: minutesOn(active, h.id)
+            id: h.id, name: h.name, target: plannedTarget(active, h), rest: h.target > 0 && !plannedTarget(active, h), color: h.color, tags: [...(h.tags || [])], logged: minutesOn(active, h.id)
         }));
         historyData = {};
         Object.keys(store.days).forEach(k => {
             const day = store.days[k];
+            if (k > active && !Object.keys(day.by).length) return;   // only planned so far
             const list = Object.entries(day.meta)
                 .sort((a, b) => (a[1].order || 0) - (b[1].order || 0))
-                .map(([id, m]) => ({ id: Number(id), name: m.name, target: m.target || 0, color: cleanColor(m.color, Number(id)), tags: m.tags || [], logged: minutesOn(k, id) }));
+                .map(([id, m]) => ({ id: Number(id), name: m.name, target: m.target || 0, rest: !!m.rest, color: cleanColor(m.color, Number(id)), tags: m.tags || [], logged: minutesOn(k, id) }));
             Object.keys(day.by).forEach(id => {
                 const h = store.habits[id];
                 if (!day.meta[id] && h && !h.deleted) {
@@ -2190,7 +2254,7 @@
         opSink = null;
         commit();
         if (plain) { showToast(label); return; }
-        showToast(label, () => {
+        const undo = () => {
             ops.slice().reverse().forEach(op => writeMinutes(op.day, op.id, -op.delta));
             if (store.active.date !== before.active.date) setActiveDate(before.active.date);
             if (JSON.stringify(store.timer) !== JSON.stringify(before.timer)) {
@@ -2206,7 +2270,9 @@
             commit();
             buzz('tap');
             showToast('↩ Undone');
-        });
+        };
+        showToast(label, undo);
+        return undo;
     }
 
     // =========================================================
@@ -2260,8 +2326,10 @@
                 });
             });
             const metaNewer = !c || (day.metaAt || 0) > (c.metaAt || 0);
-            if (Object.keys(by).length || metaNewer) {
+            const planNewer = (day.planAt || 0) > ((c && c.planAt) || 0);
+            if (Object.keys(by).length || metaNewer || planNewer) {
                 out[k] = { by };
+                if (planNewer) Object.assign(out[k], { plan: JSON.stringify(day.plan || null), planAt: day.planAt });
                 if (metaNewer) Object.assign(out[k], { meta: JSON.stringify(day.meta), metaAt: day.metaAt || 0 });
             }
         });
@@ -2283,6 +2351,7 @@
             const c = cloud.days[k] || (cloud.days[k] = { by: {}, metaAt: 0 });
             Object.entries(d.by).forEach(([id, parts]) => { c.by[id] = { ...(c.by[id] || {}), ...parts }; });
             if (d.meta) c.metaAt = d.metaAt;
+            if (d.planAt) c.planAt = d.planAt;
         });
         Object.entries(months).forEach(([m, days]) => jobs.push(fb.setDoc(ref('months', m), { days }, { merge: true })));
 
@@ -2301,6 +2370,11 @@
         if (!cloud.timer || store.timer.at > cloud.timer) {
             cloud.timer = store.timer.at;
             jobs.push(fb.setDoc(ref('main', 'timer'), { ...store.timer }));
+        }
+
+        if (store.prefs.at > (cloud.prefs || 0)) {
+            cloud.prefs = store.prefs.at;
+            jobs.push(fb.setDoc(ref('main', 'prefs'), { ...store.prefs }));
         }
 
         jobs.forEach(job => {
@@ -2327,7 +2401,7 @@
             Object.entries((d.data() || {}).days || {}).forEach(([k, cd]) => {
                 if (!isDateKey(k) || !cd) return;
                 const by = cd.by || {};
-                fresh[k] = { by, metaAt: cd.metaAt || 0 };
+                fresh[k] = { by, metaAt: cd.metaAt || 0, planAt: cd.planAt || 0 };
                 const day = store.days[k] || (store.days[k] = { meta: {}, metaAt: 0, by: {} });
                 Object.entries(by).forEach(([id, parts]) => {
                     const mine = day.by[id] || (day.by[id] = {});
@@ -2338,6 +2412,10 @@
                         else mine[p] = Math.max(Number(mine[p]) || 0, n);
                     });
                 });
+                if ((cd.planAt || 0) > (day.planAt || 0)) {
+                    day.plan = safeJsonParse(cd.plan, null);
+                    day.planAt = cd.planAt;
+                }
                 if ((cd.metaAt || 0) > (day.metaAt || 0) && cd.meta) {
                     day.meta = safeJsonParse(cd.meta, day.meta) || {};
                     day.metaAt = cd.metaAt;
@@ -2354,6 +2432,8 @@
         cloud.config = {};
         cloud.state = got.state ? got.state.at : null;
         cloud.timer = got.timer ? got.timer.at : null;
+        cloud.prefs = got.prefs ? got.prefs.at : 0;
+        if (got.prefs && got.prefs.at > store.prefs.at) store.prefs = { checkMin: Math.max(0, Number(got.prefs.checkMin) || 0), at: got.prefs.at };
 
         if (got.config && got.config.habits) {
             if (joining) store.habits = {};
@@ -2364,7 +2444,7 @@
                 if (!mine || (h.at || 0) > (mine.at || 0)) {
                     store.habits[h.id] = {
                         id: Number(h.id), name: String(h.name || 'Activity'), target: Math.max(0, Number(h.target) || 0), color: cleanColor(h.color, i),
-                        tags: Array.isArray(h.tags) ? h.tags.map(String) : [], order: Number(h.order) || 0, deleted: !!h.deleted, at: h.at || 1
+                        tags: Array.isArray(h.tags) ? h.tags.map(String) : [], order: Number(h.order) || 0, deleted: !!h.deleted, at: h.at || 1, ...habitExtras(h)
                     };
                 }
             });
@@ -2388,7 +2468,7 @@
             const t = got.timer;
             store.timer = {
                 isRunning: !!(t.isRunning && t.startTime), startTime: t.startTime || null, accumulatedMs: Number(t.accumulatedMs) || 0,
-                selectedHabitId: Number(t.selectedHabitId) || null, sid: String(t.sid || randomText(8)), at: t.at
+                selectedHabitId: Number(t.selectedHabitId) || null, sid: String(t.sid || randomText(8)), confirmedAt: Number(t.confirmedAt) || 0, at: t.at
             };
         }
         if (store.joining) delete store.joining;
@@ -2398,7 +2478,7 @@
         saveStore();
         derive();
         const el = document.activeElement;
-        if (el && el.matches && el.matches('#habitList input')) renderWaiting = true;  // never interrupt typing
+        if (el && el.matches && el.matches('#habitList input, #planRows input')) renderWaiting = true;  // never interrupt typing
         else renderAll();
         restoreTimerState();
         if (askOpen && askOpen.closeIf && askOpen.closeIf()) closeAsk(null);
@@ -2635,7 +2715,7 @@
         done(value);
     }
 
-    function askDialog({ title, text = '', big = '', body = null, buttons, closeIf = null }) {
+    function askDialog({ title, text = '', big = '', body = null, buttons, closeIf = null, expires = 0 }) {
         if (askOpen) closeAsk(null);
         const card = document.getElementById('askCard');
         card.innerHTML = '';
@@ -2662,7 +2742,7 @@
         const back = document.getElementById('askBackdrop');
         back.classList.remove('hidden-view');
         back.scrollTop = 0;
-        return new Promise(resolve => { askOpen = { resolve, closeIf }; });
+        return new Promise(resolve => { askOpen = { resolve, closeIf, until: expires ? Date.now() + expires : 0 }; });
     }
 
     function stepper(label, get, change, steps) {
@@ -3040,7 +3120,10 @@
 
     function checkScheduledTasks() {
         updateDateBadge();
+        if (askOpen && ((askOpen.until && Date.now() > askOpen.until) || (askOpen.closeIf && askOpen.closeIf()))) closeAsk(null);
         checkNewMorning();
+        checkRunningTimer();
+        checkWeekly();
 
         if (currentTheme === 'auto') {
             applyTheme('auto');
@@ -3076,6 +3159,8 @@
         document.getElementById('setAutoNightTheme').value = appSettings.autoThemeNightMode || 'oled';
         document.getElementById('setAutoStart').value = appSettings.autoThemeStart || '18:30';
         document.getElementById('setAutoEnd').value = appSettings.autoThemeEnd || '06:00';
+        document.getElementById('setWeeklyEnabled').checked = !!appSettings.weeklyEnabled;
+        document.getElementById('setWeeklyTime').value = appSettings.weeklyTime;
         document.getElementById('setUsualSleep').value = appSettings.usualSleep;
         document.getElementById('setUsualWake').value = appSettings.usualWake;
         renderSyncBox();
@@ -3089,6 +3174,8 @@
     function saveAppSettings() {
         appSettings = {
             ...appSettings,
+            weeklyEnabled: document.getElementById('setWeeklyEnabled').checked,
+            weeklyTime: document.getElementById('setWeeklyTime').value || '21:00',
             usualSleep: document.getElementById('setUsualSleep').value || '22:30',
             usualWake: document.getElementById('setUsualWake').value || '05:30',
             dailySummaryEnabled: document.getElementById('setDailySummaryEnabled').checked,
@@ -3118,6 +3205,7 @@
                 logged: h.logged || 0,
                 target: h.target || 0,
                 color: h.color || '#3b82f6',
+                rest: !!h.rest,
                 tags: Array.isArray(h.tags) ? [...h.tags] : []
             };
         });
@@ -3180,6 +3268,11 @@
 
     function calculateHabitStreak(habit, liveHistory) {
         const anchorKey = getActiveDateKey();
+        // A planned day off neither adds to a streak nor breaks it
+        const isRest = (snap) => {
+            const e = snap && snap.habits && snap.habits[String(habit.id)];
+            return !!(e && e.rest && !e.logged);
+        };
         const isHit = (snap) => {
             if (!snap || !snap.habits) return false;
             const entry = snap.habits[String(habit.id)] || Object.values(snap.habits).find(x => x.name === habit.name);
@@ -3197,6 +3290,8 @@
             const key = getLocalDateKey(cursor);
             if (isHit(liveHistory[key])) {
                 streak++;
+                cursor.setDate(cursor.getDate() - 1);
+            } else if (isRest(liveHistory[key])) {
                 cursor.setDate(cursor.getDate() - 1);
             } else {
                 break;
@@ -3241,7 +3336,14 @@
     }
 
     // Most-used activities (last 14 days) first; fixed while the screen is open so tiles don't jump
+    // Morning activities stay on top until they are done
     function watchOrdered() {
+        const top = h => isMorning(h.id) && h.target > 0 && h.logged < h.target;
+        const list = watchBaseOrder();
+        return [...list.filter(top), ...list.filter(h => !top(h))];
+    }
+
+    function watchBaseOrder() {
         if (appSettings.watchOrder !== 'frequent') return habits;
         if (!watchOrderIds) {
             const from = addDaysToDateKey(getActiveDateKey(), -14);
@@ -3289,7 +3391,7 @@
                     <div class="watch-tile">
                         <button class="watch-play" style="background-color:${running ? '#f59e0b' : h.color}" onclick="tapPlay(${h.id})" aria-label="Start ${escapeAttr(h.name)}">${running ? '❚❚' : '▶'}</button>
                         <button class="watch-tile-body" onclick="toggleWatchTile(${h.id})">
-                            <span class="watch-habit-name">${escapeAttr(h.name)}</span>
+                            <span class="watch-habit-name">${isMorning(h.id) && !done && h.target > 0 ? '☀️ ' : ''}${escapeAttr(h.name)}</span>
                             <span class="watch-habit-time"><strong>${formatDuration(h.logged)}</strong>${isOpen ? '' : ` / ${formatDuration(h.target)}`}</span>
                             <span class="watch-progress-bg"><span class="watch-progress-fill" style="width:${pct}%; background-color:${done ? '#10b981' : h.color}"></span></span>
                         </button>
@@ -3384,7 +3486,7 @@
                 releaseScreen();
             } else {
                 restoreTimerState();
-                checkScheduledTasks();
+                setTimeout(checkScheduledTasks, 1500);
                 keepScreenOn();
                 if (syncKey && syncError) connectCloud();
                 setTimeout(checkNewMorning, 4000);
@@ -3432,6 +3534,8 @@
         if (!document.getElementById('analyticsView').classList.contains('hidden-view')) {
             renderAnalyticsPage();
         }
+        document.getElementById('planNavBtn').textContent = planFor(getActiveDateKey()) ? '🗓️ Day Plan ✓' : '🗓️ Day Plan';
+        if (!document.getElementById('planView').classList.contains('hidden-view')) renderPlan();
         if (isWatchViewActive) {
             renderWatchView();
         }
@@ -4105,6 +4209,359 @@
         }).join('');
     }
 
+    // =========================================================
+    // DAY PLAN: the time planned for a day simply becomes that day's targets.
+    // No plan for a day = the usual targets are the plan.
+    // =========================================================
+    let planDate = null;
+
+    function planFor(dayKey) {
+        const d = store.days[dayKey];
+        return d && d.plan ? d.plan : null;
+    }
+
+    function plannedTarget(dayKey, h) {
+        const p = planFor(dayKey);
+        return p && p[h.id] !== undefined ? p[h.id] : h.target;
+    }
+
+    // What a day's targets are or were: finished days use what was frozen with them
+    function targetsOf(dayKey) {
+        const day = store.days[dayKey];
+        const frozen = day && dayKey < getActiveDateKey() ? day.meta : null;
+        const out = {};
+        liveConfig().forEach(h => { out[h.id] = frozen && frozen[h.id] ? frozen[h.id].target : plannedTarget(dayKey, h); });
+        return out;
+    }
+
+    function setPlan(dayKey, plan) {
+        const day = store.days[dayKey] || (store.days[dayKey] = { meta: {}, metaAt: 0, by: {} });
+        day.plan = plan ? { ...plan } : null;
+        day.planAt = nextAt(day.planAt);
+        if (dayKey === getActiveDateKey()) refreshDayMeta(dayKey);
+    }
+
+    function changePlan(dayKey, plan, label) {
+        const old = planFor(dayKey);
+        const before = old ? { ...old } : null;
+        setPlan(dayKey, plan);
+        commit();
+        showToast(label, () => { setPlan(dayKey, before); commit(); showToast('↩ Undone'); });
+    }
+
+    function openPlan(dayKey) {
+        planDate = dayKey || (new Date().getHours() >= 18 ? addDaysToDateKey(getActiveDateKey(), 1) : getActiveDateKey());
+        if (planDate > addDaysToDateKey(getLocalDateKey(), 1)) planDate = getActiveDateKey();
+        document.getElementById('dashboardView').classList.add('hidden-view');
+        document.getElementById('analyticsView').classList.add('hidden-view');
+        document.getElementById('planView').classList.remove('hidden-view');
+        renderPlan();
+        window.scrollTo({ top: 0 });
+    }
+
+    function closePlan() {
+        document.getElementById('planView').classList.add('hidden-view');
+        document.getElementById('dashboardView').classList.remove('hidden-view');
+        window.scrollTo({ top: 0 });
+    }
+
+    function planDay(dayKey) { planDate = dayKey; renderPlan(); }
+
+    function dayLabel(k, long = false) {
+        return parseDateKey(k).toLocaleDateString('en-US', long ? { weekday: 'long', month: 'short', day: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function setPlanMinutes(id, mins) {
+        const plan = targetsOf(planDate);
+        plan[id] = Math.max(0, Math.min(1440, Math.round(Number(mins)) || 0));
+        setPlan(planDate, plan);
+        commit();
+    }
+
+    function stepPlan(id, delta) { setPlanMinutes(id, targetsOf(planDate)[id] + delta); }
+
+    function typePlan(id) {
+        const v = x => Math.max(0, parseInt(document.getElementById(`plan-${x}-${id}`).value) || 0);
+        setPlanMinutes(id, v('h') * 60 + v('m'));
+    }
+
+    function copyPlan(daysBack) {
+        const from = addDaysToDateKey(planDate, -daysBack);
+        changePlan(planDate, targetsOf(from), `Copied from ${dayLabel(from)}`);
+    }
+
+    function clearPlan() { changePlan(planDate, null, 'Usual targets are back'); }
+
+    function setMorning(id, on) { editHabit(id, { morning: on }); commit(); }
+    function setHabitCheck(id, val) { editHabit(id, { checkMin: val === '' ? null : Number(val) }); commit(); }
+    function setDefaultCheck(val) {
+        store.prefs = { ...store.prefs, checkMin: Number(val), at: nextAt(store.prefs.at) };
+        commit();
+    }
+
+    // Newspaper and workout start as morning activities; any can be switched on or off
+    function isMorning(id) {
+        const h = store.habits[id];
+        if (!h) return false;
+        return typeof h.morning === 'boolean' ? h.morning : (h.id === 2 || h.id === 4);
+    }
+
+    function renderPlan() {
+        const active = getActiveDateKey();
+        const next = addDaysToDateKey(active, 1);
+        if (planDate !== next) planDate = active;
+        const isActive = planDate === active;
+        const plan = planFor(planDate);
+        const targets = targetsOf(planDate);
+        const list = liveConfig();
+        const total = list.reduce((s, h) => s + targets[h.id], 0);
+        const left = 1440 - total;
+
+        document.getElementById('planTabs').innerHTML = [active, next].map(k =>
+            `<button class="range-tab ${k === planDate ? 'active' : ''}" onclick="planDay('${k}')">${dayLabel(k)}</button>`).join('');
+        document.getElementById('planTitle').textContent = `🗓️ ${dayLabel(planDate, true)}`;
+        document.getElementById('planState').textContent = plan ? 'Own plan for this day' : 'Following your usual targets';
+
+        const back = addDaysToDateKey(planDate, -7);
+        document.getElementById('planCopy').innerHTML = `
+            <button class="btn-backup" onclick="copyPlan(1)">Same as ${dayLabel(addDaysToDateKey(planDate, -1)).split(',')[0]}</button>
+            ${store.days[back] && Object.keys(store.days[back].meta).length ? `<button class="btn-backup" onclick="copyPlan(7)">Same as last ${dayLabel(back).split(',')[0]}</button>` : ''}
+            ${plan ? '<button class="btn-backup" onclick="clearPlan()">Usual targets</button>' : ''}`;
+
+        const denom = Math.max(1440, total);
+        document.getElementById('planBar').innerHTML = list.map(h => targets[h.id]
+            ? `<div class="stacked-segment" style="width:${(targets[h.id] / denom) * 100}%; background-color:${h.color}" title="${escapeAttr(h.name)}: ${formatDuration(targets[h.id])}"></div>` : '').join('');
+        document.getElementById('planTotal').textContent = `${formatDuration(total)} planned`;
+        const leftEl = document.getElementById('planLeft');
+        leftEl.textContent = left > 0 ? `${formatDuration(left)} free` : left === 0 ? 'Full 24 hours planned ✓' : `⚠️ ${formatDuration(-left)} over 24 hours`;
+        leftEl.style.color = left < 0 ? 'var(--accent-red)' : left === 0 ? 'var(--accent-green)' : '';
+
+        document.getElementById('planRows').innerHTML = list.map(h => {
+            const t = targets[h.id];
+            const done = isActive ? minutesOn(active, h.id) : 0;
+            const hit = isActive && t > 0 && done >= t;
+            return `
+                <div class="plan-row ${hit ? 'hit' : ''}">
+                    <div class="plan-name"><span class="dot" style="background-color:${h.color}"></span><strong>${escapeAttr(h.name)}</strong>${hit ? '<span class="plan-tick">✓</span>' : ''}</div>
+                    <div class="plan-edit">
+                        <button class="plan-step" onclick="stepPlan(${h.id}, -15)" aria-label="15 minutes less">−</button>
+                        <label><input type="number" inputmode="numeric" min="0" max="24" id="plan-h-${h.id}" value="${Math.floor(t / 60)}" onfocus="this.select()" onchange="typePlan(${h.id})">h</label>
+                        <label><input type="number" inputmode="numeric" min="0" max="59" id="plan-m-${h.id}" value="${t % 60}" onfocus="this.select()" onchange="typePlan(${h.id})">m</label>
+                        <button class="plan-step" onclick="stepPlan(${h.id}, 15)" aria-label="15 minutes more">+</button>
+                    </div>
+                    ${isActive ? `<div class="plan-done">Done ${formatDuration(done)}${t ? ` of ${formatDuration(t)}` : ' (no target today)'}</div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${t ? Math.min(100, (done / t) * 100) : 0}%; background-color:${h.color}"></div></div>` : ''}
+                </div>`;
+        }).join('');
+
+        const opts = (chosen, first) => [first, [0, 'Off'], ...[15, 30, 45, 60, 90, 120].map(m => [m, formatDuration(m)])].filter(Boolean)
+            .map(([v, l]) => `<option value="${v}" ${String(v) === String(chosen) ? 'selected' : ''}>${l}</option>`).join('');
+        document.getElementById('planOptions').innerHTML = `
+            <div class="setting-row"><strong>Ask "still on it?" every</strong><select onchange="setDefaultCheck(this.value)">${opts(store.prefs.checkMin)}</select></div>
+            <div class="setting-help" style="margin-bottom:12px;">☀️ = morning activity. It stays on top on the watch until it is done. The time next to it is how often the running timer asks; Sleep is never asked.</div>
+            ${list.map(h => `
+                <div class="setting-row">
+                    <label class="plan-opt"><input type="checkbox" ${isMorning(h.id) ? 'checked' : ''} ${isSleepId(h.id) ? 'disabled' : ''} onchange="setMorning(${h.id}, this.checked)"> ☀️ ${escapeAttr(h.name)}</label>
+                    ${isSleepId(h.id) ? '' : `<select aria-label="Ask every" onchange="setHabitCheck(${h.id}, this.value)">${opts(h.checkMin === undefined || h.checkMin === null ? '' : h.checkMin, ['', 'Default'])}</select>`}
+                </div>`).join('')}`;
+    }
+
+    // Short list used in the night, morning and weekly glimpses
+    function glanceList(rows) {
+        const box = document.createElement('div');
+        box.className = 'glance';
+        box.innerHTML = rows.map(r => `
+            <div class="glance-row ${r.state || ''}"><span class="glance-mark">${r.mark}</span><span class="glance-name">${escapeAttr(r.name)}</span><span class="glance-val">${escapeAttr(r.value)}</span></div>`).join('');
+        return box;
+    }
+
+    function dayGlance(dayKey) {
+        const t = targetsOf(dayKey);
+        return liveConfig().filter(h => t[h.id] > 0 || minutesOn(dayKey, h.id) > 0).map(h => {
+            const done = minutesOn(dayKey, h.id);
+            const hit = done > 0 && done >= t[h.id];
+            return { name: h.name, mark: hit ? '✅' : done > 0 ? '🟡' : '⚪', state: hit ? 'hit' : '', value: t[h.id] ? `${formatDuration(done)} / ${formatDuration(t[h.id])}` : formatDuration(done) };
+        });
+    }
+
+    // After "going to sleep": how the day went, and tomorrow's plan in one tap
+    async function nightGlance(finished, next, undo) {
+        const rows = dayGlance(finished);
+        const hits = rows.filter(r => r.state === 'hit').length;
+        const ready = !!planFor(next);
+        const hadPlan = !!planFor(finished);
+        const name = dayLabel(next).split(',')[0];
+        const pick = await askDialog({
+            title: `🌙 ${dayLabel(finished)}: ${hits} of ${rows.length} done`,
+            text: ready ? `Sleep timer is on. ${name}'s plan is ready.` : `Sleep timer is on. What about ${name}?`,
+            body: glanceList(rows),
+            buttons: [
+                hadPlan && !ready ? { label: `${name}: same plan as today`, value: 'same', kind: 'main' } : { label: ready ? 'Good night' : `${name}: usual targets`, value: null, kind: 'main' },
+                ...(hadPlan && !ready ? [{ label: `${name}: usual targets`, value: null }] : []),
+                ...(isWatchViewActive ? [] : [{ label: `Change ${name}'s plan`, value: 'edit' }]),
+                { label: 'Not sleeping yet', value: 'undo' }
+            ],
+            expires: 10 * 60000,
+            closeIf: () => getActiveDateKey() !== next || !timerState.isRunning
+        });
+        if (pick === 'undo') undo();
+        if (pick === 'same') { setPlan(next, targetsOf(finished)); commit(); showToast(`${name}: same plan as today ✓`); }
+        if (pick === 'edit') openPlan(next);
+    }
+
+    // After waking up: today's plan, morning activities first, ready to start
+    async function morningGlance() {
+        const day = getActiveDateKey();
+        const t = targetsOf(day);
+        const todo = liveConfig().filter(h => !isSleepId(h.id) && t[h.id] > 0 && minutesOn(day, h.id) < t[h.id]);
+        if (!todo.length) return;
+        const first = todo.filter(h => isMorning(h.id));
+        const rows = [...first, ...todo.filter(h => !first.includes(h))].map(h => ({ name: h.name, mark: first.includes(h) ? '☀️' : '▫️', state: first.includes(h) ? 'focus' : '', value: formatDuration(t[h.id]) }));
+        const pick = await askDialog({
+            title: `☀️ ${dayLabel(day)}`,
+            text: first.length ? 'First these, then the rest of the day.' : "Today's plan",
+            body: glanceList(rows),
+            buttons: [
+                ...first.slice(0, 3).map((h, i) => ({ label: `▶ ${h.name}`, value: h.id, kind: i ? '' : 'main' })),
+                { label: 'Close', value: null }
+            ],
+            expires: 10 * 60000
+        });
+        if (pick) await tapPlay(pick);
+    }
+
+    // =========================================================
+    // "STILL ON IT?" for a running timer
+    // =========================================================
+    let checkNotified = '';
+
+    function checkMinutes(id) {
+        const h = store.habits[id];
+        if (!h || isSleepId(id)) return 0;
+        return typeof h.checkMin === 'number' ? h.checkMin : store.prefs.checkMin;
+    }
+
+    function lastYes() { return Math.max(timerState.startTime || 0, timerState.confirmedAt || 0); }
+
+    function checkDue() {
+        const mins = timerState.isRunning ? checkMinutes(timerState.selectedHabitId) : 0;
+        return mins > 0 && Date.now() - lastYes() >= mins * 60000;
+    }
+
+    async function checkRunningTimer() {
+        if (!checkDue()) return;
+        const h = findHabit(timerState.selectedHabitId);
+        if (!h) return;
+        const mins = Math.max(1, Math.round(getElapsedSeconds() / 60));
+        const mark = timerState.sid + lastYes();
+        if (notificationsEnabled && checkNotified !== mark) {
+            checkNotified = mark;
+            dispatchSystemNotification(`⏱️ Still on ${h.name}?`, `Timer: ${formatDuration(mins)}. Tap to answer.`, 'timer-check');
+        }
+        if (document.hidden || askOpen) return;
+        buzz('goal');
+        const sure = Math.round((timerState.accumulatedMs + lastYes() - timerState.startTime) / 60000);
+        const sid = timerState.sid;
+        const pick = await askDialog({
+            title: `Still on ${h.name}?`,
+            text: `Timer: ${formatDuration(mins)}`,
+            buttons: [
+                { label: 'Yes, still on it', value: 'yes', kind: 'main' },
+                { label: 'Just finished: log it', value: 'log' },
+                { label: 'I stopped earlier', value: 'fix' }
+            ],
+            closeIf: () => timerState.sid !== sid || !checkDue()
+        });
+        if (!pick || timerState.sid !== sid) return;
+        if (pick === 'yes') { setTimer({ confirmedAt: Date.now() }); commit(); return; }
+        const real = pick === 'log' ? await timerMinutes() : await askMinutes(h.name, 'How long was it really?', Math.max(5, sure));
+        if (real === null || timerState.sid !== sid) return;
+        const before = findHabit(h.id).logged;
+        withUndo(`${h.name} +${formatDuration(real)} logged`, () => bookTimer(real));
+        afterLog(h.id, before);
+    }
+
+    // =========================================================
+    // SUNDAY REPORT
+    // =========================================================
+    const LAST_WEEKLY_KEY = 'habitTrackerLastWeekly_v1';
+
+    function weekStats(sunday) {
+        const per = {};
+        let days = 0, covered = 0, target = 0, total = 0;
+        for (let i = 6; i >= 0; i--) {
+            const k = addDaysToDateKey(sunday, -i);
+            const snap = k === getActiveDateKey() ? buildDaySnapshot(habits) : historyData[k];
+            if (!snap || snap.totalLogged <= 0) continue;
+            days++;
+            total += snap.totalLogged;
+            covered += snap.effectiveCovered;
+            target += snap.totalTarget;
+            Object.entries(snap.habits).forEach(([id, h]) => {
+                const p = per[id] || (per[id] = { covered: 0, target: 0 });
+                p.name = h.name;
+                p.covered += Math.min(h.logged, h.target);
+                p.target += h.target;
+            });
+        }
+        const list = Object.values(per).filter(p => p.target > 0)
+            .map(p => ({ ...p, pct: Math.round((p.covered / p.target) * 100) }))
+            .sort((a, b) => b.pct - a.pct || b.covered - a.covered);
+        return { days, total, pct: target ? Math.round((covered / target) * 100) : 0, list };
+    }
+
+    function dueSunday() {
+        const now = new Date();
+        const today = getLocalDateKey(now);
+        let sunday = addDaysToDateKey(today, -now.getDay());
+        if (sunday === today && now.getHours() * 60 + now.getMinutes() < timeToMinutes(appSettings.weeklyTime)) sunday = addDaysToDateKey(today, -7);
+        return sunday;
+    }
+
+    async function showWeeklyReport(sunday) {
+        const w = weekStats(sunday);
+        const range = `${shortDate(addDaysToDateKey(sunday, -6))} – ${shortDate(sunday)}`;
+        if (!w.list.length) {
+            await askDialog({ title: `📅 Week ${range}`, text: 'Nothing was logged in this week.', buttons: [{ label: 'OK', value: null, kind: 'main' }] });
+            return;
+        }
+        const prev = weekStats(addDaysToDateKey(sunday, -7));
+        const diff = w.pct - prev.pct;
+        const best = w.list[0];
+        const low = w.list[w.list.length - 1];
+        const body = glanceList(w.list.map(p => ({ name: p.name, mark: p.pct >= 100 ? '✅' : p === best ? '🏆' : p === low ? '🎯' : '▫️', state: p === best ? 'hit' : p === low ? 'focus' : '', value: `${p.pct}%` })));
+        const tip = low.pct < 100 ? ` 🎯 ${low.name} was ${formatDuration(low.target - low.covered)} short, about ${formatDuration(Math.ceil((low.target - low.covered) / w.days))} a day.` : ' Every target was met!';
+        await askDialog({
+            title: `📅 Week ${range}`,
+            text: `${w.pct}% of plan done on ${w.days} logged day(s)${prev.days ? ` (${diff >= 0 ? '+' : ''}${diff}% vs last week)` : ''}. 🏆 Best: ${best.name}.${tip}`,
+            body,
+            buttons: [{ label: 'OK', value: null, kind: 'main' }]
+        });
+    }
+
+    function showWeeklyNow() {
+        closeSettingsModal();
+        const today = getLocalDateKey();
+        showWeeklyReport(addDaysToDateKey(today, (7 - parseDateKey(today).getDay()) % 7));
+    }
+
+    function checkWeekly() {
+        if (!appSettings.weeklyEnabled || askOpen) return;
+        if (syncKey && navigator.onLine && !syncError && (!gotMain || !gotMonths)) return;
+        const sunday = dueSunday();
+        const last = localStorage.getItem(LAST_WEEKLY_KEY);
+        if (last === sunday) return;
+        localStorage.setItem(LAST_WEEKLY_KEY, sunday);
+        if (!last) return;   // first run: start from the coming Sunday
+        const w = weekStats(sunday);
+        if (!w.list.length) return;
+        if (notificationsEnabled) {
+            const low = w.list[w.list.length - 1];
+            dispatchSystemNotification('📅 Weekly report', `${w.pct}% of plan done • 🏆 ${w.list[0].name}${low !== w.list[0] ? ` • 🎯 ${low.name}` : ''}`, 'weekly-report');
+        }
+        if (!isWatchViewActive) showWeeklyReport(sunday);
+    }
+
     // Flexible Manipulation Functions
     function findHabit(id) { return habits.find(h => h.id === Number(id)); }
 
@@ -4138,7 +4595,15 @@
     }
 
     function setExactTarget(id, val) {
-        editHabit(id, { target: Math.max(0, parseInt(val) || 0) });
+        const mins = Math.max(0, parseInt(val) || 0);
+        const plan = planFor(getActiveDateKey());
+        if (plan) {
+            setPlan(getActiveDateKey(), { ...plan, [id]: mins });
+            commit();
+            showToast("Changed in today's plan. Usual target stays the same.");
+            return;
+        }
+        editHabit(id, { target: mins });
         commit();
     }
 
@@ -4248,7 +4713,7 @@
         const keep = new Set(list.map(h => String(h.id)));
         list.forEach((h, i) => {
             const old = store.habits[h.id];
-            store.habits[h.id] = { id: h.id, name: h.name, target: h.target, color: h.color, tags: [...(h.tags || [])], order: i, deleted: false, at: nextAt(old && old.at) };
+            store.habits[h.id] = { id: h.id, name: h.name, target: h.target, color: h.color, tags: [...(h.tags || [])], order: i, deleted: false, ...habitExtras(old || {}), ...habitExtras(h), at: nextAt(old && old.at) };
         });
         Object.values(store.habits).forEach(h => {
             if (!keep.has(String(h.id)) && !h.deleted) Object.assign(h, { deleted: true, at: nextAt(h.at) });
@@ -4433,6 +4898,7 @@
             bookTimer(mins);
         });
         afterLog(h.id, before);
+        return true;
     }
 
     function resetTimer() {
@@ -4460,14 +4926,16 @@
             mins = await timerMinutes();
             if (mins === null) return;
         }
+        const finished = getActiveDateKey();
         const day = sleepDayFor();
         const moves = day > getActiveDateKey();
-        withUndo(moves ? `🌙 Good night. Now on ${shortDate(day)}` : '🌙 Sleep timer started', () => {
+        const undo = withUndo(moves ? `🌙 Good night. Now on ${shortDate(day)}` : '🌙 Sleep timer started', () => {
             const start = { selectedHabitId: s.id, isRunning: true, startTime: Date.now(), accumulatedMs: 0, sid: randomText(8) };
             if (mins) bookTimer(mins, start); else setTimer(start);
             if (moves) setActiveDate(day);
         });
         buzz('start');
+        if (moves) await nightGlance(finished, day, undo);
     }
 
     // Sleep that began before the day was changed still goes to the new morning
@@ -4480,7 +4948,10 @@
     async function sleepButton() {
         if (timerState.isRunning && isSleepId(timerState.selectedHabitId)) {
             if (getElapsedSeconds() < 30) resetTimer();
-            else await logSession();
+            else if (await logSession()) {
+                const hr = new Date().getHours();
+                if (hr >= 3 && hr < 12) await morningGlance();
+            }
         } else {
             await goToSleep();
         }
@@ -4532,6 +5003,7 @@
             if (choice === 'sleep' && length() > 0 && minutesOn(today, s.id) === 0) writeMinutes(today, s.id, length());
         });
         buzz('log');
+        if (now.getHours() < 12) await morningGlance();
     }
 
     // JSON & CSV Backup / Restore
@@ -4539,7 +5011,8 @@
         const payload = {
             version: 4,
             exportedAt: new Date().toISOString(),
-            habits,
+            habits: liveConfig().map(h => ({ ...h, logged: minutesOn(getActiveDateKey(), h.id) })),
+            plans: Object.fromEntries(Object.keys(store.days).filter(planFor).map(k => [k, planFor(k)])),
             history: getLiveHistory(),
             settings: appSettings
         };
@@ -4615,6 +5088,12 @@
             });
             if (k !== getActiveDateKey()) { day.meta = wanted.meta; day.metaAt = nextAt(day.metaAt); }
         });
+        Object.entries((!Array.isArray(data) && data.plans) || {}).forEach(([k, p]) => {
+            if (!isDateKey(k) || !p || typeof p !== 'object') return;
+            const clean = {};
+            Object.entries(p).forEach(([id, m]) => { if (Number(id) > 0) clean[id] = Math.max(0, Math.min(1440, Number(m) || 0)); });
+            setPlan(k, clean);
+        });
         store.recent = [];
         if (data.settings && typeof data.settings === 'object') {
             appSettings = { ...DEFAULT_SETTINGS, ...data.settings };
@@ -4670,6 +5149,17 @@
     window.enterDeviceCode = enterDeviceCode;
     window.showDeviceCode = showDeviceCode;
     window.copyPrivateLink = copyPrivateLink;
+    window.openPlan = openPlan;
+    window.closePlan = closePlan;
+    window.planDay = planDay;
+    window.stepPlan = stepPlan;
+    window.typePlan = typePlan;
+    window.copyPlan = copyPlan;
+    window.clearPlan = clearPlan;
+    window.setMorning = setMorning;
+    window.setHabitCheck = setHabitCheck;
+    window.setDefaultCheck = setDefaultCheck;
+    window.showWeeklyNow = showWeeklyNow;
 
     init();
 </script>
