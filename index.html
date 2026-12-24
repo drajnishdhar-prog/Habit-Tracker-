@@ -1474,6 +1474,85 @@
             font-size: 0.75rem;
             font-weight: 700;
         }
+
+        /* ===== Added: undo toast, dialogs, sleep button ===== */
+        .toast.with-undo.show { pointer-events: auto; }
+        .toast.with-undo { display: flex; align-items: center; gap: 12px; }
+        .toast-undo { background: var(--accent-green); color: #04130d; padding: 8px 14px; font-size: 0.86rem; border-radius: 999px; flex-shrink: 0; }
+        .btn-sleep.awake { background-color: var(--accent-orange); color: #1a1200; }
+        .btn-sleep.awake:hover { color: #1a1200; }
+        #settingsModal { align-items: flex-start; overflow-y: auto; }
+        #askBackdrop { z-index: 10001; overflow-y: auto; }
+        #askCard { margin: auto; color: var(--text-primary); }
+        .ask-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; overflow-wrap: anywhere; }
+        .ask-text { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 12px; }
+        .ask-big { font-size: 1.9rem; font-weight: 800; text-align: center; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+        .ask-big.small { font-size: 1.3rem; }
+        .ask-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+        .ask-btn { min-height: 46px; padding: 8px 14px; font-size: 0.95rem; border-radius: 12px; background: var(--bg-item); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .ask-btn.main, .ask-step-btn.main { background: var(--accent-blue-hover); color: #fff; border-color: transparent; }
+        .ask-btn.danger { color: var(--accent-red); border-color: rgba(239, 68, 68, 0.5); }
+        .ask-stepper { margin-bottom: 12px; }
+        .ask-step-label { font-size: 0.8rem; color: var(--text-secondary); text-align: center; margin-bottom: 4px; }
+        .ask-step-row { display: flex; align-items: center; gap: 6px; }
+        .ask-step-row .ask-step-btn { flex: 1; padding: 0 4px; }
+        .ask-step-value { flex: 1.6; text-align: center; font-size: 1.15rem; font-weight: 800; white-space: nowrap; }
+        .ask-step-btn { min-width: 50px; min-height: 50px; font-size: 1rem; border-radius: 14px; background: var(--bg-item); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .ask-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .ask-list { display: flex; flex-direction: column; gap: 8px; }
+        .ask-choice { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 14px; text-align: left; font-size: 1rem; border-radius: 16px; background: var(--bg-item); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .ask-choice.chosen { border-color: var(--accent-green); }
+
+        /* ===== Added: bigger, simpler watch screen ===== */
+        body.watch-mode-active { --bg-card: #000; --bg-item: #1a1a20; --border-color: #3f3f46; --text-primary: #fafafa; --text-secondary: #b4b4bd; }
+        body.watch-mode-active .toast { width: max-content; max-width: 80vw; bottom: auto; top: 14px; font-size: 0.9rem; border-radius: 18px; }
+        body.watch-mode-active .toast.with-undo { flex-direction: column; gap: 6px; }
+        body.watch-mode-active .toast-undo { min-height: 42px; padding: 6px 30px; font-size: 1rem; }
+        body.watch-mode-active #askBackdrop { background: #000; padding: 34px 14px 60px; align-items: flex-start; }
+        body.watch-mode-active #askCard { border: none; box-shadow: none; padding: 0; text-align: center; max-width: 340px; }
+        body.watch-mode-active .ask-title { font-size: 1.15rem; padding: 0 22px; }
+        body.watch-mode-active .ask-text { font-size: 0.95rem; }
+        body.watch-mode-active .ask-btn { min-height: 56px; font-size: 1.05rem; border-radius: 999px; }
+        #watchView { padding: 24px 8px 64px; }
+        .watch-status-row { font-size: 0.92rem; color: #d4d4d8; }
+        #watchDate.late { color: #f59e0b; }
+        .watch-kpi-big { font-size: 2rem; }
+        .watch-kpi-sub { font-size: 0.95rem; }
+        .watch-sync-pill { font-size: 0.82rem; min-height: 34px; padding: 4px 14px; color: #d4d4d8; }
+        .watch-select { min-height: 54px; font-size: 1.02rem; }
+        .watch-timer-readout { font-size: 2.5rem; }
+        .watch-timer-live-dot { font-size: 0.8rem; }
+        .watch-timer-actions { grid-template-columns: 1fr 1fr; gap: 8px; }
+        .watch-btn { min-height: 56px; font-size: 1.08rem; width: 100%; }
+        .watch-btn-start { background-color: #2563eb; }
+        .watch-btn-sleep { background-color: #312e81; color: #e0e7ff; border: 1px solid #6366f1; }
+        .watch-btn-sleep.awake { background-color: #f59e0b; color: #000; border-color: transparent; }
+        .watch-section-label { font-size: 0.82rem; color: #a1a1aa; }
+        .watch-hint { font-size: 0.82rem; color: #a1a1aa; text-align: center; margin-top: -8px; }
+        .watch-habit-card { padding: 8px; }
+        .watch-habit-card.running { border-color: #f59e0b; }
+        .watch-tile { display: flex; align-items: center; gap: 10px; }
+        .watch-play { width: 56px; height: 56px; border-radius: 50%; color: #fff; font-size: 1.2rem; flex-shrink: 0; touch-action: manipulation; text-shadow: 0 0 4px rgba(0, 0, 0, 0.6); }
+        .watch-tile-body { flex: 1; min-width: 0; min-height: 56px; background: transparent; color: #fafafa; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-right: 6px; touch-action: manipulation; }
+        .watch-habit-name { font-size: 1rem; display: block; }
+        .watch-habit-time { font-size: 0.9rem; display: block; }
+        .watch-progress-bg, .watch-progress-fill { display: block; }
+        .watch-progress-bg { background-color: #2a2a32; }
+        .watch-quick-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .watch-qbtn { min-height: 54px; font-size: 1.05rem; border-radius: 16px; }
+        .watch-options { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+        .watch-opt { display: flex; justify-content: space-between; gap: 8px; min-height: 48px; align-items: center; padding: 8px 16px; background: #141418; color: #d4d4d8; border: 1px solid #27272a; border-radius: 999px; font-size: 0.86rem; }
+        .watch-opt strong { color: #fff; }
+        .watch-footer-actions { flex-direction: column; align-items: center; }
+        .watch-exit-btn { min-height: 48px; min-width: 170px; font-size: 0.95rem; color: #d4d4d8; }
+        .month-row { display: grid; grid-template-columns: 34px 1fr 88px; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px; }
+        .month-row .progress-bar-bg { margin-bottom: 0; }
+        .month-row span:last-child { text-align: right; }
+        .range-tabs { flex-wrap: wrap; }
+        .watch-options { order: 2; }
+        .watch-footer-actions { order: 3; }
+        .ask-stepper > .ask-step-value { font-size: 1.6rem; margin-bottom: 8px; }
+        #sleepBtn { order: 0 !important; }
     </style>
 </head>
 <body>
@@ -1491,7 +1570,7 @@
             <button class="header-action-btn" id="notifToggleBtn" onclick="toggleNotifications()" title="Toggle Goal & Summary Alerts">🔕 Alerts Off</button>
             <button class="header-action-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / OLED / Light / Auto">🌙 Dark</button>
             <button class="header-action-btn" onclick="openSettingsModal()" title="Daily Summary & Auto-Dark Settings">⚙️</button>
-            <div class="sync-badge syncing" id="syncStatus" onclick="forceCloudSync()" title="Tap to force sync with Firebase Cloud">🔄 Connecting Cloud...</div>
+            <div class="sync-badge syncing" id="syncStatus" onclick="forceCloudSync()" title="Tap to set up or refresh private sync">🔄 Connecting Cloud...</div>
             <div class="date-badge" id="currentDate"></div>
         </div>
     </header>
@@ -1516,6 +1595,7 @@
                 <button class="btn-start" id="startStopBtn" onclick="toggleTimer()">▶ Start</button>
                 <button class="btn-log" onclick="logSession()">+ Log Session</button>
                 <button class="btn-reset" onclick="resetTimer()">Reset</button>
+                <button class="btn-reset btn-sleep" id="sleepBtn" onclick="sleepButton()">🌙 सोने जा रहा हूँ</button>
             </div>
         </div>
 
@@ -1529,7 +1609,7 @@
                     </div>
 
                     <div class="helper-hint">
-                        💡 <strong>Accurate & Cloud-Synced:</strong> Each activity counts toward <strong>Planned Target Met</strong> only up to its own target, and your timer, custom tags, & logs automatically sync across all your devices via Firebase (with offline cache).
+                        💡 <strong>Accurate & Cloud-Synced:</strong> Each activity counts toward <strong>Planned Target Met</strong> only up to its own target, and your timer, custom tags, & logs sync privately across your own devices (and keep working offline).
                     </div>
 
                     <!-- Custom Tag Filter Bar -->
@@ -1590,7 +1670,7 @@
                         <button class="btn-backup" onclick="document.getElementById('importFile').click()">Import JSON</button>
                         <button class="btn-backup" onclick="restoreDefaultSchedule()">Reset Default List</button>
                         <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
-                        <span class="backup-note">Auto-synced to Firebase Cloud + Local</span>
+                        <span class="backup-note">Saved on device + private cloud</span>
                     </div>
                 </div>
             </div>
@@ -1605,6 +1685,7 @@
                 <button class="range-tab active" id="tabDaily" onclick="setAnalyticsRange('daily')">Daily</button>
                 <button class="range-tab" id="tabWeekly" onclick="setAnalyticsRange('weekly')">Weekly (7d)</button>
                 <button class="range-tab" id="tabMonthly" onclick="setAnalyticsRange('monthly')">Monthly (30d)</button>
+                <button class="range-tab" id="tabCompare" onclick="setAnalyticsRange('compare')">Months</button>
             </div>
         </div>
 
@@ -1674,31 +1755,34 @@
 <div id="watchView" class="hidden-view">
     <div class="watch-top-summary">
         <div class="watch-status-row">
+            <span id="watchDate"></span>
             <span id="watchStreakPill">🔥 0d</span>
-            <span class="watch-sync-pill syncing" id="watchSyncStatus" onclick="forceCloudSync()">🔄 Sync</span>
         </div>
         <div class="watch-kpi-big" id="watchPctBig">0%</div>
-        <div class="watch-kpi-sub" id="watchSummarySub">0m logged • 0/9 done</div>
+        <div class="watch-kpi-sub" id="watchSummarySub">0m • 0/9 done</div>
+        <button class="watch-sync-pill syncing" id="watchSyncStatus" onclick="forceCloudSync()">🔄 Sync</button>
     </div>
 
-    <!-- Watch Focus Timer Card -->
+    <button class="watch-btn watch-btn-sleep" id="watchSleepBtn" onclick="sleepButton()">🌙 सोने जा रहा हूँ</button>
+
     <div class="watch-card watch-timer-card">
-        <select id="watchFocusSelect" class="watch-select" onchange="saveWatchSelectedHabit()"></select>
+        <button id="watchFocusBtn" class="watch-select" onclick="openHabitPicker()">Choose activity</button>
         <div class="watch-timer-readout" id="watchTimerDisplay">00:00:00</div>
-        <div class="watch-timer-live-dot" id="watchTimerBgStatus">● Cloud Sync Running</div>
-        <div class="watch-timer-actions">
-            <button class="watch-btn watch-btn-start" id="watchStartStopBtn" onclick="toggleTimer()">▶ Start</button>
+        <div class="watch-timer-live-dot" id="watchTimerBgStatus">● Running (safe if screen turns off)</div>
+        <button class="watch-btn watch-btn-start" id="watchStartStopBtn" onclick="toggleTimer()">▶ Start</button>
+        <div class="watch-timer-actions" id="watchTimerActions">
             <button class="watch-btn watch-btn-log" onclick="logSession()">+ Log</button>
-            <button class="watch-btn watch-btn-reset" onclick="resetTimer()" title="Reset Timer">↺</button>
+            <button class="watch-btn watch-btn-reset" onclick="resetTimer()" title="Reset Timer">↺ Reset</button>
         </div>
     </div>
 
     <div class="watch-section-label">Quick Habit Tracker</div>
-
-    <!-- Watch Touch-Friendly Habit Cards -->
+    <div class="watch-hint">▶ starts it • tap the name for +/−</div>
     <div class="watch-habit-list" id="watchHabitList"></div>
 
+    <div class="watch-options" id="watchOptions"></div>
     <div class="watch-footer-actions">
+        <button class="watch-exit-btn" onclick="newDayReset()">📅 New Day</button>
         <button class="watch-exit-btn" onclick="closeWatchView()">🖥️ Full View</button>
     </div>
 </div>
@@ -1707,8 +1791,26 @@
 <div id="settingsModal" class="modal-backdrop hidden-view" onclick="if(event.target === this) closeSettingsModal()">
     <div class="modal-card">
         <div class="modal-header">
-            <div class="modal-title">⚙️ Smart Alerts & Theme Schedule</div>
+            <div class="modal-title">⚙️ Settings</div>
             <button class="btn-delete" onclick="closeSettingsModal()">✕</button>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-row"><strong>🔐 Private Sync</strong></div>
+            <div id="syncBox"></div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-row"><strong>🌙 Usual Sleep</strong></div>
+            <div class="setting-row">
+                <label for="setUsualSleep">I usually sleep at:</label>
+                <input type="time" id="setUsualSleep" value="22:30">
+            </div>
+            <div class="setting-row">
+                <label for="setUsualWake">I usually wake up at:</label>
+                <input type="time" id="setUsualWake" value="05:30">
+            </div>
+            <div class="setting-help">Filled in for you when a night was not tracked. You can change it each time.</div>
         </div>
 
         <div class="setting-group">
@@ -1725,7 +1827,7 @@
                 <span id="swStatusText" style="font-weight:700; color:var(--accent-cyan);">Checking...</span>
             </div>
             <div class="setting-help">
-                Turn <strong>Alerts On</strong> in the top bar and add <code>sw.js</code> to your repo root for Android/Watch system notifications.
+                Turn <strong>Alerts On</strong> in the top bar. The summary comes when the tracker is open at or after this time.
             </div>
         </div>
 
@@ -1758,6 +1860,9 @@
     </div>
 </div>
 
+<!-- Question dialog -->
+<div id="askBackdrop" class="modal-backdrop hidden-view"><div class="modal-card" id="askCard"></div></div>
+
 <!-- Interactive Chart Tooltip -->
 <div class="chart-tooltip" id="chartTooltip"></div>
 
@@ -1765,49 +1870,35 @@
 <div class="toast" id="toastEl"></div>
 
 <script type="module">
-    // Firebase Modular SDK Imports
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-    // Your Firebase Configuration
+    // Firebase web config (this is not a secret; the private sync key below is what protects the data)
     const firebaseConfig = {
         apiKey: "AIzaSyBIyneiaKas_LgQJ-q5Oc7JHNz6Vf1E9uc",
         authDomain: "habit-tracker-acdee.firebaseapp.com",
         projectId: "habit-tracker-acdee",
         storageBucket: "habit-tracker-acdee.firebasestorage.app",
         messagingSenderId: "631008050481",
-        appId: "1:631008050481:web:80c8daa5c5726a3af44410",
-        measurementId: "G-8B1JYBEWDC"
+        appId: "1:631008050481:web:80c8daa5c5726a3af44410"
     };
+    const FB_BASE = "https://www.gstatic.com/firebasejs/13.4.0/";
 
-    // Initialize Firebase & Firestore
-    const app = initializeApp(firebaseConfig);
-    try {
-        getAnalytics(app);
-    } catch (e) {
-        console.warn("Analytics skipped (likely blocked by browser/adblocker):", e);
-    }
-    const db = getFirestore(app);
-    const habitsDocRef = doc(db, "habitTracker", "habits");
-    const timerDocRef = doc(db, "habitTracker", "timer");
-    const historyDocRef = doc(db, "habitTracker", "history");
-
-    // Local Storage Keys & Defaults
-    const STORAGE_KEY = 'habitTrackerData_v5_ordered';
-    const HABITS_UPDATED_AT_KEY = 'habitTrackerHabitsUpdatedAt_v1';
-    const TIMER_STORAGE_KEY = 'habitTrackerTimer_v5';
-    const TIMER_UPDATED_AT_KEY = 'habitTrackerTimerUpdatedAt_v1';
-    const HISTORY_STORAGE_KEY = 'habitTrackerHistory_v1';
+    // Local storage keys
+    const STORE_KEY = 'habitTrackerStore_v6';
+    const SYNC_KEY_STORAGE = 'habitTrackerPrivateKey_v1';
+    const DEVICE_ID_KEY = 'habitTrackerDeviceId_v1';
     const THEME_STORAGE_KEY = 'habitTrackerTheme_v1';
     const NOTIF_STORAGE_KEY = 'habitTrackerNotif_v1';
     const NOTIFIED_TODAY_KEY = 'habitTrackerNotifiedToday_v1';
-    const PENDING_SYNC_KEY = 'habitTrackerPendingSync_v1';
-    const LAST_DATE_KEY = 'habitTrackerLastDate_v1';
     const SETTINGS_STORAGE_KEY = 'habitTrackerSettings_v1';
     const LAST_SUMMARY_DATE_KEY = 'habitTrackerLastSummaryDate_v1';
     const WATCH_MODE_STORAGE_KEY = 'habitTrackerViewMode_v1';
-
+    // Keys used by the previous version (read once, to carry old data forward)
+    const OLD = {
+        habits: 'habitTrackerData_v5_ordered',
+        habitsAt: 'habitTrackerHabitsUpdatedAt_v1',
+        timer: 'habitTrackerTimer_v5',
+        history: 'habitTrackerHistory_v1',
+        date: 'habitTrackerLastDate_v1'
+    };
     const COLORS = ['#6366f1', '#06b6d4', '#3b82f6', '#ef4444', '#14b8a6', '#f59e0b', '#8b5cf6', '#ec4899', '#10b981'];
 
     const DEFAULT_TAGS_BY_ID = {
@@ -1839,7 +1930,12 @@
         dailySummaryTime: '21:30',
         autoThemeNightMode: 'oled',
         autoThemeStart: '18:30',
-        autoThemeEnd: '06:00'
+        autoThemeEnd: '06:00',
+        usualSleep: '22:30',
+        usualWake: '05:30',
+        keepAwakeSec: 60,
+        vibrate: true,
+        watchOrder: 'frequent'
     };
 
     function safeJsonParse(raw, fallback) {
@@ -1851,45 +1947,60 @@
         }
     }
 
+    function cleanColor(c, idx) {
+        return /^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : COLORS[Math.abs(idx || 0) % COLORS.length];
+    }
+
     function normalizeHabits(list) {
         if (!Array.isArray(list)) return JSON.parse(JSON.stringify(DEFAULT_HABITS));
-        return list.map((h, idx) => ({
-            ...h,
+        return list.filter(h => h && Number(h.id) > 0).map((h, idx) => ({
+            id: Number(h.id),
+            name: String(h.name || 'Activity'),
             logged: Math.max(0, Number(h.logged) || 0),
             target: Math.max(0, Number(h.target) || 0),
-            color: h.color || COLORS[idx % COLORS.length],
+            color: cleanColor(h.color, idx),
             tags: Array.isArray(h.tags)
                 ? h.tags.map(t => String(t).trim()).filter(Boolean)
                 : (DEFAULT_TAGS_BY_ID[h.id] ? [...DEFAULT_TAGS_BY_ID[h.id]] : [])
         }));
     }
 
-    let habits = normalizeHabits(safeJsonParse(localStorage.getItem(STORAGE_KEY), null) || DEFAULT_HABITS);
-    let activeTrackingDate = localStorage.getItem(LAST_DATE_KEY) || getLocalDateKey();
-    let localHabitsUpdatedAt = Number(localStorage.getItem(HABITS_UPDATED_AT_KEY)) || 0;
-    let historyData = safeJsonParse(localStorage.getItem(HISTORY_STORAGE_KEY), {}) || {};
-    let appSettings = { ...DEFAULT_SETTINGS, ...(safeJsonParse(localStorage.getItem(SETTINGS_STORAGE_KEY), {}) || {}) };
-    let timerState = safeJsonParse(localStorage.getItem(TIMER_STORAGE_KEY), null) || {
-        isRunning: false,
-        startTime: null,
-        accumulatedMs: 0,
-        selectedHabitId: null
-    };
-    let localTimerUpdatedAt = Number(localStorage.getItem(TIMER_UPDATED_AT_KEY)) || 0;
+    function randomText(len) {
+        const abc = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        while (out.length < len) {
+            for (const b of crypto.getRandomValues(new Uint8Array(len * 2))) {
+                if (b < abc.length * 4 && out.length < len) out += abc[b % abc.length];
+            }
+        }
+        return out;
+    }
 
-    const rawPending = safeJsonParse(localStorage.getItem(PENDING_SYNC_KEY), {}) || {};
-    let pendingSync = {
-        habits: !!rawPending.habits,
-        timer: !!rawPending.timer,
-        historyDates: Array.isArray(rawPending.historyDates)
-            ? rawPending.historyDates
-            : (rawPending.history ? [getActiveDateKey()] : [])
-    };
+    // =========================================================
+    // DATA STORE
+    // Minutes are kept per day, per activity and per device, so two devices can never
+    // overwrite each other. A day's total is simply the sum of all its parts:
+    //   d<device> = what that device added or removed   (only that device writes it)
+    //   s<session> = one timer session                  (written once)
+    //   b0 = minutes carried over from the old version  (written once)
+    // =========================================================
+    let DEV = localStorage.getItem(DEVICE_ID_KEY);
+    if (!DEV) {
+        DEV = 'd' + randomText(8);
+        localStorage.setItem(DEVICE_ID_KEY, DEV);
+    }
+
+    let store = loadStore();
+    let habits = [];
+    let historyData = {};
+    let timerState = store.timer;
+    let opSink = null;
+    let appSettings = { ...DEFAULT_SETTINGS, ...(safeJsonParse(localStorage.getItem(SETTINGS_STORAGE_KEY), {}) || {}) };
 
     let currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
     let notificationsEnabled = localStorage.getItem(NOTIF_STORAGE_KEY) === 'true';
     let activeAnalyticsRange = 'daily';
-    let selectedAnalyticsDate = getActiveDateKey();
+    let selectedAnalyticsDate = store.active.date;
     let dashboardTagFilter = 'All';
     let analyticsTagFilter = 'All';
     let isWatchViewActive = false;
@@ -1897,7 +2008,769 @@
     let toastTimeout = null;
     let swRegistration = null;
     let chartTooltipData = [];
-    let isFlushing = false;
+
+    function emptyTimer() {
+        return { isRunning: false, startTime: null, accumulatedMs: 0, selectedHabitId: null, sid: randomText(8), at: 1 };
+    }
+
+    function habitsToMap(list, at) {
+        const map = {};
+        list.forEach((h, i) => {
+            map[h.id] = { id: h.id, name: h.name, target: h.target, color: h.color, tags: h.tags || [], order: i, deleted: false, at };
+        });
+        return map;
+    }
+
+    function dayFromSnapshot(snap) {
+        const day = { meta: {}, metaAt: Number(snap.updatedAt) || 1, by: {} };
+        Object.entries(snap.habits || {}).forEach(([id, h], i) => {
+            if (!h || !(Number(id) > 0)) return;
+            day.meta[id] = { name: String(h.name || 'Activity'), target: Math.max(0, Number(h.target) || 0), color: cleanColor(h.color, i), tags: Array.isArray(h.tags) ? h.tags.map(String) : [], order: i };
+            const mins = Math.max(0, Number(h.logged) || 0);
+            if (mins > 0) day.by[id] = { b0: mins };
+        });
+        return day;
+    }
+
+    function isDateKey(k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }
+
+    function loadStore() {
+        const saved = safeJsonParse(localStorage.getItem(STORE_KEY), null);
+        if (saved && saved.v === 6 && saved.habits && saved.days && saved.active && saved.timer) {
+            if (!Array.isArray(saved.recent)) saved.recent = [];
+            return saved;
+        }
+        // First run of this version: carry over whatever the old version had on this device
+        const oldHabits = normalizeHabits(safeJsonParse(localStorage.getItem(OLD.habits), null) || DEFAULT_HABITS);
+        const oldHistory = safeJsonParse(localStorage.getItem(OLD.history), {}) || {};
+        const oldTimer = safeJsonParse(localStorage.getItem(OLD.timer), null);
+        const savedDate = localStorage.getItem(OLD.date);
+        const date = isDateKey(savedDate || '') ? savedDate : getLocalDateKey();
+        const at = Number(localStorage.getItem(OLD.habitsAt)) || 1;
+        const s = { v: 6, habits: habitsToMap(oldHabits, 1), days: {}, active: { date, at: 1 }, timer: emptyTimer(), recent: [] };
+        Object.entries(oldHistory).forEach(([k, snap]) => {
+            if (isDateKey(k) && snap && snap.habits) s.days[k] = dayFromSnapshot(snap);
+        });
+        if (oldHabits.some(h => h.logged > 0)) {
+            const map = {};
+            oldHabits.forEach(h => { map[h.id] = h; });
+            s.days[date] = dayFromSnapshot({ habits: map, updatedAt: at });
+        }
+        if (oldTimer) {
+            s.timer.isRunning = !!(oldTimer.isRunning && oldTimer.startTime);
+            s.timer.startTime = s.timer.isRunning ? oldTimer.startTime : null;
+            s.timer.accumulatedMs = Number(oldTimer.accumulatedMs) || 0;
+            s.timer.selectedHabitId = Number(oldTimer.selectedHabitId) || null;
+        }
+        return s;
+    }
+
+    function saveStore() {
+        try {
+            localStorage.setItem(STORE_KEY, JSON.stringify(store));
+        } catch (e) {
+            console.error('Could not save on this device:', e);
+            showToast('⚠️ Could not save on this device (storage full?)');
+        }
+    }
+
+    // A timestamp that always moves forward, even if device clocks differ a little
+    function nextAt(prev) { return Math.max(Date.now(), (Number(prev) || 0) + 1); }
+
+    function sumParts(parts) {
+        return Object.values(parts || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+    }
+
+    function minutesOn(dayKey, id) {
+        const day = store.days[dayKey];
+        return day ? Math.max(0, sumParts(day.by[id])) : 0;
+    }
+
+    function liveConfig() {
+        return Object.values(store.habits)
+            .filter(h => !h.deleted)
+            .sort((a, b) => (a.order - b.order) || (a.id - b.id));
+    }
+
+    // Names/targets/tags are frozen with each day, so later edits never change past days
+    function refreshDayMeta(dayKey) {
+        const day = store.days[dayKey];
+        if (!day) return;
+        const meta = {};
+        liveConfig().forEach(h => { meta[h.id] = { name: h.name, target: h.target, color: h.color, tags: h.tags, order: h.order }; });
+        day.meta = meta;
+        day.metaAt = Math.max(day.metaAt || 0, ...Object.values(store.habits).map(h => h.at || 0));
+    }
+
+    function ensureDay(dayKey) {
+        if (!store.days[dayKey]) store.days[dayKey] = { meta: {}, metaAt: 0, by: {} };
+        if (dayKey === store.active.date) refreshDayMeta(dayKey);
+        return store.days[dayKey];
+    }
+
+    function noteOp(op) {
+        op.t = Date.now();
+        store.recent.push(op);
+        if (store.recent.length > 40) store.recent.splice(0, store.recent.length - 40);
+        if (opSink) opSink.push(op);
+    }
+
+    function writeMinutes(dayKey, id, delta) {
+        const day = ensureDay(dayKey);
+        const parts = day.by[id] || (day.by[id] = {});
+        const raw = sumParts(parts);
+        const next = Math.max(0, Math.max(0, raw) + delta);
+        parts[DEV] = (Number(parts[DEV]) || 0) + (next - raw);
+        noteOp({ day: dayKey, id, delta: next - Math.max(0, raw) });
+    }
+
+    function writeSession(dayKey, id, sid, mins) {
+        const day = ensureDay(dayKey);
+        const parts = day.by[id] || (day.by[id] = {});
+        const key = 's' + sid;
+        const before = Number(parts[key]) || 0;
+        parts[key] = Math.max(before, mins);
+        noteOp({ day: dayKey, id, delta: parts[key] - before });
+    }
+
+    function setTimer(patch) {
+        Object.assign(store.timer, patch, { at: nextAt(store.timer.at) });
+    }
+
+    function setActiveDate(dayKey) {
+        if (store.days[store.active.date]) refreshDayMeta(store.active.date);
+        store.active = { date: dayKey, at: nextAt(store.active.at) };
+        selectedAnalyticsDate = dayKey;
+    }
+
+    function editHabit(id, patch) {
+        const h = store.habits[id];
+        if (!h) return;
+        Object.assign(h, patch, { at: nextAt(h.at) });
+        if (store.days[store.active.date]) refreshDayMeta(store.active.date);
+    }
+
+    // Rebuilds the simple lists that all screens and charts read from
+    function derive() {
+        const active = store.active.date;
+        habits = liveConfig().map(h => ({
+            id: h.id, name: h.name, target: h.target, color: h.color, tags: [...(h.tags || [])], logged: minutesOn(active, h.id)
+        }));
+        historyData = {};
+        Object.keys(store.days).forEach(k => {
+            const day = store.days[k];
+            const list = Object.entries(day.meta)
+                .sort((a, b) => (a[1].order || 0) - (b[1].order || 0))
+                .map(([id, m]) => ({ id: Number(id), name: m.name, target: m.target || 0, color: cleanColor(m.color, Number(id)), tags: m.tags || [], logged: minutesOn(k, id) }));
+            Object.keys(day.by).forEach(id => {
+                const h = store.habits[id];
+                if (!day.meta[id] && h && !h.deleted) {
+                    list.push({ id: h.id, name: h.name, target: h.target, color: h.color, tags: h.tags || [], logged: minutesOn(k, id) });
+                }
+            });
+            historyData[k] = buildDaySnapshot(list);
+        });
+        timerState = store.timer;
+    }
+
+    // Every change ends here: save on this device first, then redraw, then send to the cloud
+    function commit() {
+        saveStore();
+        derive();
+        renderAll();
+        restoreTimerState();
+        pushChanges();
+    }
+
+    function withUndo(label, work, plain = false) {
+        const before = JSON.parse(JSON.stringify({ active: store.active, timer: store.timer, habits: store.habits }));
+        opSink = [];
+        work();
+        const ops = opSink;
+        opSink = null;
+        commit();
+        if (plain) { showToast(label); return; }
+        showToast(label, () => {
+            ops.slice().reverse().forEach(op => writeMinutes(op.day, op.id, -op.delta));
+            if (store.active.date !== before.active.date) setActiveDate(before.active.date);
+            if (JSON.stringify(store.timer) !== JSON.stringify(before.timer)) {
+                setTimer({ ...before.timer, sid: randomText(8) });
+            }
+            Object.values(before.habits).forEach(h => {
+                const now = store.habits[h.id];
+                if (now && now.at !== h.at) editHabit(h.id, { ...h });
+            });
+            Object.keys(store.habits).forEach(id => {
+                if (!before.habits[id]) editHabit(id, { deleted: true });
+            });
+            commit();
+            buzz('tap');
+            showToast('↩ Undone');
+        });
+    }
+
+    // =========================================================
+    // PRIVATE CLOUD SYNC
+    // =========================================================
+    let syncKey = localStorage.getItem(SYNC_KEY_STORAGE) || '';
+    let fb = null;
+    let fbLoading = null;
+    let stopListening = [];
+    let cloud = { config: {}, state: null, timer: null, days: {} };
+    let gotMain = false;
+    let gotMonths = false;
+    let sending = 0;
+    let syncError = '';
+    let retryTimer = null;
+    let renderWaiting = false;
+
+    function loadFirebase() {
+        if (fb) return Promise.resolve(fb);
+        if (!fbLoading) {
+            fbLoading = Promise.all([import(FB_BASE + 'firebase-app.js'), import(FB_BASE + 'firebase-firestore.js')])
+                .then(([a, f]) => {
+                    fb = { ...f, db: f.getFirestore(a.initializeApp(firebaseConfig)) };
+                    return fb;
+                })
+                .catch(e => { fbLoading = null; throw e; });
+        }
+        return fbLoading;
+    }
+
+    function updateSyncStatus() {
+        if (!syncKey) setSyncStatus('offline', '🔒 Set up private sync', '🔒 Set up sync');
+        else if (syncError === 'denied') setSyncStatus('offline', '⛔ Cloud blocked — check rules', '⛔ Blocked');
+        else if (!navigator.onLine || syncError) setSyncStatus('offline', '⚠️ Offline (Saved on Device)', '⚠️ Saved here');
+        else if (sending > 0 || !gotMain || !gotMonths) setSyncStatus('syncing', '🔄 Syncing...', '🔄 Syncing');
+        else setSyncStatus('synced', '☁️ Private Sync On', '☁️ Synced');
+    }
+
+    // Only this device's own parts (and write-once parts) are ever sent
+    function isMine(partKey) { return partKey === DEV || partKey[0] === 's' || partKey[0] === 'b'; }
+
+    function pendingDays() {
+        const out = {};
+        Object.entries(store.days).forEach(([k, day]) => {
+            const c = cloud.days[k];
+            const by = {};
+            Object.entries(day.by).forEach(([id, parts]) => {
+                Object.entries(parts).forEach(([p, v]) => {
+                    if (!isMine(p)) return;
+                    if (!c || !c.by || !c.by[id] || c.by[id][p] !== v) (by[id] || (by[id] = {}))[p] = v;
+                });
+            });
+            const metaNewer = !c || (day.metaAt || 0) > (c.metaAt || 0);
+            if (Object.keys(by).length || metaNewer) {
+                out[k] = { by };
+                if (metaNewer) Object.assign(out[k], { meta: JSON.stringify(day.meta), metaAt: day.metaAt || 0 });
+            }
+        });
+        return out;
+    }
+
+    function pushChanges() {
+        updateSyncStatus();
+        // Wait until the cloud copy has been read once, so an old device can never push blindly
+        if (!syncKey || !fb || !gotMain || !gotMonths || syncError === 'denied') return;
+        const vault = syncKey;
+        const ref = (col, id) => fb.doc(fb.db, 'habitVaults', vault, col, id);
+        const jobs = [];
+
+        const months = {};
+        Object.entries(pendingDays()).forEach(([k, d]) => {
+            const m = k.slice(0, 7);
+            (months[m] || (months[m] = {}))[k] = d;
+            const c = cloud.days[k] || (cloud.days[k] = { by: {}, metaAt: 0 });
+            Object.entries(d.by).forEach(([id, parts]) => { c.by[id] = { ...(c.by[id] || {}), ...parts }; });
+            if (d.meta) c.metaAt = d.metaAt;
+        });
+        Object.entries(months).forEach(([m, days]) => jobs.push(fb.setDoc(ref('months', m), { days }, { merge: true })));
+
+        const cfg = {};
+        Object.values(store.habits).forEach(h => {
+            if (!cloud.config[h.id] || h.at > cloud.config[h.id]) {
+                cfg[h.id] = { ...h };
+                cloud.config[h.id] = h.at;
+            }
+        });
+        if (Object.keys(cfg).length) jobs.push(fb.setDoc(ref('main', 'config'), { habits: cfg }, { merge: true }));
+        if (!cloud.state || store.active.at > cloud.state) {
+            cloud.state = store.active.at;
+            jobs.push(fb.setDoc(ref('main', 'state'), { ...store.active }));
+        }
+        if (!cloud.timer || store.timer.at > cloud.timer) {
+            cloud.timer = store.timer.at;
+            jobs.push(fb.setDoc(ref('main', 'timer'), { ...store.timer }));
+        }
+
+        jobs.forEach(job => {
+            sending++;
+            job.then(() => { syncError = ''; }).catch(onSyncError).finally(() => {
+                sending = Math.max(0, sending - 1);
+                updateSyncStatus();
+            });
+        });
+        updateSyncStatus();
+    }
+
+    function onSyncError(err) {
+        console.error('Sync error:', err);
+        syncError = err && err.code === 'permission-denied' ? 'denied' : 'error';
+        updateSyncStatus();
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(connectCloud, 30000);
+    }
+
+    function mergeMonths(docs) {
+        const fresh = {};
+        docs.forEach(d => {
+            Object.entries((d.data() || {}).days || {}).forEach(([k, cd]) => {
+                if (!isDateKey(k) || !cd) return;
+                const by = cd.by || {};
+                fresh[k] = { by, metaAt: cd.metaAt || 0 };
+                const day = store.days[k] || (store.days[k] = { meta: {}, metaAt: 0, by: {} });
+                Object.entries(by).forEach(([id, parts]) => {
+                    const mine = day.by[id] || (day.by[id] = {});
+                    Object.entries(parts || {}).forEach(([p, v]) => {
+                        const n = Number(v) || 0;
+                        if (p === DEV) { if (mine[p] === undefined) mine[p] = n; }
+                        else if (p[0] === 'd') mine[p] = n;
+                        else mine[p] = Math.max(Number(mine[p]) || 0, n);
+                    });
+                });
+                if ((cd.metaAt || 0) > (day.metaAt || 0) && cd.meta) {
+                    day.meta = safeJsonParse(cd.meta, day.meta) || {};
+                    day.metaAt = cd.metaAt;
+                }
+            });
+        });
+        cloud.days = fresh;
+    }
+
+    function mergeMain(docs) {
+        const got = {};
+        docs.forEach(d => { got[d.id] = d.data(); });
+        const joining = store.joining && got.config;
+        cloud.config = {};
+        cloud.state = got.state ? got.state.at : null;
+        cloud.timer = got.timer ? got.timer.at : null;
+
+        if (got.config && got.config.habits) {
+            if (joining) store.habits = {};
+            Object.values(got.config.habits).forEach((h, i) => {
+                if (!h || !(Number(h.id) > 0)) return;
+                cloud.config[h.id] = h.at || 1;
+                const mine = store.habits[h.id];
+                if (!mine || (h.at || 0) > (mine.at || 0)) {
+                    store.habits[h.id] = {
+                        id: Number(h.id), name: String(h.name || 'Activity'), target: Math.max(0, Number(h.target) || 0), color: cleanColor(h.color, i),
+                        tags: Array.isArray(h.tags) ? h.tags.map(String) : [], order: Number(h.order) || 0, deleted: !!h.deleted, at: h.at || 1
+                    };
+                }
+            });
+        }
+        if (got.state && isDateKey(got.state.date) && (joining || got.state.at > store.active.at)) {
+            const from = store.active.date;
+            const to = got.state.date;
+            store.active = { date: to, at: got.state.at };
+            selectedAnalyticsDate = to;
+            if (from !== to) {
+                // Another device had already changed the day: move anything logged here since then to the right day
+                const late = store.recent.filter(op => op.day === from && op.t > got.state.at && op.delta);
+                late.forEach(op => {
+                    writeMinutes(from, op.id, -op.delta);
+                    writeMinutes(to, op.id, op.delta);
+                });
+                if (late.length) store.recent = [];
+            }
+        }
+        if (got.timer && (joining || got.timer.at > store.timer.at)) {
+            const t = got.timer;
+            store.timer = {
+                isRunning: !!(t.isRunning && t.startTime), startTime: t.startTime || null, accumulatedMs: Number(t.accumulatedMs) || 0,
+                selectedHabitId: Number(t.selectedHabitId) || null, sid: String(t.sid || randomText(8)), at: t.at
+            };
+        }
+        if (store.joining) delete store.joining;
+    }
+
+    function afterCloud() {
+        saveStore();
+        derive();
+        const el = document.activeElement;
+        if (el && el.matches && el.matches('#habitList input')) renderWaiting = true;  // never interrupt typing
+        else renderAll();
+        restoreTimerState();
+        if (askOpen && askOpen.closeIf && askOpen.closeIf()) closeAsk(null);
+        pushChanges();
+    }
+
+    async function connectCloud() {
+        clearTimeout(retryTimer);
+        updateSyncStatus();
+        if (!syncKey) return;
+        try {
+            await loadFirebase();
+        } catch (e) {
+            syncError = 'error';
+            updateSyncStatus();
+            retryTimer = setTimeout(connectCloud, 30000);
+            return;
+        }
+        stopListening.forEach(stop => stop());
+        gotMain = gotMonths = false;
+        syncError = '';
+        const col = name => fb.collection(fb.db, 'habitVaults', syncKey, name);
+        const listen = (name, merge, done) => fb.onSnapshot(col(name), { includeMetadataChanges: true }, snap => {
+            if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+            merge(snap.docs);
+            done();
+            afterCloud();
+        }, onSyncError);
+        stopListening = [
+            listen('main', mergeMain, () => { gotMain = true; }),
+            listen('months', mergeMonths, () => { gotMonths = true; })
+        ];
+        updateSyncStatus();
+    }
+
+    // One last read of the old public copy, so nothing newer than this device's copy is left behind
+    async function pullOldPublicCopy() {
+        if (store.oldPulled) return;
+        await loadFirebase();
+        const get = id => fb.getDoc(fb.doc(fb.db, 'habitTracker', id));
+        try {
+            const [h, hist] = await Promise.all([get('habits'), get('history')]);
+            const takeDay = (k, snap) => {
+                const mine = store.days[k];
+                const fromCloud = dayFromSnapshot(snap);
+                const cloudTotal = Object.values(fromCloud.by).reduce((s, p) => s + p.b0, 0);
+                if (!cloudTotal || (mine && mine.metaAt >= fromCloud.metaAt)) return;
+                Object.values(mine ? mine.by : {}).forEach(parts => { delete parts.b0; });
+                const by = mine ? mine.by : {};
+                Object.entries(fromCloud.by).forEach(([id, p]) => { by[id] = { ...(by[id] || {}), ...p }; });
+                store.days[k] = { ...fromCloud, by };
+            };
+            if (hist.exists()) {
+                Object.entries(hist.data().days || {}).forEach(([k, snap]) => {
+                    if (isDateKey(k) && snap && snap.habits) takeDay(k, snap);
+                });
+            }
+            if (h.exists() && Array.isArray(h.data().items)) {
+                const d = h.data();
+                const list = normalizeHabits(d.items);
+                const localAt = Number(localStorage.getItem(OLD.habitsAt)) || 0;
+                const untouched = Object.values(store.habits).every(x => x.at === 1) && store.active.at === 1;
+                if (untouched && list.length && (Number(d.updatedAt) || 0) > localAt) {
+                    store.habits = habitsToMap(list, 1);
+                    if (isDateKey(d.activeDate || '')) store.active = { date: d.activeDate, at: 1 };
+                    const map = {};
+                    list.forEach(x => { map[x.id] = x; });
+                    takeDay(store.active.date, { habits: map, updatedAt: d.updatedAt });
+                }
+            }
+            store.oldPulled = true;
+        } catch (e) {
+            console.warn('Old copy not readable (fine once the rules are closed):', e);
+        }
+        saveStore();
+        derive();
+        renderAll();
+    }
+
+    function useKey(key, joining) {
+        syncKey = key;
+        localStorage.setItem(SYNC_KEY_STORAGE, key);
+        cloud = { config: {}, state: null, timer: null, days: {} };
+        if (joining) store.joining = true;
+        saveStore();
+        renderSyncBox();
+        return connectCloud();
+    }
+
+    async function createPrivateSync() {
+        if (syncKey) return;
+        showToast('Creating private key...');
+        try {
+            await pullOldPublicCopy();
+            const key = randomText(40);
+            // Make sure the cloud accepts the key before switching to it
+            await fb.setDoc(fb.doc(fb.db, 'habitVaults', key, 'main', 'info'), { created: Date.now() });
+            Object.values(store.habits).forEach(h => { h.at = nextAt(h.at); });
+            store.active.at = nextAt(store.active.at);
+            store.timer.at = nextAt(store.timer.at);
+            await useKey(key, false);
+            showToast('🔐 Private sync is ON. Now add your other devices.');
+        } catch (e) {
+            console.error(e);
+            await askDialog({
+                title: 'Private sync not started',
+                text: e && e.code === 'permission-denied'
+                    ? 'Firebase refused. Publish the new Firestore rules first, then try again.'
+                    : 'Could not reach Firebase. Check the internet and try again.',
+                buttons: [{ label: 'OK', value: true, kind: 'main' }]
+            });
+        }
+    }
+
+    async function showDeviceCode() {
+        if (!syncKey) return;
+        try {
+            await loadFirebase();
+            const code = Array.from(crypto.getRandomValues(new Uint32Array(8)), n => n % 10).join('');
+            await fb.setDoc(fb.doc(fb.db, 'habitPair', code), {
+                key: syncKey,
+                expires: fb.Timestamp.fromMillis(Date.now() + 10 * 60000)
+            });
+            await askDialog({
+                title: 'Add another device',
+                text: 'On the watch or tablet, open the tracker, tap "Set up sync", choose "Enter code" and type this. It works for 10 minutes, for one device.',
+                big: code.slice(0, 4) + ' ' + code.slice(4),
+                buttons: [{ label: 'Done', value: true, kind: 'main' }]
+            });
+        } catch (e) {
+            console.error(e);
+            showToast(e && e.code === 'permission-denied' ? '⛔ Publish the new Firestore rules first' : 'Could not reach Firebase right now');
+        }
+    }
+
+    async function copyPrivateLink() {
+        if (!syncKey) return;
+        const link = location.origin + location.pathname + '#k=' + syncKey;
+        try {
+            await navigator.clipboard.writeText(link);
+            showToast('🔗 Private link copied. Open it only on your own devices.');
+        } catch (e) {
+            prompt('Copy this private link (only for your own devices):', link);
+        }
+    }
+
+    async function enterDeviceCode() {
+        const code = await askCode();
+        if (!code) return;
+        showToast('Checking code...');
+        try {
+            await loadFirebase();
+            const ref = fb.doc(fb.db, 'habitPair', code);
+            const snap = await fb.getDoc(ref);
+            if (!snap.exists() || !snap.data().key) throw { code: 'permission-denied' };
+            await useKey(snap.data().key, true);
+            fb.deleteDoc(ref).catch(() => {});
+            buzz('goal');
+            showToast('🔐 This device is connected');
+        } catch (e) {
+            console.error(e);
+            await askDialog({
+                title: 'Could not connect',
+                text: e && e.code === 'permission-denied' ? 'The code is wrong or older than 10 minutes. Make a new one on the phone.' : 'Could not reach Firebase. Check the internet and try again.',
+                buttons: [{ label: 'OK', value: true, kind: 'main' }]
+            });
+        }
+    }
+
+    async function setupSync() {
+        const pick = await askDialog({
+            title: '🔐 Private sync',
+            text: 'Do this once per device. First device: create the key. Every other device: enter the code shown on the first one.',
+            buttons: [
+                { label: 'Enter code', value: 'code', kind: isWatchViewActive ? 'main' : '' },
+                { label: 'Create key (first device)', value: 'create', kind: isWatchViewActive ? '' : 'main' },
+                { label: 'Not now', value: null }
+            ]
+        });
+        if (pick === 'create') await createPrivateSync();
+        if (pick === 'code') await enterDeviceCode();
+    }
+
+    async function takeKeyFromLink() {
+        const m = /[#&]k=([A-Za-z0-9]{32,80})/.exec(location.hash);
+        if (!m) return;
+        history.replaceState(null, '', location.pathname + location.search);
+        if (m[1] === syncKey) return;
+        if (syncKey) {
+            const ok = await askDialog({
+                title: 'Switch private key?',
+                text: 'This device already uses another key. Switch to the key in this link?',
+                buttons: [{ label: 'Switch', value: true, kind: 'main' }, { label: 'Keep current', value: false }]
+            });
+            if (!ok) return;
+        }
+        await useKey(m[1], true);
+        showToast('🔐 This device is connected');
+    }
+
+    function forceCloudSync() {
+        if (!syncKey) { setupSync(); return; }
+        syncError = '';
+        showToast('Checking cloud...');
+        connectCloud();
+    }
+
+    function renderSyncBox() {
+        const el = document.getElementById('syncBox');
+        if (!el) return;
+        el.innerHTML = syncKey
+            ? `<div class="setting-help" style="margin:0 0 10px 0;">This device is connected with your private key.</div>
+               <div class="backup-actions">
+                   <button class="btn-backup" onclick="showDeviceCode()">Add device (code)</button>
+                   <button class="btn-backup" onclick="copyPrivateLink()">Copy private link</button>
+               </div>`
+            : `<div class="setting-help" style="margin:0 0 10px 0;">Not connected yet. Entries are saved only on this device.</div>
+               <div class="backup-actions">
+                   <button class="btn-backup" onclick="createPrivateSync()">Create key (first device)</button>
+                   <button class="btn-backup" onclick="enterDeviceCode()">Enter code</button>
+               </div>`;
+    }
+
+    // =========================================================
+    // DIALOGS (own ones, because the watch browser's pop-ups are too big)
+    // =========================================================
+    let askOpen = null;
+
+    function closeAsk(value) {
+        if (!askOpen) return;
+        const done = askOpen.resolve;
+        askOpen = null;
+        document.getElementById('askBackdrop').classList.add('hidden-view');
+        done(value);
+    }
+
+    function askDialog({ title, text = '', big = '', body = null, buttons, closeIf = null }) {
+        if (askOpen) closeAsk(null);
+        const card = document.getElementById('askCard');
+        card.innerHTML = '';
+        const add = (cls, value) => {
+            const d = document.createElement('div');
+            d.className = cls;
+            d.textContent = value;
+            card.appendChild(d);
+        };
+        add('ask-title', title);
+        if (text) add('ask-text', text);
+        if (big) add('ask-big', big);
+        if (body) card.appendChild(body);
+        const row = document.createElement('div');
+        row.className = 'ask-buttons';
+        buttons.forEach(b => {
+            const btn = document.createElement('button');
+            btn.className = 'ask-btn ' + (b.kind || '');
+            btn.textContent = b.label;
+            btn.onclick = () => { buzz('tap'); closeAsk(typeof b.value === 'function' ? b.value() : b.value); };
+            row.appendChild(btn);
+        });
+        card.appendChild(row);
+        const back = document.getElementById('askBackdrop');
+        back.classList.remove('hidden-view');
+        back.scrollTop = 0;
+        return new Promise(resolve => { askOpen = { resolve, closeIf }; });
+    }
+
+    function stepper(label, get, change, steps) {
+        const box = document.createElement('div');
+        box.className = 'ask-stepper';
+        box.innerHTML = '<div class="ask-step-label"></div><div class="ask-step-row"></div>';
+        box.firstChild.textContent = label;
+        const row = box.lastChild;
+        const val = document.createElement('div');
+        val.className = 'ask-step-value';
+        const show = () => { val.textContent = get(); };
+        steps.forEach((s, i) => {
+            if (i === steps.length / 2 && steps.length === 2) row.appendChild(val);
+            const b = document.createElement('button');
+            b.className = 'ask-step-btn';
+            b.textContent = (s > 0 ? '+' : '−') + (Math.abs(s) >= 60 ? Math.abs(s) / 60 + 'h' : Math.abs(s));
+            b.onclick = () => { change(s); show(); buzz('tap'); box.dispatchEvent(new Event('changed', { bubbles: true })); };
+            row.appendChild(b);
+        });
+        if (steps.length !== 2) box.insertBefore(val, row);
+        show();
+        return box;
+    }
+
+    function askMinutes(title, text, start) {
+        let mins = start;
+        const body = stepper('Time to log', () => formatDuration(mins), s => { mins = Math.max(5, Math.min(1440, mins + s)); }, [-60, -15, 15, 60]);
+        return askDialog({
+            title, text, body,
+            buttons: [{ label: 'Log this time', value: () => mins, kind: 'main' }, { label: 'Cancel', value: null }]
+        });
+    }
+
+    function askCode() {
+        let code = '';
+        const body = document.createElement('div');
+        const show = document.createElement('div');
+        show.className = 'ask-big';
+        const pad = document.createElement('div');
+        pad.className = 'ask-pad';
+        const draw = () => { show.textContent = (code + '········').slice(0, 8).replace(/(.{4})/, '$1 '); };
+        ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].forEach(k => {
+            const b = document.createElement('button');
+            b.className = 'ask-step-btn' + (k === 'OK' ? ' main' : '');
+            b.textContent = k;
+            b.onclick = () => {
+                buzz('tap');
+                if (k === '⌫') code = code.slice(0, -1);
+                else if (k === 'OK') { if (code.length === 8) closeAsk(code); return; }
+                else if (code.length < 8) code += k;
+                draw();
+            };
+            pad.appendChild(b);
+        });
+        draw();
+        body.append(show, pad);
+        return askDialog({ title: 'Enter the 8-digit code', body, buttons: [{ label: 'Cancel', value: null }] });
+    }
+
+    async function openHabitPicker() {
+        const body = document.createElement('div');
+        body.className = 'ask-list';
+        watchOrdered().forEach(h => {
+            const b = document.createElement('button');
+            b.className = 'ask-choice' + (h.id === store.timer.selectedHabitId ? ' chosen' : '');
+            b.innerHTML = `<span class="dot" style="background-color:${h.color}"></span><span>${escapeAttr(h.name)}</span>`;
+            b.onclick = () => { buzz('tap'); closeAsk(h.id); };
+            body.appendChild(b);
+        });
+        const id = await askDialog({ title: 'Choose activity', body, buttons: [{ label: 'Close', value: null }] });
+        if (id) await chooseHabit(id);
+    }
+
+    // =========================================================
+    // WATCH COMFORT: keep the screen on, vibrate
+    // =========================================================
+    let wakeLock = null;
+    let wakeBusy = false;
+    let wakeFailed = false;
+    let wakeOffTimer = null;
+
+    async function keepScreenOn() {
+        if (!isWatchViewActive || !appSettings.keepAwakeSec || document.hidden || !('wakeLock' in navigator)) return;
+        clearTimeout(wakeOffTimer);
+        wakeOffTimer = setTimeout(releaseScreen, appSettings.keepAwakeSec * 1000);
+        if ((wakeLock && !wakeLock.released) || wakeBusy) return;
+        wakeBusy = true;
+        try {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeFailed = false;
+        } catch (e) {
+            wakeFailed = true;
+        }
+        wakeBusy = false;
+        renderWatchOptions();
+    }
+
+    function releaseScreen() {
+        clearTimeout(wakeOffTimer);
+        if (wakeLock && !wakeLock.released) wakeLock.release().catch(() => {});
+        wakeLock = null;
+    }
+
+    const BUZZ = { tap: 25, start: [60, 50, 60], log: 160, goal: [120, 60, 120, 60, 260] };
+    function buzz(kind) {
+        if (!isWatchViewActive || !appSettings.vibrate || !('vibrate' in navigator)) return;
+        try { navigator.vibrate(BUZZ[kind]); } catch (e) {}
+    }
 
     function getLocalDateKey(date = new Date()) {
         const y = date.getFullYear();
@@ -1917,20 +2790,9 @@
         return getLocalDateKey(d);
     }
 
-    // Active tracking date supports starting the next day early (e.g., 10:30 PM bedtime reset)
-    // without overwriting or losing the current day's archived Analytics history.
+    // The tracking day changes only when you say so (bedtime, New Day, or the morning question)
     function getActiveDateKey() {
-        const calendarToday = getLocalDateKey();
-        if (!activeTrackingDate) {
-            activeTrackingDate = calendarToday;
-            localStorage.setItem(LAST_DATE_KEY, activeTrackingDate);
-        }
-        // If activeTrackingDate is in the past and nothing is logged on screen, roll cleanly to today
-        if (activeTrackingDate < calendarToday && !habits.some(h => (h.logged || 0) > 0)) {
-            activeTrackingDate = calendarToday;
-            localStorage.setItem(LAST_DATE_KEY, activeTrackingDate);
-        }
-        return activeTrackingDate;
+        return store.active.date;
     }
 
     function updateDateBadge() {
@@ -1953,7 +2815,7 @@
         }
     }
 
-    function setSyncStatus(state, text) {
+    function setSyncStatus(state, text, watchText) {
         const el = document.getElementById('syncStatus');
         if (el) {
             el.className = `sync-badge ${state}`;
@@ -1962,79 +2824,29 @@
         const watchEl = document.getElementById('watchSyncStatus');
         if (watchEl) {
             watchEl.className = `watch-sync-pill ${state}`;
-            if (state === 'synced') watchEl.textContent = '☁️ Synced';
-            else if (state === 'syncing') watchEl.textContent = '🔄 Syncing';
-            else watchEl.textContent = '⚠️ Offline';
+            watchEl.textContent = watchText;
         }
     }
 
-    function showToast(msg) {
+    function showToast(msg, undo = null) {
         const el = document.getElementById('toastEl');
         if (!el) return;
         el.textContent = msg;
+        el.classList.toggle('with-undo', !!undo);
+        if (undo) {
+            const b = document.createElement('button');
+            b.className = 'toast-undo';
+            b.textContent = 'Undo';
+            b.onclick = () => { el.classList.remove('show'); b.disabled = true; undo(); };
+            el.appendChild(b);
+        }
         el.classList.add('show');
         clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => el.classList.remove('show'), 3200);
+        toastTimeout = setTimeout(() => el.classList.remove('show'), undo ? 7000 : 2500);
     }
 
     function escapeAttr(str) {
         return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function savePendingFlags() {
-        localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(pendingSync));
-    }
-
-    function markHistoryDatePending(dateKey) {
-        if (!dateKey) return;
-        if (!pendingSync.historyDates.includes(dateKey)) {
-            pendingSync.historyDates.push(dateKey);
-            savePendingFlags();
-        }
-    }
-
-    function clearPendingHistoryDates(dateKeys) {
-        if (!Array.isArray(dateKeys) || !dateKeys.length) return;
-        pendingSync.historyDates = pendingSync.historyDates.filter(k => !dateKeys.includes(k));
-        savePendingFlags();
-    }
-
-    // Per-date merge helper: keeps all dates from both local & cloud, preferring newer timestamp per day
-    function mergeHistoryMaps(localMap, cloudMap) {
-        const merged = { ...(localMap || {}) };
-        if (!cloudMap || typeof cloudMap !== 'object') return merged;
-        const activeKey = getActiveDateKey();
-
-        for (const [dateKey, cloudSnap] of Object.entries(cloudMap)) {
-            if (!cloudSnap || typeof cloudSnap !== 'object') continue;
-            const localSnap = merged[dateKey];
-            if (!localSnap) {
-                merged[dateKey] = cloudSnap;
-                continue;
-            }
-            const cloudTime = Number(cloudSnap.updatedAt) || 0;
-            const localTime = Number(localSnap.updatedAt) || 0;
-            const cloudLogged = Number(cloudSnap.totalLogged) || 0;
-            const localLogged = Number(localSnap.totalLogged) || 0;
-            const isLocallyPending = pendingSync.historyDates.includes(dateKey);
-
-            // Safeguard: never let an empty 0m snapshot overwrite a real archived past day
-            if (cloudLogged === 0 && localLogged > 0 && dateKey !== activeKey) {
-                continue;
-            }
-            if (localLogged === 0 && cloudLogged > 0 && dateKey !== activeKey) {
-                merged[dateKey] = cloudSnap;
-                continue;
-            }
-
-            // If this date wasn't edited offline here, or cloud is strictly newer, take cloud
-            if (!isLocallyPending && (cloudTime >= localTime || (localTime === 0 && cloudLogged > localLogged))) {
-                merged[dateKey] = cloudSnap;
-            } else if (cloudTime > localTime) {
-                merged[dateKey] = cloudSnap;
-            }
-        }
-        return merged;
     }
 
     // Color-coded progress bar helper
@@ -2228,6 +3040,7 @@
 
     function checkScheduledTasks() {
         updateDateBadge();
+        checkNewMorning();
 
         if (currentTheme === 'auto') {
             applyTheme('auto');
@@ -2263,6 +3076,9 @@
         document.getElementById('setAutoNightTheme').value = appSettings.autoThemeNightMode || 'oled';
         document.getElementById('setAutoStart').value = appSettings.autoThemeStart || '18:30';
         document.getElementById('setAutoEnd').value = appSettings.autoThemeEnd || '06:00';
+        document.getElementById('setUsualSleep').value = appSettings.usualSleep;
+        document.getElementById('setUsualWake').value = appSettings.usualWake;
+        renderSyncBox();
         document.getElementById('settingsModal').classList.remove('hidden-view');
     }
 
@@ -2272,6 +3088,9 @@
 
     function saveAppSettings() {
         appSettings = {
+            ...appSettings,
+            usualSleep: document.getElementById('setUsualSleep').value || '22:30',
+            usualWake: document.getElementById('setUsualWake').value || '05:30',
             dailySummaryEnabled: document.getElementById('setDailySummaryEnabled').checked,
             dailySummaryTime: document.getElementById('setDailySummaryTime').value || '21:30',
             autoThemeNightMode: document.getElementById('setAutoNightTheme').value || 'oled',
@@ -2392,31 +3211,28 @@
         return ['All', ...Array.from(set).sort((a, b) => a.localeCompare(b))];
     }
 
-    function updateHistoryForDate(dateKey) {
-        historyData[dateKey] = buildDaySnapshot(habits);
-        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyData));
-    }
+    // =========================================================
+    // GALAXY WATCH ULTRA VIEW
+    // =========================================================
+    let watchOpenId = null;
+    let watchOrderIds = null;
 
-    // =========================================================
-    // GALAXY WATCH ULTRA VIEW LOGIC (Device-Local Persistence)
-    // =========================================================
     function openWatchView(persist = true) {
         isWatchViewActive = true;
-        if (persist) {
-            localStorage.setItem(WATCH_MODE_STORAGE_KEY, 'watch');
-        }
+        watchOrderIds = null;
+        if (persist) localStorage.setItem(WATCH_MODE_STORAGE_KEY, 'watch');
         document.body.classList.add('watch-mode-active');
         document.getElementById('watchView').classList.remove('hidden-view');
         renderWatchView();
         restoreTimerState();
         window.scrollTo({ top: 0 });
+        keepScreenOn();
     }
 
     function closeWatchView(persist = true) {
+        releaseScreen();
         isWatchViewActive = false;
-        if (persist) {
-            localStorage.setItem(WATCH_MODE_STORAGE_KEY, 'normal');
-        }
+        if (persist) localStorage.setItem(WATCH_MODE_STORAGE_KEY, 'normal');
         document.body.classList.remove('watch-mode-active');
         document.getElementById('watchView').classList.add('hidden-view');
         renderAll();
@@ -2424,516 +3240,169 @@
         window.scrollTo({ top: 0 });
     }
 
+    // Most-used activities (last 14 days) first; fixed while the screen is open so tiles don't jump
+    function watchOrdered() {
+        if (appSettings.watchOrder !== 'frequent') return habits;
+        if (!watchOrderIds) {
+            const from = addDaysToDateKey(getActiveDateKey(), -14);
+            const score = {};
+            Object.keys(store.days).filter(k => k >= from).forEach(k => {
+                Object.keys(store.days[k].by).forEach(id => { if (minutesOn(k, id) > 0) score[id] = (score[id] || 0) + 1; });
+            });
+            watchOrderIds = [...habits].sort((a, b) => (score[b.id] || 0) - (score[a.id] || 0)).map(h => h.id);
+        }
+        const pos = id => { const i = watchOrderIds.indexOf(id); return i < 0 ? 999 : i; };
+        return [...habits].sort((a, b) => pos(a.id) - pos(b.id));
+    }
+
+    function toggleWatchTile(id) {
+        watchOpenId = watchOpenId === id ? null : id;
+        buzz('tap');
+        renderWatchView();
+    }
+
     function renderWatchView() {
         const liveHistory = getLiveHistory();
         const { current } = calculateGlobalStreaks(liveHistory);
-        const totalLogged = habits.reduce((sum, h) => sum + h.logged, 0);
-        const targetedHabits = habits.filter(h => h.target > 0);
-        const totalTarget = targetedHabits.reduce((sum, h) => sum + h.target, 0);
-        const effectiveCovered = targetedHabits.reduce((sum, h) => sum + Math.min(h.logged, h.target), 0);
-        const completedCount = targetedHabits.filter(h => h.logged >= h.target).length;
-        const overallPct = totalTarget > 0
-            ? Math.min(100, Math.round((effectiveCovered / totalTarget) * 100))
-            : (totalLogged > 0 ? 100 : 0);
+        const snap = buildDaySnapshot(habits);
+        const overallPct = snap.totalTarget > 0
+            ? Math.min(100, Math.round((snap.effectiveCovered / snap.totalTarget) * 100))
+            : (snap.totalLogged > 0 ? 100 : 0);
 
-        const streakEl = document.getElementById('watchStreakPill');
-        if (streakEl) streakEl.textContent = `🔥 ${current}d`;
+        document.getElementById('watchStreakPill').textContent = `🔥 ${current}d`;
+        document.getElementById('watchPctBig').textContent = `${overallPct}%`;
+        document.getElementById('watchSummarySub').textContent = `${formatDuration(snap.totalLogged)} • ${snap.targetsHit}/${snap.totalTargeted} done`;
 
-        const pctEl = document.getElementById('watchPctBig');
-        if (pctEl) pctEl.textContent = `${overallPct}%`;
+        const dateEl = document.getElementById('watchDate');
+        const active = getActiveDateKey();
+        dateEl.textContent = '📅 ' + parseDateKey(active).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+        dateEl.classList.toggle('late', active < getLocalDateKey());
 
-        const subEl = document.getElementById('watchSummarySub');
-        if (subEl) subEl.textContent = `${formatDuration(totalLogged)} • ${completedCount}/${targetedHabits.length} done`;
-
-        const listEl = document.getElementById('watchHabitList');
-        if (!listEl) return;
-
-        listEl.innerHTML = habits.map(h => {
+        document.getElementById('watchHabitList').innerHTML = watchOrdered().map(h => {
             const isOpen = !h.target || h.target <= 0;
-            const pct = isOpen
-                ? (h.logged > 0 ? 100 : 0)
-                : Math.min(100, Math.round((h.logged / h.target) * 100));
+            const pct = isOpen ? (h.logged > 0 ? 100 : 0) : Math.min(100, Math.round((h.logged / h.target) * 100));
             const done = !isOpen && h.logged >= h.target;
-
+            const running = timerState.isRunning && timerState.selectedHabitId === h.id;
+            const btn = (m, label) => `<button class="watch-qbtn ${m < 0 ? 'minus' : ''}" onclick="adjustTime(${h.id}, ${m})">${label}</button>`;
             return `
-                <div class="watch-habit-card ${done ? 'completed' : ''}">
-                    <div class="watch-habit-head">
-                        <div class="watch-habit-title-wrap">
-                            <span class="dot" style="background-color:${h.color}"></span>
+                <div class="watch-habit-card ${done ? 'completed' : ''} ${running ? 'running' : ''}">
+                    <div class="watch-tile">
+                        <button class="watch-play" style="background-color:${running ? '#f59e0b' : h.color}" onclick="tapPlay(${h.id})" aria-label="Start ${escapeAttr(h.name)}">${running ? '❚❚' : '▶'}</button>
+                        <button class="watch-tile-body" onclick="toggleWatchTile(${h.id})">
                             <span class="watch-habit-name">${escapeAttr(h.name)}</span>
-                        </div>
-                        <div class="watch-habit-time">
-                            <strong>${formatDuration(h.logged)}</strong>${isOpen ? '' : `/${formatDuration(h.target)}`}
-                        </div>
+                            <span class="watch-habit-time"><strong>${formatDuration(h.logged)}</strong>${isOpen ? '' : ` / ${formatDuration(h.target)}`}</span>
+                            <span class="watch-progress-bg"><span class="watch-progress-fill" style="width:${pct}%; background-color:${done ? '#10b981' : h.color}"></span></span>
+                        </button>
                     </div>
-                    <div class="watch-progress-bg">
-                        <div class="watch-progress-fill" style="width:${pct}%; background-color:${done ? '#10b981' : h.color}"></div>
-                    </div>
-                    <div class="watch-quick-grid">
-                        <button class="watch-qbtn" onclick="adjustTime(${h.id}, 5)">+5m</button>
-                        <button class="watch-qbtn" onclick="adjustTime(${h.id}, 15)">+15m</button>
-                        <button class="watch-qbtn" onclick="adjustTime(${h.id}, 30)">+30m</button>
-                        <button class="watch-qbtn minus" onclick="adjustTime(${h.id}, -5)">-5m</button>
-                    </div>
+                    ${watchOpenId === h.id ? `<div class="watch-quick-grid">
+                        ${btn(5, '+5m')}${btn(15, '+15m')}${btn(30, '+30m')}${btn(60, '+1h')}${btn(-5, '-5m')}${btn(-15, '-15m')}
+                    </div>` : ''}
                 </div>
             `;
         }).join('');
+        renderWatchOptions();
     }
 
-    function saveWatchSelectedHabit() {
-        const watchSelect = document.getElementById('watchFocusSelect');
-        const mainSelect = document.getElementById('focusHabitSelect');
-        const val = parseInt(watchSelect.value) || null;
-        timerState.selectedHabitId = val;
-        if (mainSelect && val) mainSelect.value = val;
-        saveTimerState();
+    function renderWatchOptions() {
+        const el = document.getElementById('watchOptions');
+        if (!el) return;
+        const awake = !('wakeLock' in navigator) || wakeFailed
+            ? 'Not supported'
+            : ({ 60: '1 min', 120: '2 min' }[appSettings.keepAwakeSec] || 'Off');
+        const vib = !('vibrate' in navigator) ? 'Not supported' : (appSettings.vibrate ? 'On' : 'Off');
+        el.innerHTML = `
+            <button class="watch-opt" onclick="cycleWatchOption('awake')">🔆 Keep screen on <strong>${awake}</strong></button>
+            <button class="watch-opt" onclick="cycleWatchOption('vibrate')">📳 Vibration <strong>${vib}</strong></button>
+            <button class="watch-opt" onclick="cycleWatchOption('order')">↕️ Tile order <strong>${appSettings.watchOrder === 'frequent' ? 'Most used' : 'My list'}</strong></button>
+        `;
+    }
+
+    function cycleWatchOption(which) {
+        if (which === 'awake') {
+            appSettings.keepAwakeSec = { 60: 120, 120: 0 }[appSettings.keepAwakeSec] ?? 60;
+            wakeFailed = false;
+            if (appSettings.keepAwakeSec) keepScreenOn(); else releaseScreen();
+        }
+        if (which === 'vibrate') appSettings.vibrate = !appSettings.vibrate;
+        if (which === 'order') { appSettings.watchOrder = appSettings.watchOrder === 'frequent' ? 'list' : 'frequent'; watchOrderIds = null; }
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
+        buzz('log');
+        renderWatchView();
     }
 
     function init() {
+        derive();
+        saveStore();
         applyTheme(currentTheme);
         updateNotifButton();
         registerServiceWorker();
-
-        const activeKey = getActiveDateKey();
-        const calendarToday = getLocalDateKey();
-        selectedAnalyticsDate = activeKey;
-        const datePicker = document.getElementById('analyticsDatePicker');
-        if (datePicker) {
-            datePicker.value = activeKey;
-            datePicker.max = activeKey > calendarToday ? activeKey : calendarToday;
-        }
-
-        // Safely archive local logs ONLY under the date they actually belong to (never misattribute yesterday to today)
-        const lastSavedDate = localStorage.getItem(LAST_DATE_KEY);
-        if (lastSavedDate && !historyData[lastSavedDate] && habits.some(h => h.logged > 0)) {
-            updateHistoryForDate(lastSavedDate);
-        }
-
         renderAll();
         restoreTimerState();
-        startCloudSync();
+        renderSyncBox();
         checkScheduledTasks();
 
-        // Device-local Watch View resolution (URL param -> saved localStorage preference -> watch screen size)
+        // Watch view: URL param -> saved choice -> small screen
         const urlParams = new URLSearchParams(window.location.search);
         const forceWatch = urlParams.get('watch') === '1' || urlParams.get('mode') === 'watch';
         const forceFull = urlParams.get('watch') === '0' || urlParams.get('mode') === 'normal';
         const savedViewMode = localStorage.getItem(WATCH_MODE_STORAGE_KEY);
         const isWatchViewport = window.innerWidth <= 480 && window.innerHeight <= 500;
+        if (forceWatch) openWatchView(true);
+        else if (forceFull) closeWatchView(true);
+        else if (savedViewMode === 'watch') openWatchView(false);
+        else if (savedViewMode !== 'normal' && isWatchViewport) openWatchView(false);
 
-        if (forceWatch) {
-            openWatchView(true);
-        } else if (forceFull) {
-            closeWatchView(true);
-        } else if (savedViewMode === 'watch') {
-            openWatchView(false);
-        } else if (savedViewMode !== 'normal' && isWatchViewport) {
-            openWatchView(false);
-        }
+        takeKeyFromLink().then(() => {
+            if (syncKey) {
+                if (!stopListening.length) connectCloud();
+            } else {
+                updateSyncStatus();
+                pullOldPublicCopy().catch(() => {});
+            }
+        });
 
         setInterval(checkScheduledTasks, 30000);
+        setTimeout(checkNewMorning, 4000);
 
-        window.addEventListener('online', () => {
-            flushPendingSync().then(() => hydrateFromCloud(false));
+        window.addEventListener('hashchange', takeKeyFromLink);
+        window.addEventListener('online', () => { syncError = ''; connectCloud(); });
+        window.addEventListener('offline', updateSyncStatus);
+        // Same app open in two tabs of one device
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORE_KEY && e.newValue) {
+                store = loadStore();
+                derive();
+                renderAll();
+                restoreTimerState();
+            }
         });
-        window.addEventListener('offline', () => setSyncStatus('offline', '⚠️ Offline (Cached Locally)'));
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
-                if (timerInterval) {
-                    clearInterval(timerInterval);
-                    timerInterval = null;
-                }
+                clearInterval(timerInterval);
+                timerInterval = null;
+                releaseScreen();
             } else {
-                updateTimerDisplay();
+                restoreTimerState();
                 checkScheduledTasks();
-                if (navigator.onLine) {
-                    flushPendingSync();
-                }
-                if (timerState.isRunning && !timerInterval) {
-                    timerInterval = setInterval(updateTimerDisplay, 1000);
-                }
+                keepScreenOn();
+                if (syncKey && syncError) connectCloud();
+                setTimeout(checkNewMorning, 4000);
             }
         });
-
-        window.addEventListener('focus', () => {
-            updateTimerDisplay();
-            checkScheduledTasks();
-        });
+        window.addEventListener('focus', () => { updateTimerDisplay(); checkScheduledTasks(); });
         window.addEventListener('pageshow', updateTimerDisplay);
+        ['pointerdown', 'scroll'].forEach(ev => document.addEventListener(ev, keepScreenOn, { passive: true }));
 
+        document.addEventListener('focusout', () => {
+            if (renderWaiting) setTimeout(() => {
+                const el = document.activeElement;
+                if (renderWaiting && !(el && el.matches && el.matches('#habitList input'))) { renderWaiting = false; renderAll(); }
+            }, 50);
+        });
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.bar-col')) hideChartTooltip();
         });
-    }
-
-    // Cloud-first pull & merge (prevents empty local cache from ever overwriting Firebase)
-    async function hydrateFromCloud(notify = false) {
-        if (!navigator.onLine) {
-            setSyncStatus('offline', '⚠️ Offline (Cached Locally)');
-            return;
-        }
-        setSyncStatus('syncing', '🔄 Syncing Cloud...');
-        try {
-            const [habitsSnap, historySnap, timerSnap] = await Promise.all([
-                getDoc(habitsDocRef),
-                getDoc(historyDocRef),
-                getDoc(timerDocRef)
-            ]);
-
-            let needsRender = false;
-
-            // 1. Hydrate Habits & activeDate first so mergeHistoryMaps knows the exact active tracking day
-            if (habitsSnap.exists()) {
-                const data = habitsSnap.data();
-                const cloudUpdatedAt = Number(data?.updatedAt) || 0;
-                if (Array.isArray(data.items)) {
-                    const shouldAcceptCloud = !pendingSync.habits || cloudUpdatedAt >= localHabitsUpdatedAt;
-                    if (shouldAcceptCloud) {
-                        const normalized = normalizeHabits(data.items);
-                        if (JSON.stringify(normalized) !== JSON.stringify(habits)) {
-                            habits = normalized;
-                            localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
-                            needsRender = true;
-                        }
-                        localHabitsUpdatedAt = cloudUpdatedAt || Date.now();
-                        localStorage.setItem(HABITS_UPDATED_AT_KEY, String(localHabitsUpdatedAt));
-                        if (data.activeDate && data.activeDate !== activeTrackingDate) {
-                            activeTrackingDate = data.activeDate;
-                            localStorage.setItem(LAST_DATE_KEY, data.activeDate);
-                            selectedAnalyticsDate = data.activeDate;
-                            needsRender = true;
-                        }
-                        if (pendingSync.habits) {
-                            pendingSync.habits = false;
-                            savePendingFlags();
-                        }
-                    }
-                }
-            }
-
-            // 2. Merge History (per-date, never loses past days)
-            if (historySnap.exists()) {
-                const cloudDays = historySnap.data()?.days;
-                if (cloudDays && typeof cloudDays === 'object') {
-                    const merged = mergeHistoryMaps(historyData, cloudDays);
-                    if (JSON.stringify(merged) !== JSON.stringify(historyData)) {
-                        historyData = merged;
-                        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyData));
-                        needsRender = true;
-                    }
-                }
-            }
-
-            // 3. Hydrate Timer (cloud wins unless local has a newer unsynced edit)
-            if (timerSnap.exists()) {
-                const data = timerSnap.data();
-                const cloudUpdatedAt = Number(data?.updatedAt) || 0;
-                const shouldAcceptCloud = !pendingSync.timer || cloudUpdatedAt >= localTimerUpdatedAt;
-                if (shouldAcceptCloud) {
-                    const incoming = {
-                        isRunning: !!data.isRunning,
-                        startTime: data.startTime || null,
-                        accumulatedMs: data.accumulatedMs || 0,
-                        selectedHabitId: data.selectedHabitId || null
-                    };
-                    if (JSON.stringify(incoming) !== JSON.stringify(timerState)) {
-                        timerState = incoming;
-                        localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(timerState));
-                        renderSelect();
-                        restoreTimerState();
-                    }
-                    localTimerUpdatedAt = cloudUpdatedAt || Date.now();
-                    localStorage.setItem(TIMER_UPDATED_AT_KEY, String(localTimerUpdatedAt));
-                    if (pendingSync.timer) {
-                        pendingSync.timer = false;
-                        savePendingFlags();
-                    }
-                }
-            }
-
-            if (needsRender) {
-                renderAll();
-            }
-
-            // Push any genuinely newer offline edits safely via merge
-            if (pendingSync.habits || pendingSync.timer || pendingSync.historyDates.length > 0) {
-                await flushPendingSync();
-            } else {
-                setSyncStatus('synced', '☁️ Cloud Synced');
-            }
-
-            if (notify) {
-                showToast('Synced latest habits & history from Firebase');
-            }
-        } catch (err) {
-            console.error('Cloud hydration failed:', err);
-            setSyncStatus('offline', '⚠️ Offline (Cached Locally)');
-            if (notify) {
-                showToast('Could not reach Firebase right now');
-            }
-        }
-    }
-
-    function forceCloudSync() {
-        hydrateFromCloud(true);
-    }
-
-    async function flushPendingSync() {
-        if (!navigator.onLine || isFlushing) return;
-        if (!pendingSync.habits && !pendingSync.timer && pendingSync.historyDates.length === 0) return;
-
-        isFlushing = true;
-        setSyncStatus('syncing', '🔄 Syncing Offline Changes...');
-        try {
-            if (pendingSync.habits) {
-                const now = Date.now();
-                await setDoc(habitsDocRef, {
-                    items: habits,
-                    activeDate: getActiveDateKey(),
-                    updatedAt: now
-                }, { merge: true });
-                localHabitsUpdatedAt = now;
-                localStorage.setItem(HABITS_UPDATED_AT_KEY, String(now));
-                pendingSync.habits = false;
-            }
-            if (pendingSync.historyDates.length > 0) {
-                const daysPatch = {};
-                const datesToClear = [...pendingSync.historyDates];
-                datesToClear.forEach(dateKey => {
-                    if (historyData[dateKey]) {
-                        daysPatch[dateKey] = historyData[dateKey];
-                    }
-                });
-                if (Object.keys(daysPatch).length > 0) {
-                    // MERGE ONLY modified dates — never overwrites other dates in Firebase
-                    await setDoc(historyDocRef, {
-                        days: daysPatch,
-                        updatedAt: Date.now()
-                    }, { merge: true });
-                }
-                clearPendingHistoryDates(datesToClear);
-            }
-            if (pendingSync.timer) {
-                const now = Date.now();
-                await setDoc(timerDocRef, { ...timerState, updatedAt: now }, { merge: true });
-                localTimerUpdatedAt = now;
-                localStorage.setItem(TIMER_UPDATED_AT_KEY, String(now));
-                pendingSync.timer = false;
-            }
-            savePendingFlags();
-            setSyncStatus('synced', '☁️ Cloud Synced');
-        } catch (err) {
-            console.error('Offline flush failed:', err);
-            setSyncStatus('offline', '⚠️ Offline (Saved Locally)');
-        } finally {
-            isFlushing = false;
-        }
-    }
-
-    function startCloudSync() {
-        // 1. Pull latest cloud state immediately on startup
-        hydrateFromCloud(false);
-
-        // 2. Real-time listener for Habits
-        onSnapshot(habitsDocRef, (snapshot) => {
-            if (snapshot.exists()) {
-                const data = snapshot.data();
-                const cloudUpdatedAt = Number(data?.updatedAt) || 0;
-
-                if (pendingSync.habits && localHabitsUpdatedAt > cloudUpdatedAt) {
-                    flushPendingSync();
-                    return;
-                }
-
-                let changed = false;
-                if (data.activeDate && data.activeDate !== activeTrackingDate) {
-                    activeTrackingDate = data.activeDate;
-                    localStorage.setItem(LAST_DATE_KEY, data.activeDate);
-                    selectedAnalyticsDate = data.activeDate;
-                    changed = true;
-                }
-
-                if (Array.isArray(data.items)) {
-                    const normalized = normalizeHabits(data.items);
-                    if (JSON.stringify(normalized) !== JSON.stringify(habits)) {
-                        habits = normalized;
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
-                        changed = true;
-                    }
-                    localHabitsUpdatedAt = cloudUpdatedAt || Date.now();
-                    localStorage.setItem(HABITS_UPDATED_AT_KEY, String(localHabitsUpdatedAt));
-                    if (pendingSync.habits) {
-                        pendingSync.habits = false;
-                        savePendingFlags();
-                    }
-                }
-
-                if (changed) {
-                    renderAll();
-                }
-                setSyncStatus('synced', '☁️ Cloud Synced');
-            } else {
-                // Brand new empty Firestore database: seed initial habits safely
-                saveData();
-            }
-        }, (error) => {
-            console.error("Firestore habits sync error:", error);
-            setSyncStatus('offline', '⚠️ Offline (Cached Locally)');
-        });
-
-        // 3. Real-time listener for History (ALWAYS merges all dates from cloud)
-        onSnapshot(historyDocRef, (snapshot) => {
-            if (snapshot.exists()) {
-                const data = snapshot.data();
-                if (data.days && typeof data.days === 'object') {
-                    const merged = mergeHistoryMaps(historyData, data.days);
-                    if (JSON.stringify(merged) !== JSON.stringify(historyData)) {
-                        historyData = merged;
-                        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyData));
-                        renderAll();
-                    }
-                }
-                if (pendingSync.historyDates.length > 0) {
-                    flushPendingSync();
-                }
-            } else if (Object.keys(historyData).length > 0) {
-                saveHistoryDatesToCloud(Object.keys(historyData));
-            }
-        }, (error) => {
-            console.error("Firestore history sync error:", error);
-        });
-
-        // 4. Real-time listener for Timer
-        onSnapshot(timerDocRef, (snapshot) => {
-            if (snapshot.exists()) {
-                const data = snapshot.data();
-                const cloudUpdatedAt = Number(data?.updatedAt) || 0;
-
-                if (pendingSync.timer && localTimerUpdatedAt > cloudUpdatedAt) {
-                    flushPendingSync();
-                    return;
-                }
-
-                const incoming = {
-                    isRunning: !!data.isRunning,
-                    startTime: data.startTime || null,
-                    accumulatedMs: data.accumulatedMs || 0,
-                    selectedHabitId: data.selectedHabitId || null
-                };
-                if (JSON.stringify(incoming) !== JSON.stringify(timerState)) {
-                    timerState = incoming;
-                    localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(timerState));
-                    renderSelect();
-                    restoreTimerState();
-                }
-                localTimerUpdatedAt = cloudUpdatedAt || Date.now();
-                localStorage.setItem(TIMER_UPDATED_AT_KEY, String(localTimerUpdatedAt));
-                if (pendingSync.timer) {
-                    pendingSync.timer = false;
-                    savePendingFlags();
-                }
-            } else {
-                saveTimerState();
-            }
-        }, (error) => {
-            console.error("Firestore timer sync error:", error);
-        });
-    }
-
-    async function saveHistoryDatesToCloud(dateKeys) {
-        const validKeys = (dateKeys || []).filter(k => historyData[k]);
-        if (!validKeys.length) return;
-
-        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyData));
-        if (!navigator.onLine) {
-            validKeys.forEach(markHistoryDatePending);
-            return;
-        }
-        try {
-            const daysPatch = {};
-            validKeys.forEach(k => { daysPatch[k] = historyData[k]; });
-            await setDoc(historyDocRef, { days: daysPatch, updatedAt: Date.now() }, { merge: true });
-            clearPendingHistoryDates(validKeys);
-        } catch (error) {
-            validKeys.forEach(markHistoryDatePending);
-            console.error("Error saving history to cloud:", error);
-        }
-    }
-
-    async function saveData(dateKeyOverride = null, extraDateKeysToSync = []) {
-        const targetDateKey = dateKeyOverride || getActiveDateKey();
-        const now = Date.now();
-
-        activeTrackingDate = targetDateKey;
-        localStorage.setItem(LAST_DATE_KEY, targetDateKey);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
-        localHabitsUpdatedAt = now;
-        localStorage.setItem(HABITS_UPDATED_AT_KEY, String(now));
-        updateHistoryForDate(targetDateKey);
-
-        const keysToSync = Array.from(new Set([targetDateKey, ...extraDateKeysToSync])).filter(k => historyData[k]);
-
-        if (!navigator.onLine) {
-            pendingSync.habits = true;
-            keysToSync.forEach(markHistoryDatePending);
-            savePendingFlags();
-            setSyncStatus('offline', '⚠️ Offline (Cached Locally)');
-            return;
-        }
-
-        setSyncStatus('syncing', '🔄 Syncing...');
-        try {
-            const daysPatch = {};
-            keysToSync.forEach(k => { daysPatch[k] = historyData[k]; });
-
-            await Promise.all([
-                setDoc(habitsDocRef, { items: habits, activeDate: targetDateKey, updatedAt: now }, { merge: true }),
-                // MERGE ONLY the updated date(s) — past history days in Firebase remain untouched
-                setDoc(historyDocRef, { days: daysPatch, updatedAt: now }, { merge: true })
-            ]);
-            pendingSync.habits = false;
-            clearPendingHistoryDates(keysToSync);
-            savePendingFlags();
-            setSyncStatus('synced', '☁️ Cloud Synced');
-        } catch (error) {
-            console.error("Error saving habits to cloud:", error);
-            pendingSync.habits = true;
-            keysToSync.forEach(markHistoryDatePending);
-            savePendingFlags();
-            setSyncStatus('offline', '⚠️ Offline (Saved Locally)');
-        }
-    }
-
-    async function saveTimerState() {
-        const now = Date.now();
-        localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(timerState));
-        localTimerUpdatedAt = now;
-        localStorage.setItem(TIMER_UPDATED_AT_KEY, String(now));
-
-        if (!navigator.onLine) {
-            pendingSync.timer = true;
-            savePendingFlags();
-            return;
-        }
-        try {
-            await setDoc(timerDocRef, { ...timerState, updatedAt: now }, { merge: true });
-            pendingSync.timer = false;
-            savePendingFlags();
-        } catch (error) {
-            pendingSync.timer = true;
-            savePendingFlags();
-            console.error("Error saving timer to cloud:", error);
-        }
-    }
-
-    function saveSelectedHabit() {
-        const select = document.getElementById('focusHabitSelect');
-        const watchSelect = document.getElementById('watchFocusSelect');
-        const val = parseInt(select.value) || null;
-        timerState.selectedHabitId = val;
-        if (watchSelect && val) watchSelect.value = val;
-        saveTimerState();
     }
 
     function formatDuration(mins) {
@@ -2976,7 +3445,7 @@
 
         bar.innerHTML = `<span class="tag-filter-label">🏷️ Filter:</span>` + tags.map(tag => `
             <button class="tag-pill-btn ${dashboardTagFilter === tag ? 'active' : ''}" 
-                onclick="setDashboardTagFilter('${escapeAttr(tag)}')">${tag === 'All' ? 'All' : '#' + escapeAttr(tag)}</button>
+                data-tag="${escapeAttr(tag)}" onclick="setDashboardTagFilter(this.dataset.tag)">${tag === 'All' ? 'All' : '#' + escapeAttr(tag)}</button>
         `).join('');
     }
 
@@ -2988,22 +3457,17 @@
 
     function renderSelect() {
         const select = document.getElementById('focusHabitSelect');
-        const watchSelect = document.getElementById('watchFocusSelect');
-        const currentVal = timerState.selectedHabitId || select.value;
-
-        select.innerHTML = habits.map(h => {
+        const html = habits.map(h => {
             const targetLabel = h.target > 0 ? `Target: ${formatDuration(h.target)}` : 'Flexible / Open';
             return `<option value="${h.id}">${escapeAttr(h.name)} (${targetLabel})</option>`;
         }).join('');
-
-        if (watchSelect) {
-            watchSelect.innerHTML = habits.map(h => `<option value="${h.id}">${escapeAttr(h.name)}</option>`).join('');
+        // Rebuild only when something changed, so an open list is not closed by a sync
+        if (select.dataset.html !== html) {
+            select.innerHTML = html;
+            select.dataset.html = html;
         }
-
-        if (currentVal && habits.some(h => h.id == currentVal)) {
-            select.value = currentVal;
-            if (watchSelect) watchSelect.value = currentVal;
-        }
+        const id = timerState.selectedHabitId;
+        if (habits.some(h => h.id === id)) select.value = id;
     }
 
     function renderHabits(liveHistory = getLiveHistory()) {
@@ -3090,23 +3554,21 @@
     }
 
     function addTagToHabit(id) {
-        const habit = habits.find(h => h.id === id);
+        const habit = findHabit(id);
         if (!habit) return;
         const raw = prompt(`Add a custom tag for "${habit.name}" (e.g. Study, Office, Home, Health):`);
         if (!raw) return;
         const cleanTags = raw.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean);
         if (!cleanTags.length) return;
-        habit.tags = Array.from(new Set([...(habit.tags || []), ...cleanTags]));
-        renderAll();
-        saveData();
+        editHabit(id, { tags: Array.from(new Set([...habit.tags, ...cleanTags])) });
+        commit();
     }
 
     function removeTagFromHabit(id, tagIdx) {
-        const habit = habits.find(h => h.id === id);
-        if (!habit || !Array.isArray(habit.tags)) return;
-        habit.tags.splice(tagIdx, 1);
-        renderAll();
-        saveData();
+        const habit = findHabit(id);
+        if (!habit) return;
+        editHabit(id, { tags: habit.tags.filter((t, i) => i !== tagIdx) });
+        commit();
     }
 
     function renderAnalytics() {
@@ -3236,6 +3698,7 @@
         document.getElementById('tabDaily').classList.toggle('active', range === 'daily');
         document.getElementById('tabWeekly').classList.toggle('active', range === 'weekly');
         document.getElementById('tabMonthly').classList.toggle('active', range === 'monthly');
+        document.getElementById('tabCompare').classList.toggle('active', range === 'compare');
         hideChartTooltip();
         renderAnalyticsPage();
     }
@@ -3315,7 +3778,7 @@
         if (tagBar) {
             tagBar.innerHTML = `<span class="tag-filter-label">🏷️ Tag:</span>` + tags.map(t => `
                 <button class="tag-pill-btn ${analyticsTagFilter === t ? 'active' : ''}" 
-                    onclick="setAnalyticsTagFilter('${escapeAttr(t)}')">${t === 'All' ? 'All' : '#' + escapeAttr(t)}</button>
+                    data-tag="${escapeAttr(t)}" onclick="setAnalyticsTagFilter(this.dataset.tag)">${t === 'All' ? 'All' : '#' + escapeAttr(t)}</button>
             `).join('');
         }
 
@@ -3323,6 +3786,7 @@
         document.getElementById('apStreakSub').textContent = `Best: ${bestStreak}d`;
 
         chartTooltipData = [];
+        document.querySelector('.progress-legend').style.display = activeAnalyticsRange === 'compare' ? 'none' : '';
 
         if (activeAnalyticsRange === 'daily') {
             const isActiveDay = selectedAnalyticsDate === activeKey;
@@ -3410,6 +3874,11 @@
                         </div>
                     `;
                 }).join('');
+            return;
+        }
+
+        if (activeAnalyticsRange === 'compare') {
+            renderMonthCompare(liveHistory);
             return;
         }
 
@@ -3548,49 +4017,135 @@
         }
     }
 
-    // Flexible Manipulation Functions
-    function adjustTime(id, mins) {
-        const habit = habits.find(h => h.id === id);
-        if (habit) {
-            const prevLogged = habit.logged;
-            habit.logged = Math.max(0, habit.logged + mins);
-            renderAll();
-            saveData();
-            checkGoalNotifications(habit, prevLogged);
-            if (isWatchViewActive) {
-                showToast(`${habit.name}: ${mins > 0 ? '+' : ''}${mins}m (${formatDuration(habit.logged)})`);
-            }
+    // Month-by-month comparison (6 calendar months up to the selected date)
+    function renderMonthCompare(liveHistory) {
+        const end = parseDateKey(selectedAnalyticsDate);
+        const months = [];
+        for (let i = 5; i >= 0; i--) {
+            const d = new Date(end.getFullYear(), end.getMonth() - i, 1);
+            months.push({
+                key: getLocalDateKey(d).slice(0, 7),
+                label: d.toLocaleDateString('en-US', { month: 'short' }),
+                full: d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+                total: 0, covered: 0, target: 0, days: 0
+            });
         }
+        const byKey = Object.fromEntries(months.map(m => [m.key, m]));
+        const perHabit = {};
+        Object.keys(liveHistory).sort().forEach(k => {
+            const m = byKey[k.slice(0, 7)];
+            if (!m) return;
+            const items = getSnapshotHabitList(liveHistory[k])
+                .filter(h => analyticsTagFilter === 'All' || (h.tags || []).includes(analyticsTagFilter));
+            const logged = items.reduce((s, h) => s + h.logged, 0);
+            if (logged <= 0) return;
+            m.days++;
+            m.total += logged;
+            items.forEach(h => {
+                m.target += h.target;
+                m.covered += Math.min(h.logged, h.target);
+                const p = perHabit[h.id] || (perHabit[h.id] = { mins: {}, sum: 0 });
+                p.name = h.name;
+                p.color = h.color;
+                p.mins[m.key] = (p.mins[m.key] || 0) + h.logged;
+                p.sum += h.logged;
+            });
+        });
+        months.forEach(m => {
+            m.avg = m.days ? Math.round(m.total / m.days) : 0;
+            m.pct = m.target ? Math.min(100, Math.round((m.covered / m.target) * 100)) : 0;
+        });
+
+        const used = months.filter(m => m.days);
+        const total = used.reduce((s, m) => s + m.total, 0);
+        const days = used.reduce((s, m) => s + m.days, 0);
+        const target = used.reduce((s, m) => s + m.target, 0);
+        const covered = used.reduce((s, m) => s + m.covered, 0);
+        const best = used.reduce((b, m) => (!b || m.avg > b.avg ? m : b), null);
+        const set = (id, text) => { document.getElementById(id).textContent = text; };
+        set('apTotalTime', formatDuration(total));
+        set('apTotalSub', `${months[0].label} – ${months[5].full}`);
+        set('apAvgTime', formatDuration(days ? total / days : 0));
+        set('apAvgSub', 'Per logged day');
+        set('apConsistency', `${target ? Math.round((covered / target) * 100) : 0}%`);
+        set('apConsistencySub', 'Avg target met on active days');
+        set('apTrackedDays', String(days));
+        set('apBestDaySub', best ? `Best month: ${best.label}` : 'Start logging daily');
+        set('apChartTitle', '📆 Month Comparison (average per day)');
+        set('apChartSubtitle', 'Tap a month for details');
+        set('apBreakdownSubtitle', 'Average per logged day, month by month');
+
+        const chartEl = document.getElementById('apBarChart');
+        const listEl = document.getElementById('apHabitBreakdown');
+        if (!used.length) {
+            chartEl.innerHTML = '<div class="empty-chart-msg">No logged history in these months.</div>';
+            listEl.innerHTML = '<div class="empty-chart-msg">No activity data for this selection.</div>';
+            return;
+        }
+        const max = Math.max(60, ...months.map(m => m.avg));
+        chartEl.innerHTML = `<div class="bar-chart-grid">${months.map(m => {
+            const idx = chartTooltipData.length;
+            chartTooltipData.push({ title: m.full, lines: [`Average: ${formatDuration(m.avg)} / day`, `Total: ${formatDuration(m.total)} in ${m.days} day(s)`, `Target Met: ${m.pct}%`] });
+            return `
+                <div class="bar-col" onclick="showChartTooltip(event, ${idx})" onmouseenter="showChartTooltip(event, ${idx})" onmouseleave="hideChartTooltip()">
+                    <div class="bar-val-top">${m.days ? formatDuration(m.avg) : ''}</div>
+                    <div class="bar-track"><div class="bar-fill" style="height:${Math.round((m.avg / max) * 100)}%; background-color:${m.days ? getStatusColor(m.pct) : 'transparent'}"></div></div>
+                    <div class="bar-label-bottom">${m.label}${m.days ? ` (${m.days}d)` : ''}</div>
+                </div>`;
+        }).join('')}</div>`;
+
+        listEl.innerHTML = Object.values(perHabit).filter(p => p.sum > 0).sort((a, b) => b.sum - a.sum).map(p => {
+            const avgs = used.map(m => ({ m, avg: Math.round((p.mins[m.key] || 0) / m.days) }));
+            const top = Math.max(1, ...avgs.map(a => a.avg));
+            return `
+                <div class="habit-bar-row">
+                    <div class="habit-bar-head"><span class="breakdown-left"><span class="dot" style="background-color:${p.color}"></span><strong>${escapeAttr(p.name)}</strong></span></div>
+                    ${avgs.map(a => `<div class="month-row"><span>${a.m.label}</span><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.round((a.avg / top) * 100)}%; background-color:${p.color}"></div></div><span>${formatDuration(a.avg)}/day</span></div>`).join('')}
+                </div>`;
+        }).join('');
+    }
+
+    // Flexible Manipulation Functions
+    function findHabit(id) { return habits.find(h => h.id === Number(id)); }
+
+    function changeMinutes(id, delta, label) {
+        const habit = findHabit(id);
+        if (!habit || !delta) return;
+        const prev = habit.logged;
+        withUndo(label(prev, Math.max(0, prev + delta)), () => writeMinutes(getActiveDateKey(), habit.id, delta), isWatchViewActive);
+        afterLog(habit.id, prev);
+    }
+
+    function afterLog(id, prev) {
+        const h = findHabit(id);
+        if (!h) return;
+        const hit = h.target > 0 && prev < h.target && h.logged >= h.target;
+        buzz(hit ? 'goal' : 'log');
+        checkGoalNotifications(h, prev);
+    }
+
+    function adjustTime(id, mins) {
+        const h = findHabit(id);
+        if (h) changeMinutes(id, mins, (a, b) => `${h.name}: ${mins > 0 ? '+' : ''}${mins}m (${formatDuration(b)})`);
     }
 
     function setExactLogged(id, val) {
-        const habit = habits.find(h => h.id === id);
-        if (habit) {
-            const prevLogged = habit.logged;
-            habit.logged = Math.max(0, parseInt(val) || 0);
-            renderAll();
-            saveData();
-            checkGoalNotifications(habit, prevLogged);
-        }
+        const h = findHabit(id);
+        if (!h) return;
+        const wanted = Math.max(0, parseInt(val) || 0);
+        if (wanted === h.logged) { renderAll(); return; }
+        changeMinutes(id, wanted - h.logged, () => `${h.name} set to ${formatDuration(wanted)}`);
     }
 
     function setExactTarget(id, val) {
-        const habit = habits.find(h => h.id === id);
-        if (habit) {
-            habit.target = Math.max(0, parseInt(val) || 0);
-            renderAll();
-            saveData();
-        }
+        editHabit(id, { target: Math.max(0, parseInt(val) || 0) });
+        commit();
     }
 
     function renameHabit(id, newName) {
-        const habit = habits.find(h => h.id === id);
         const trimmed = newName.trim();
-        if (habit && trimmed) {
-            habit.name = trimmed;
-            renderAll();
-            saveData();
-        }
+        if (trimmed) editHabit(id, { name: trimmed });
+        commit();
     }
 
     function addNewHabit() {
@@ -3598,217 +4153,391 @@
         const tagsInput = document.getElementById('newHabitTags');
         const targetInput = document.getElementById('newHabitTarget');
         const name = nameInput.value.trim();
-        const target = Math.max(0, parseInt(targetInput.value) || 0);
-        const tags = (tagsInput.value || '')
-            .split(',')
-            .map(t => t.trim().replace(/^#/, ''))
-            .filter(Boolean);
-
         if (!name) return;
-
-        const color = COLORS[habits.length % COLORS.length];
-        habits.push({
-            id: Date.now(),
-            name,
-            target,
-            logged: 0,
-            color,
-            tags
-        });
-
+        const id = Date.now();
+        const last = Math.max(-1, ...liveConfig().map(h => h.order));
+        store.habits[id] = {
+            id, name,
+            target: Math.max(0, parseInt(targetInput.value) || 0),
+            color: COLORS[habits.length % COLORS.length],
+            tags: (tagsInput.value || '').split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean),
+            order: last + 1, deleted: false, at: Date.now()
+        };
+        if (store.days[getActiveDateKey()]) refreshDayMeta(getActiveDateKey());
         nameInput.value = '';
         tagsInput.value = '';
-        renderAll();
-        saveData();
+        commit();
     }
 
-    function deleteHabit(id) {
-        if (confirm('Remove this activity from your list?')) {
-            habits = habits.filter(h => h.id !== id);
-            renderAll();
-            saveData();
+    async function deleteHabit(id) {
+        const h = findHabit(id);
+        if (!h) return;
+        if (timerState.selectedHabitId === h.id && getElapsedSeconds() >= 30) {
+            showToast(`The timer is on ${h.name}. Log or reset it first.`);
+            return;
         }
+        const ok = await askDialog({
+            title: `Remove ${h.name}?`,
+            text: 'It leaves your list from today. Past days keep their data.',
+            buttons: [{ label: 'Remove', value: true, kind: 'danger' }, { label: 'Cancel', value: false }]
+        });
+        if (ok) withUndo(`${h.name} removed`, () => editHabit(id, { deleted: true }));
     }
 
-    function newDayReset() {
-        const currentKey = getActiveDateKey();
-        const calendarToday = getLocalDateKey();
-        const hasLoggedData = habits.some(h => (h.logged || 0) > 0);
-        const fmt = (k) => parseDateKey(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    function shortDate(k) {
+        return parseDateKey(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
 
-        // If already advanced ahead to tomorrow (e.g., after a 10:30 PM reset), reset only tomorrow without skipping another day
-        if (currentKey > calendarToday) {
-            if (!confirm(`You are already tracking ${fmt(currentKey)}.\n\nReset ${fmt(currentKey)}'s logged times back to 0m? (${fmt(calendarToday)} and all earlier days remain safely saved in Analytics.)`)) {
-                return;
-            }
-            habits.forEach(h => h.logged = 0);
+    // Puts the timer's minutes into the current tracking day, then clears or restarts the timer
+    function bookTimer(mins, next = {}) {
+        const id = timerState.selectedHabitId;
+        if (findHabit(id)) writeSession(getActiveDateKey(), id, store.timer.sid, mins);
+        setTimer({ isRunning: false, startTime: null, accumulatedMs: 0, sid: randomText(8), ...next });
+    }
+
+    async function newDayReset() {
+        const currentKey = getActiveDateKey();
+        const today = getLocalDateKey();
+
+        // Already on tomorrow (after a bedtime change): only clear tomorrow, never skip another day
+        if (currentKey > today) {
+            const ok = await askDialog({
+                title: `Already on ${shortDate(currentKey)}`,
+                text: `Set ${shortDate(currentKey)} back to 0m? ${shortDate(today)} and all earlier days stay saved.`,
+                buttons: [{ label: 'Set to 0m', value: true, kind: 'danger' }, { label: 'Cancel', value: false }]
+            });
+            if (!ok) return;
             localStorage.removeItem(NOTIFIED_TODAY_KEY);
-            renderAll();
-            saveData(currentKey);
-            showToast(`Reset ${fmt(currentKey)} to 0m — past days untouched`);
+            withUndo(`${shortDate(currentKey)} set to 0m`, () => {
+                habits.forEach(h => { if (h.logged > 0) writeMinutes(currentKey, h.id, -h.logged); });
+            });
             return;
         }
 
-        // Before midnight (currentKey === calendarToday) -> archive today & advance to tomorrow for tonight's sleep
-        // After midnight (currentKey < calendarToday) -> archive previous day & move to today
-        const nextDateKey = currentKey < calendarToday
-            ? calendarToday
-            : addDaysToDateKey(calendarToday, 1);
-
-        const confirmMsg = currentKey === calendarToday
-            ? `Archive ${fmt(currentKey)} in Analytics and start fresh for ${fmt(nextDateKey)}?\n\n(${fmt(currentKey)}'s data will stay safely saved, and tonight's Sleep will log under ${fmt(nextDateKey)}.)`
-            : `Archive ${fmt(currentKey)} in Analytics and start fresh for ${fmt(nextDateKey)}?\n\n(Your custom targets, names, and tags remain unchanged.)`;
-
-        if (!confirm(confirmMsg)) return;
-
-        const extraDates = [];
-        // Archive the finishing day FIRST before clearing habits to 0m
-        if (hasLoggedData) {
-            updateHistoryForDate(currentKey);
-            extraDates.push(currentKey);
-        }
-
-        // Advance active tracking date to the new day
-        activeTrackingDate = nextDateKey;
-        localStorage.setItem(LAST_DATE_KEY, nextDateKey);
-        selectedAnalyticsDate = nextDateKey;
-
-        // Reset current habits to 0m for the new day only
-        habits.forEach(h => h.logged = 0);
-        localStorage.removeItem(NOTIFIED_TODAY_KEY);
-
-        renderAll();
-        saveData(nextDateKey, extraDates);
-        showToast(`Archived ${fmt(currentKey)} • Now tracking ${fmt(nextDateKey)}`);
+        const nextKey = currentKey < today ? today : addDaysToDateKey(today, 1);
+        const mins = getElapsedSeconds() >= 30 && !isSleepId(timerState.selectedHabitId) ? await timerMinutes() : 0;
+        if (mins === null) return;
+        const ok = await askDialog({
+            title: `Start ${shortDate(nextKey)}?`,
+            text: `${shortDate(currentKey)} is saved in Analytics and the new day starts at 0m. Targets, names and tags stay the same.`,
+            buttons: [{ label: `Start ${shortDate(nextKey)}`, value: true, kind: 'main' }, { label: 'Cancel', value: false }],
+            closeIf: () => getActiveDateKey() !== currentKey
+        });
+        if (!ok) return;
+        withUndo(`Now tracking ${shortDate(nextKey)}`, () => {
+            if (mins) {
+                const running = timerState.isRunning;
+                bookTimer(mins, running ? { isRunning: true, startTime: Date.now() } : {});
+            }
+            setActiveDate(nextKey);
+        });
+        buzz('log');
     }
 
-    function restoreDefaultSchedule() {
-        if (confirm('Restore the default 9 activities, targets, and tags?')) {
-            habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
-            renderAll();
-            saveData();
-        }
+    async function restoreDefaultSchedule() {
+        const ok = await askDialog({
+            title: 'Restore the default 9 activities?',
+            text: 'Names, targets and tags go back to default and your own added activities leave the list. Logged time and past days are not touched.',
+            buttons: [{ label: 'Restore', value: true, kind: 'danger' }, { label: 'Cancel', value: false }]
+        });
+        if (!ok) return;
+        withUndo('Default list restored', () => replaceHabitList(DEFAULT_HABITS));
     }
 
-    // Background-Safe & Cloud-Synced Timestamp Stopwatch Logic
+    function replaceHabitList(list) {
+        const keep = new Set(list.map(h => String(h.id)));
+        list.forEach((h, i) => {
+            const old = store.habits[h.id];
+            store.habits[h.id] = { id: h.id, name: h.name, target: h.target, color: h.color, tags: [...(h.tags || [])], order: i, deleted: false, at: nextAt(old && old.at) };
+        });
+        Object.values(store.habits).forEach(h => {
+            if (!keep.has(String(h.id)) && !h.deleted) Object.assign(h, { deleted: true, at: nextAt(h.at) });
+        });
+        if (store.days[getActiveDateKey()]) refreshDayMeta(getActiveDateKey());
+    }
+
+    // =========================================================
+    // TIMER (keeps counting from timestamps, so it survives screen-off and works across devices)
+    // =========================================================
     function getElapsedSeconds() {
         let totalMs = timerState.accumulatedMs || 0;
-        if (timerState.isRunning && timerState.startTime) {
-            totalMs += (Date.now() - timerState.startTime);
-        }
+        if (timerState.isRunning && timerState.startTime) totalMs += (Date.now() - timerState.startTime);
         return Math.max(0, Math.floor(totalMs / 1000));
     }
 
-    function syncTimerControlsUI(running) {
-        const btn = document.getElementById('startStopBtn');
-        const bgStatus = document.getElementById('timerBgStatus');
-        const wBtn = document.getElementById('watchStartStopBtn');
-        const wStatus = document.getElementById('watchTimerBgStatus');
+    function sleepHabit() {
+        return habits.find(h => /sleep|नींद|सोन/i.test(h.name)) || habits.find(h => h.id === 1) || null;
+    }
 
-        if (running) {
-            if (btn) { btn.textContent = '⏸ Pause'; btn.classList.add('running'); }
-            if (bgStatus) bgStatus.classList.add('active');
-            if (wBtn) { wBtn.textContent = '⏸ Pause'; wBtn.classList.add('running'); }
-            if (wStatus) wStatus.classList.add('active');
-        } else {
-            if (btn) { btn.textContent = '▶ Start'; btn.classList.remove('running'); }
-            if (bgStatus) bgStatus.classList.remove('active');
-            if (wBtn) { wBtn.textContent = '▶ Start'; wBtn.classList.remove('running'); }
-            if (wStatus) wStatus.classList.remove('active');
-        }
+    function isSleepId(id) {
+        const s = sleepHabit();
+        return !!s && s.id === Number(id);
+    }
+
+    // Minutes to log for the current timer. Asks if it clearly ran too long. null = cancelled.
+    async function timerMinutes() {
+        const mins = Math.max(1, Math.round(getElapsedSeconds() / 60));
+        const h = findHabit(timerState.selectedHabitId);
+        if (!h) return mins;
+        const limit = isSleepId(h.id) ? 720 : Math.max(240, h.target * 1.5);
+        if (mins <= limit) return mins;
+        return askMinutes(
+            `${h.name}: timer ran ${formatDuration(mins)}`,
+            'Was it left on by mistake? Set the real time.',
+            h.target > 0 ? h.target : 60
+        );
+    }
+
+    function syncTimerControlsUI(running) {
+        const set = (btnId, statusId) => {
+            const btn = document.getElementById(btnId);
+            if (btn) { btn.textContent = running ? '⏸ Pause' : '▶ Start'; btn.classList.toggle('running', running); }
+            const st = document.getElementById(statusId);
+            if (st) st.classList.toggle('active', running);
+        };
+        set('startStopBtn', 'timerBgStatus');
+        set('watchStartStopBtn', 'watchTimerBgStatus');
+
+        const asleep = running && isSleepId(timerState.selectedHabitId);
+        ['sleepBtn', 'watchSleepBtn'].forEach(id => {
+            const b = document.getElementById(id);
+            if (!b) return;
+            b.style.display = sleepHabit() ? '' : 'none';
+            b.textContent = asleep ? '☀️ उठ गया' : '🌙 सोने जा रहा हूँ';
+            b.classList.toggle('awake', asleep);
+            // On the watch: on top at night and while asleep, below the tiles during the day
+            const hr = new Date().getHours();
+            b.style.order = asleep || hr >= 21 || hr < 4 ? '' : '1';
+        });
+        const pick = document.getElementById('watchFocusBtn');
+        const h = findHabit(timerState.selectedHabitId) || habits[0];
+        if (pick) pick.textContent = (h ? h.name : 'Choose activity') + '  ▾';
     }
 
     function restoreTimerState() {
         updateTimerDisplay();
-
+        syncTimerControlsUI(timerState.isRunning);
         if (timerState.isRunning) {
-            syncTimerControlsUI(true);
-            if (!timerInterval && !document.hidden) {
-                timerInterval = setInterval(updateTimerDisplay, 1000);
-            }
+            if (!timerInterval && !document.hidden) timerInterval = setInterval(updateTimerDisplay, 1000);
         } else {
             clearInterval(timerInterval);
             timerInterval = null;
-            syncTimerControlsUI(false);
-        }
-    }
-
-    function toggleTimer() {
-        if (timerState.isRunning) {
-            timerState.accumulatedMs += (Date.now() - timerState.startTime);
-            timerState.startTime = null;
-            timerState.isRunning = false;
-            saveTimerState();
-
-            clearInterval(timerInterval);
-            timerInterval = null;
-            syncTimerControlsUI(false);
-            updateTimerDisplay();
-        } else {
-            const activeSelect = isWatchViewActive
-                ? document.getElementById('watchFocusSelect')
-                : document.getElementById('focusHabitSelect');
-            timerState.startTime = Date.now();
-            timerState.isRunning = true;
-            timerState.selectedHabitId = parseInt(activeSelect.value) || null;
-            saveTimerState();
-
-            syncTimerControlsUI(true);
-            updateTimerDisplay();
-            if (!timerInterval) {
-                timerInterval = setInterval(updateTimerDisplay, 1000);
-            }
         }
     }
 
     function updateTimerDisplay() {
-        const elapsedSeconds = getElapsedSeconds();
-        const hrs = String(Math.floor(elapsedSeconds / 3600)).padStart(2, '0');
-        const mins = String(Math.floor((elapsedSeconds % 3600) / 60)).padStart(2, '0');
-        const secs = String(elapsedSeconds % 60).padStart(2, '0');
-        const formatted = `${hrs}:${mins}:${secs}`;
-
-        const mainEl = document.getElementById('timerDisplay');
-        if (mainEl) mainEl.textContent = formatted;
-        const watchEl = document.getElementById('watchTimerDisplay');
-        if (watchEl) watchEl.textContent = formatted;
+        const s = getElapsedSeconds();
+        document.getElementById('watchTimerActions').style.display = s > 0 || timerState.isRunning ? '' : 'none';
+        const two = n => String(n).padStart(2, '0');
+        const text = `${two(Math.floor(s / 3600))}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`;
+        ['timerDisplay', 'watchTimerDisplay'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        });
     }
 
-    function logSession() {
-        const elapsedSeconds = getElapsedSeconds();
-        if (elapsedSeconds < 30) {
-            if (isWatchViewActive) {
-                showToast('Run timer 30s+ or tap +5m below');
-            } else {
-                alert('Run the timer for at least 30 seconds to log a session, or use the direct +/- buttons below.');
-            }
+    function currentHabitId() {
+        const h = findHabit(timerState.selectedHabitId) || findHabit(document.getElementById('focusHabitSelect').value) || habits[0];
+        return h ? h.id : null;
+    }
+
+    async function toggleTimer() {
+        if (timerState.isRunning) {
+            setTimer({ isRunning: false, startTime: null, accumulatedMs: timerState.accumulatedMs + (Date.now() - timerState.startTime) });
+            commit();
+            buzz('tap');
             return;
         }
-        const mins = Math.max(1, Math.round(elapsedSeconds / 60));
-        const activeSelect = isWatchViewActive
-            ? document.getElementById('watchFocusSelect')
-            : document.getElementById('focusHabitSelect');
-        const selectedId = parseInt(activeSelect.value);
-        adjustTime(selectedId, mins);
-        resetTimer();
+        const id = currentHabitId();
+        if (!id) { showToast('Add an activity first'); return; }
+        if (isSleepId(id) && !timerState.accumulatedMs) { await goToSleep(); return; }
+        setTimer({ isRunning: true, startTime: Date.now(), selectedHabitId: id });
+        commit();
+        buzz('start');
+    }
+
+    // Tap on a watch tile's round button: start it. If another one was running, that one is logged by itself.
+    async function tapPlay(id) {
+        if (timerState.selectedHabitId === id && (timerState.isRunning || timerState.accumulatedMs)) { await toggleTimer(); return; }
+        if (isSleepId(id)) { await goToSleep(); return; }
+        const next = findHabit(id);
+        if (!next) return;
+        const sec = getElapsedSeconds();
+        const start = { selectedHabitId: id, isRunning: true, startTime: Date.now(), accumulatedMs: 0 };
+        if (sec < 60) {
+            setTimer(start);
+            commit();
+            showToast(`▶ ${next.name}`);
+        } else {
+            const old = findHabit(timerState.selectedHabitId);
+            const mins = await timerMinutes();
+            if (mins === null) return;
+            withUndo(`${old ? old.name : 'Timer'} +${formatDuration(mins)} ✓  ▶ ${next.name}`, () => {
+                wakeDayIfNeeded();
+                bookTimer(mins, start);
+            });
+            if (old) afterLog(old.id, old.logged);
+        }
+        buzz('start');
+    }
+
+    // Activity changed in the selector while time is already on the clock: ask whose time it is
+    async function chooseHabit(id) {
+        const next = findHabit(id);
+        const old = findHabit(timerState.selectedHabitId);
+        if (!next || (old && old.id === next.id)) { renderSelect(); return; }
+        if (old && getElapsedSeconds() >= 60) {
+            const running = timerState.isRunning;
+            const shown = formatDuration(Math.round(getElapsedSeconds() / 60));
+            const pick = await askDialog({
+                title: `${shown} is on the timer`,
+                text: `Whose time is it?`,
+                buttons: [
+                    { label: `${old.name}: log it, then ${next.name}`, value: 'log', kind: 'main' },
+                    { label: `It was ${next.name} all along`, value: 'move' },
+                    { label: 'Cancel', value: null }
+                ]
+            });
+            const mins = pick === 'log' ? await timerMinutes() : 0;
+            if (!pick || mins === null) { renderSelect(); return; }
+            if (pick === 'log') {
+                withUndo(`${old.name} +${formatDuration(mins)} ✓`, () => {
+                    wakeDayIfNeeded();
+                    bookTimer(mins, { selectedHabitId: next.id, isRunning: running, startTime: running ? Date.now() : null });
+                });
+                afterLog(old.id, old.logged);
+                return;
+            }
+        }
+        setTimer({ selectedHabitId: next.id });
+        commit();
+    }
+
+    function saveSelectedHabit() {
+        chooseHabit(document.getElementById('focusHabitSelect').value);
+    }
+
+    async function logSession() {
+        if (getElapsedSeconds() < 30) {
+            showToast(isWatchViewActive ? 'Run timer 30s+ or tap a tile below' : 'Run the timer for at least 30 seconds, or use the +/- buttons below.');
+            return;
+        }
+        if (!findHabit(timerState.selectedHabitId)) setTimer({ selectedHabitId: currentHabitId() });
+        const h = findHabit(timerState.selectedHabitId);
+        if (!h) return;
+        const mins = await timerMinutes();
+        if (mins === null) return;
+        const before = h.logged;
+        withUndo(`${h.name} +${formatDuration(mins)} logged`, () => {
+            wakeDayIfNeeded();
+            bookTimer(mins);
+        });
+        afterLog(h.id, before);
     }
 
     function resetTimer() {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerState.isRunning = false;
-        timerState.startTime = null;
-        timerState.accumulatedMs = 0;
-        saveTimerState();
+        if (!getElapsedSeconds() && !timerState.isRunning) return;
+        withUndo('Timer cleared', () => setTimer({ isRunning: false, startTime: null, accumulatedMs: 0, sid: randomText(8) }));
+        buzz('tap');
+    }
 
-        updateTimerDisplay();
-        syncTimerControlsUI(false);
+    // =========================================================
+    // BEDTIME: your day starts when you go to sleep, and that sleep belongs to the new day
+    // =========================================================
+    function sleepDayFor(now = new Date()) {
+        const today = getLocalDateKey(now);
+        if (now.getHours() >= 19) return addDaysToDateKey(today, 1);
+        if (now.getHours() < 12) return today;
+        return getActiveDateKey();   // afternoon nap: same day
+    }
+
+    async function goToSleep() {
+        const s = sleepHabit();
+        if (!s) return;
+        const old = findHabit(timerState.selectedHabitId);
+        let mins = 0;
+        if (old && getElapsedSeconds() >= 60) {
+            mins = await timerMinutes();
+            if (mins === null) return;
+        }
+        const day = sleepDayFor();
+        const moves = day > getActiveDateKey();
+        withUndo(moves ? `🌙 Good night. Now on ${shortDate(day)}` : '🌙 Sleep timer started', () => {
+            const start = { selectedHabitId: s.id, isRunning: true, startTime: Date.now(), accumulatedMs: 0, sid: randomText(8) };
+            if (mins) bookTimer(mins, start); else setTimer(start);
+            if (moves) setActiveDate(day);
+        });
+        buzz('start');
+    }
+
+    // Sleep that began before the day was changed still goes to the new morning
+    function wakeDayIfNeeded() {
+        const now = new Date();
+        const today = getLocalDateKey(now);
+        if (isSleepId(timerState.selectedHabitId) && now.getHours() >= 3 && now.getHours() < 12 && getActiveDateKey() < today) setActiveDate(today);
+    }
+
+    async function sleepButton() {
+        if (timerState.isRunning && isSleepId(timerState.selectedHabitId)) {
+            if (getElapsedSeconds() < 30) resetTimer();
+            else await logSession();
+        } else {
+            await goToSleep();
+        }
+    }
+
+    let morningSnoozeUntil = 0;
+    async function checkNewMorning() {
+        const now = new Date();
+        const today = getLocalDateKey(now);
+        const stale = () => getActiveDateKey() < getLocalDateKey();
+        if (askOpen || document.hidden || !stale() || now.getHours() < 4 || Date.now() < morningSnoozeUntil) return;
+        if (timerState.isRunning && isSleepId(timerState.selectedHabitId)) return;
+        if (syncKey && navigator.onLine && !syncError && (!gotMain || !gotMonths)) { setTimeout(checkNewMorning, 4000); return; }
+
+        const lastDay = getActiveDateKey();
+        const s = sleepHabit();
+        let from = timeToMinutes(appSettings.usualSleep);
+        let to = timeToMinutes(appSettings.usualWake);
+        const clock = m => new Date(2000, 0, 1, 0, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        const length = () => (to - from + 1440) % 1440;
+        const body = document.createElement('div');
+        const total = document.createElement('div');
+        total.className = 'ask-big small';
+        const showTotal = () => { total.textContent = `😴 ${formatDuration(length())}`; };
+        if (s) {
+            body.append(
+                stepper('Slept at', () => clock(from), d => { from = (from + d + 1440) % 1440; }, [-15, 15]),
+                stepper('Woke up at', () => clock(to), d => { to = (to + d + 1440) % 1440; }, [-15, 15]),
+                total
+            );
+            body.addEventListener('changed', showTotal);
+            showTotal();
+        }
+        const choice = await askDialog({
+            title: `☀️ Start ${shortDate(today)}?`,
+            text: `The tracker is still on ${shortDate(lastDay)}.`,
+            body: s ? body : null,
+            buttons: [
+                ...(s ? [{ label: 'Start day + log sleep', value: 'sleep', kind: 'main' }] : []),
+                { label: s ? 'Start without sleep' : 'Start day', value: 'plain', kind: s ? '' : 'main' },
+                { label: `Stay on ${shortDate(lastDay)}`, value: null }
+            ],
+            closeIf: () => !stale()
+        });
+        if (!stale()) return;
+        if (!choice) { morningSnoozeUntil = Date.now() + 3600000; return; }
+        withUndo(`☀️ Now tracking ${shortDate(today)}`, () => {
+            setActiveDate(today);
+            if (choice === 'sleep' && length() > 0 && minutesOn(today, s.id) === 0) writeMinutes(today, s.id, length());
+        });
+        buzz('log');
     }
 
     // JSON & CSV Backup / Restore
     function exportData() {
         const payload = {
-            version: 3,
+            version: 4,
             exportedAt: new Date().toISOString(),
             habits,
             history: getLiveHistory(),
@@ -3856,47 +4585,47 @@
         showToast('CSV report exported successfully');
     }
 
-    function importData(event) {
+    async function importData(event) {
         const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                const imported = JSON.parse(e.target.result);
-                if (Array.isArray(imported)) {
-                    habits = normalizeHabits(imported);
-                    renderAll();
-                    saveData();
-                    alert('Backup imported & synced to cloud successfully!');
-                } else if (imported && Array.isArray(imported.habits)) {
-                    habits = normalizeHabits(imported.habits);
-                    let importedDateKeys = [];
-                    if (imported.history && typeof imported.history === 'object') {
-                        historyData = { ...historyData, ...imported.history };
-                        importedDateKeys = Object.keys(imported.history);
-                        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyData));
-                    }
-                    if (imported.settings && typeof imported.settings === 'object') {
-                        appSettings = { ...DEFAULT_SETTINGS, ...imported.settings };
-                        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
-                    }
-                    renderAll();
-                    saveData(getActiveDateKey(), importedDateKeys);
-                    alert('Full backup (habits + tags + history) imported & synced to cloud successfully!');
-                } else {
-                    alert('Invalid JSON format.');
-                }
-            } catch (err) {
-                alert('Invalid JSON file.');
-            }
-        };
-        reader.readAsText(file);
         event.target.value = '';
+        if (!file) return;
+        let data = null;
+        try { data = JSON.parse(await file.text()); } catch (e) {}
+        const list = Array.isArray(data) ? data : (data && data.habits);
+        if (!Array.isArray(list) || !list.length) {
+            showToast('This is not a valid backup file');
+            return;
+        }
+        const history = (!Array.isArray(data) && data.history && typeof data.history === 'object') ? data.history : {};
+        const days = Object.keys(history).filter(k => isDateKey(k) && history[k] && history[k].habits);
+        const ok = await askDialog({
+            title: 'Import this backup?',
+            text: `${list.length} activities and ${days.length} saved day(s). These days will be set to the backup's values. All other days stay as they are.`,
+            buttons: [{ label: 'Import', value: true, kind: 'main' }, { label: 'Cancel', value: false }]
+        });
+        if (!ok) return;
+        replaceHabitList(normalizeHabits(list));
+        days.forEach(k => {
+            const wanted = dayFromSnapshot(history[k]);
+            const day = ensureDay(k);
+            const ids = new Set([...Object.keys(day.by), ...Object.keys(wanted.by)]);
+            ids.forEach(id => {
+                const diff = (wanted.by[id] ? wanted.by[id].b0 : 0) - minutesOn(k, id);
+                if (diff) writeMinutes(k, Number(id), diff);
+            });
+            if (k !== getActiveDateKey()) { day.meta = wanted.meta; day.metaAt = nextAt(day.metaAt); }
+        });
+        store.recent = [];
+        if (data.settings && typeof data.settings === 'object') {
+            appSettings = { ...DEFAULT_SETTINGS, ...data.settings };
+            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
+        }
+        commit();
+        showToast('Backup imported');
     }
 
     // Expose functions globally for inline HTML event handlers
     window.saveSelectedHabit = saveSelectedHabit;
-    window.saveWatchSelectedHabit = saveWatchSelectedHabit;
     window.openWatchView = openWatchView;
     window.closeWatchView = closeWatchView;
     window.forceCloudSync = forceCloudSync;
@@ -3931,6 +4660,16 @@
     window.sendDailySummaryNow = sendDailySummaryNow;
     window.showChartTooltip = showChartTooltip;
     window.hideChartTooltip = hideChartTooltip;
+
+    window.openHabitPicker = openHabitPicker;
+    window.tapPlay = tapPlay;
+    window.toggleWatchTile = toggleWatchTile;
+    window.cycleWatchOption = cycleWatchOption;
+    window.sleepButton = sleepButton;
+    window.createPrivateSync = createPrivateSync;
+    window.enterDeviceCode = enterDeviceCode;
+    window.showDeviceCode = showDeviceCode;
+    window.copyPrivateLink = copyPrivateLink;
 
     init();
 </script>
