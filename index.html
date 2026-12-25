@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>Habit & Time Analytics — Flexible Mode</title>
+    <title>Habit & Time Tracker</title>
     <style>
         :root {
             --bg-main: #0f172a;
@@ -1577,135 +1577,186 @@
         .glance-row.focus { font-weight: 700; }
         .glance-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
         .glance-val { white-space: nowrap; }
+
+        /* ===== New layout for phone, tablet and desktop ===== */
+        .container { max-width: 1000px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+        body { padding: 16px; }
+        h1 { font-size: 1.35rem; }
+        header.topbar { border: none; margin: 0 0 10px; padding: 0; flex-wrap: nowrap; }
+        .topbar-left { min-width: 0; }
+        .topbar-date { font-size: 1.35rem; font-weight: 700; line-height: 1.25; }
+        .topbar-sub { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; flex-wrap: wrap; }
+        .topbar-sub .sync-badge { border: none; background: transparent; padding: 6px 0; font-size: 0.85rem; }
+        .topbar-right { text-align: right; flex-shrink: 0; }
+        .topbar-pct { font-size: 1.7rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+        .topbar-done { font-size: 0.85rem; color: var(--text-secondary); }
+        .topbar-track { height: 5px; border-radius: 3px; background: var(--border-color); overflow: hidden; margin-bottom: 16px; }
+        .topbar-track div { height: 100%; width: 0; background: var(--accent-green); transition: width 0.3s ease; }
+        .timer-card { padding: 14px; display: flex; flex-direction: column; gap: 12px; border-radius: 16px; }
+        .timer-card select { min-height: 46px; }
+        .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .timer-card .timer-display { font-size: 2.2rem; }
+        .timer-card .timer-bg-status { font-size: 0.78rem; }
+        .timer-card button { min-height: 48px; border-radius: 12px; font-size: 1rem; }
+        .timer-card .btn-start { min-width: 124px; background-color: var(--accent-blue-hover); }
+        .timer-card .btn-start.running { background-color: var(--accent-orange); color: #1a1200; }
+        .timer-extra { display: flex; gap: 10px; }
+        .timer-extra .btn-log { flex: 2; color: #04130d; }
+        .timer-extra .btn-reset { flex: 1; }
+        .timer-card .btn-sleep { background: rgba(99, 102, 241, 0.16); color: var(--text-primary); border: 1px solid rgba(99, 102, 241, 0.45); }
+        .timer-card .btn-sleep.awake { background: var(--accent-orange); color: #1a1200; border-color: transparent; }
+        .list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .list-head h2 { font-size: 1.1rem; }
+        .filter-btn { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 999px; min-height: 38px; padding: 6px 14px; font-size: 0.85rem; }
+        .filter-btn.on { color: #fff; background: var(--accent-blue-hover); border-color: transparent; }
+        .tag-filter-bar .tag-pill-btn { min-height: 36px; padding: 6px 13px; font-size: 0.82rem; }
+        .habit-list { gap: 10px; }
+        .habit-item { padding: 10px; border-radius: 14px; background-color: var(--bg-card); }
+        .habit-item.running { border-color: var(--accent-orange); }
+        .habit-row { display: flex; align-items: center; gap: 12px; }
+        .habit-play { width: 48px; height: 48px; border-radius: 50%; color: #fff; font-size: 1.05rem; flex-shrink: 0; text-shadow: 0 0 4px rgba(0, 0, 0, 0.6); }
+        .habit-main { flex: 1; min-width: 0; min-height: 48px; background: transparent; color: var(--text-primary); text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 3px; font-weight: 400; }
+        .habit-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .habit-title { font-size: 0.98rem; font-weight: 600; overflow-wrap: anywhere; }
+        .habit-time { font-size: 0.84rem; color: var(--text-secondary); }
+        .habit-time strong { color: var(--text-primary); }
+        .habit-item.done .habit-time > span:last-child { color: var(--accent-green); font-weight: 700; }
+        .habit-track { display: block; height: 5px; border-radius: 3px; background: var(--border-color); overflow: hidden; margin-top: 2px; }
+        .habit-track span { display: block; height: 100%; }
+        .habit-chevron { color: var(--text-secondary); font-size: 1.4rem; transition: transform 0.15s; padding: 0 4px; pointer-events: none; }
+        .habit-chevron.open { transform: rotate(90deg); }
+        .habit-panel { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+        .habit-panel .quick-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .habit-panel .btn-quick { min-height: 44px; font-size: 0.92rem; border-radius: 10px; background: var(--bg-item); }
+        .habit-fields { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .habit-fields .mini-field { min-height: 44px; padding: 4px 12px; font-size: 0.88rem; }
+        .habit-fields .mini-field input { font-size: 1rem; }
+        .more-btn { background: transparent; color: var(--text-secondary); min-height: 44px; padding: 6px 4px; font-size: 0.88rem; }
+        .habit-more { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+        .more-line { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--text-secondary); }
+        .more-line input { min-height: 44px; padding: 8px 12px; font-size: 1rem; color: var(--text-primary); background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; width: 100%; }
+        .habit-more .habit-tags-row { margin: 0; }
+        .habit-more .habit-tag-chip, .habit-more .btn-add-tag { min-height: 36px; padding: 4px 12px; font-size: 0.84rem; }
+        .habit-more .tag-remove-x { font-size: 1.1rem; padding: 6px; }
+        .btn-remove { min-height: 44px; background: transparent; color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px; }
+        .add-box { margin-top: 12px; border: 1px dashed var(--border-color); border-radius: 14px; padding: 0 14px; }
+        .add-box summary { cursor: pointer; padding: 13px 0; color: var(--text-secondary); font-weight: 600; list-style: none; }
+        .add-box .add-habit-form { margin: 0 0 14px; }
+        .add-box .mini-field { min-height: 44px; }
+        #settingsView .setting-group { background: var(--bg-card); padding: 14px; border-radius: 14px; margin: 0; }
+        #settingsView .setting-row { font-size: 0.92rem; min-height: 40px; }
+        #settingsView .setting-help { font-size: 0.8rem; }
+        #settingsView input[type="checkbox"], #planOptions input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent-green); vertical-align: middle; }
+        #settingsView .header-action-btn, #settingsView .btn-backup { min-height: 42px; background: var(--bg-item); }
+        .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+        .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: flex; justify-content: center; background: var(--bg-card); border-top: 1px solid var(--border-color); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+        .bottom-nav button { flex: 1; max-width: 160px; min-height: 54px; background: transparent; color: var(--text-secondary); font-size: 0.76rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 12px; }
+        .bottom-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .bottom-nav button.active { color: #60a5fa; }
+        [data-theme="light"] .bottom-nav button.active { color: #1d4ed8; }
+        body:not(.watch-mode-active) .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+        body.watch-mode-active { padding: 0; }
+        @media (min-width: 820px) { .habit-list { display: grid; grid-template-columns: 1fr 1fr; align-items: start; } }
+        #analyticsView .range-tabs { display: flex; width: 100%; max-width: 460px; flex-wrap: nowrap; }
+        #analyticsView .range-tab { flex: 1; min-height: 42px; padding: 7px 4px; }
+        #analyticsView .analytics-summary { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        #analyticsView .analytics-summary .stat-value { font-size: 1.2rem; }
+        #analyticsView .analytics-summary .stat-box { padding: 10px 6px; }
+        html.watch-lock, html.watch-lock body { overflow-x: hidden; overflow-x: clip; max-width: 100%; overscroll-behavior: none; touch-action: pan-y; }
+        html.watch-lock #watchView, html.watch-lock #askBackdrop { max-width: 100%; overflow-x: hidden; overflow-x: clip; touch-action: pan-y; overscroll-behavior: contain; }
+        html.watch-lock #watchView { max-width: 360px; }
+        html.watch-lock #askBackdrop { overflow-x: hidden; }
+        .ask-choice-text { flex: 1; min-width: 0; }
+        .ask-choice-text small { display: block; font-size: 0.85rem; font-weight: 400; color: var(--text-secondary); }
+        .study-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+        .study-row { display: flex; align-items: center; gap: 8px; }
+        .study-name { flex: 1; min-width: 0; min-height: 46px; display: flex; align-items: center; gap: 8px; background: transparent; color: var(--text-primary); text-align: left; font-size: 0.95rem; }
+        .study-name small { display: block; font-size: 0.82rem; font-weight: 400; color: var(--text-secondary); }
+        .study-add { min-width: 54px; min-height: 46px; border-radius: 12px; background: var(--bg-item); color: var(--text-primary); border: 1px solid var(--border-color); font-size: 0.98rem; }
+        .study-tag { white-space: nowrap; }
+        .study-now { margin-bottom: 4px; }
+        .study-low { margin-top: 12px; font-size: 0.88rem; color: var(--text-primary); }
+        .plan-q { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 10px; }
+        .plan-q .plan-done { grid-column: 1 / -1; margin: 0; }
+        .plan-q-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.9rem; }
+        .plan-q-item input { width: 62px; min-height: 44px; text-align: center; font-size: 1rem; font-weight: 700; color: var(--text-primary); background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; }
+        .plan-q.usual { margin: 0 0 14px; }
+        body.watch-mode-active .study-box { margin: 4px 0 0; }
+        body.watch-mode-active .study-add { min-width: 58px; min-height: 52px; font-size: 1.05rem; }
+        .goal-line { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+        .goal-text { font-size: 0.8rem; color: var(--text-secondary); white-space: nowrap; display: block; }
+        .goal-dots { display: flex; gap: 2px; flex: 1; min-width: 0; }
+        .goal-dots i { flex: 1; height: 6px; border-radius: 2px; background: var(--border-color); }
+        .goal-dots i.on { background: var(--accent-green); }
+        .goal-dots i.now { background: transparent; border: 1px solid var(--accent-green); }
+        .goal-bar { display: block; flex: 1; height: 6px; border-radius: 3px; background: var(--border-color); overflow: hidden; }
+        .goal-bar span { display: block; height: 100%; background: var(--accent-green); }
+        .goal-item { padding: 12px 0; border-top: 1px solid var(--border-subtle); }
+        .goal-item:first-child { border-top: none; padding-top: 0; }
+        .goal-item .goal-dots i { height: 10px; }
+        .goal-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+        .goal-head span { color: var(--text-secondary); font-size: 0.9rem; white-space: nowrap; }
+        .goal-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.84rem; color: var(--text-secondary); }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <header>
-        <div class="brand">
-            ⏱️ Habit & Time Analytics
-            <span class="mode-pill">Flexible Control Mode</span>
-            <span class="streak-pill" id="headerStreakPill" title="Consecutive days tracked">🔥 0d Streak</span>
-        </div>
-        <div class="header-right">
-            <button class="header-action-btn" id="watchNavBtn" onclick="openWatchView()" title="Switch to Galaxy Watch Ultra View">⌚ Watch</button>
-            <button class="header-action-btn" id="analyticsNavBtn" onclick="openAnalytics()" title="Open Daily, Weekly & Monthly Charts">📈 Analytics</button>
-            <button class="header-action-btn" id="planNavBtn" onclick="openPlan()" title="Plan today or tomorrow">🗓️ Day Plan</button>
-            <button class="header-action-btn" id="notifToggleBtn" onclick="toggleNotifications()" title="Toggle Goal & Summary Alerts">🔕 Alerts Off</button>
-            <button class="header-action-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / OLED / Light / Auto">🌙 Dark</button>
-            <button class="header-action-btn" onclick="openSettingsModal()" title="Daily Summary & Auto-Dark Settings">⚙️</button>
-            <div class="sync-badge syncing" id="syncStatus" onclick="forceCloudSync()" title="Tap to set up or refresh private sync">🔄 Connecting Cloud...</div>
-            <div class="date-badge" id="currentDate"></div>
-        </div>
-    </header>
-
-    <!-- MAIN DASHBOARD VIEW -->
+    <!-- TODAY -->
     <div id="dashboardView">
-        <!-- Focus Timer Section -->
-        <div class="focus-bar">
-            <div class="focus-selector">
-                <div class="focus-label">🎯 Active Focus / Activity Selector</div>
-                <select id="focusHabitSelect" onchange="saveSelectedHabit()"></select>
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-date" id="currentDate"></div>
+                <div class="topbar-sub">
+                    <span id="headerStreakPill" title="Consecutive days tracked">🔥 0d</span>
+                    <button class="sync-badge syncing" id="syncStatus" onclick="forceCloudSync()" title="Tap to set up or refresh private sync">🔄 Connecting...</button>
+                </div>
             </div>
-            <div class="focus-stats" id="globalProgressText">
-                0m / 24h Target Covered
-                <span id="globalExtraSub">0 / 9 Habits Completed</span>
+            <div class="topbar-right">
+                <div class="topbar-pct" id="topPct">0%</div>
+                <div class="topbar-done" id="topDone">0 of 9 done</div>
             </div>
-            <div class="timer-controls">
-                <div class="timer-display-wrap">
+        </header>
+        <div class="topbar-track"><div id="topBar"></div></div>
+
+        <div class="card timer-card">
+            <select id="focusHabitSelect" onchange="saveSelectedHabit()" aria-label="Activity for the timer"></select>
+            <div class="timer-row">
+                <div>
                     <div class="timer-display" id="timerDisplay">00:00:00</div>
-                    <div class="timer-bg-status" id="timerBgStatus">● Background & Cloud Sync Active</div>
+                    <div class="timer-bg-status" id="timerBgStatus">● Running, safe to close</div>
                 </div>
                 <button class="btn-start" id="startStopBtn" onclick="toggleTimer()">▶ Start</button>
+            </div>
+            <div class="timer-extra" id="timerExtra">
                 <button class="btn-log" onclick="logSession()">+ Log Session</button>
                 <button class="btn-reset" onclick="resetTimer()">Reset</button>
-                <button class="btn-reset btn-sleep" id="sleepBtn" onclick="sleepButton()">🌙 सोने जा रहा हूँ</button>
             </div>
+            <button class="btn-sleep" id="sleepBtn" onclick="sleepButton()">🌙 सोने जा रहा हूँ</button>
         </div>
 
-        <div class="main-grid">
-            <!-- Left Column: Flexible Daily Habits -->
-            <div>
-                <div class="card">
-                    <div class="card-header">
-                        <div class="card-title">📋 Flexible Daily Log & Customizer</div>
-                        <button class="btn-new-day" onclick="newDayReset()">New Day Reset (All 0m)</button>
-                    </div>
-
-                    <div class="helper-hint">
-                        💡 <strong>Accurate & Cloud-Synced:</strong> Each activity counts toward <strong>Planned Target Met</strong> only up to its own target, and your timer, custom tags, & logs sync privately across your own devices (and keep working offline).
-                    </div>
-
-                    <!-- Custom Tag Filter Bar -->
-                    <div class="tag-filter-bar" id="dashboardTagFilterBar"></div>
-
-                    <div class="habit-list" id="habitList"></div>
-
-                    <div class="add-habit-form">
-                        <input type="text" id="newHabitName" placeholder="Add custom activity (e.g., Rest, Revision)...">
-                        <input type="text" id="newHabitTags" placeholder="Tags (e.g., Study, Health)">
-                        <input type="number" id="newHabitTarget" value="60" min="0" step="5" title="Target minutes (0 = Open mode)">
-                        <button class="btn-add" onclick="addNewHabit()">+ Add Activity</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Column: Analytics & Backup -->
-            <div>
-                <div class="card">
-                    <div class="card-header">
-                        <div class="card-title">📊 Actual Time Spent Analysis</div>
-                    </div>
-
-                    <div class="analytics-summary">
-                        <div class="stat-box">
-                            <div class="stat-value blue" id="totalLoggedDisplay">0m</div>
-                            <div class="stat-label">Total Logged Today</div>
-                            <div class="stat-sub" id="extraLoggedSub">Includes all extra time</div>
-                        </div>
-                        <div class="stat-box">
-                            <div class="stat-value green" id="dailyTargetPct">0%</div>
-                            <div class="stat-label">Planned Target Met</div>
-                            <div class="stat-sub" id="targetCoveredSub">0m / 24h covered</div>
-                        </div>
-                        <div class="stat-box">
-                            <div class="stat-value purple" id="habitsDoneCount">0 / 9</div>
-                            <div class="stat-label">Targets Hit</div>
-                            <div class="stat-sub">Individual goals met</div>
-                        </div>
-                    </div>
-
-                    <div class="stacked-bar-label">
-                        <span>Actual Time Share Distribution</span>
-                        <span id="untrackedDayText">24h free today</span>
-                    </div>
-                    <div class="stacked-bar" id="stackedBar"></div>
-
-                    <div class="breakdown-list" id="breakdownList"></div>
-                </div>
-
-                <div class="card">
-                    <div class="card-header">
-                        <div class="card-title">💾 Data Backup & Default Restore</div>
-                    </div>
-                    <div class="backup-actions">
-                        <button class="btn-backup" onclick="exportData()">Export JSON</button>
-                        <button class="btn-backup" onclick="exportCSV()">Export CSV</button>
-                        <button class="btn-backup" onclick="document.getElementById('importFile').click()">Import JSON</button>
-                        <button class="btn-backup" onclick="restoreDefaultSchedule()">Reset Default List</button>
-                        <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
-                        <span class="backup-note">Saved on device + private cloud</span>
-                    </div>
-                </div>
-            </div>
+        <div class="list-head">
+            <h2>Activities</h2>
+            <button class="filter-btn" id="filterBtn" onclick="toggleFilterBar()" aria-expanded="false">Filter ▾</button>
         </div>
+        <div class="tag-filter-bar hidden-view" id="dashboardTagFilterBar"></div>
+        <div class="habit-list" id="habitList"></div>
+
+        <details class="add-box">
+            <summary>+ Add activity</summary>
+            <div class="add-habit-form">
+                <input type="text" id="newHabitName" placeholder="Name (e.g., Revision)">
+                <input type="text" id="newHabitTags" placeholder="Tags (e.g., Study, Health)">
+                <label class="mini-field">Target: <input type="number" id="newHabitTarget" value="60" min="0" step="5" title="Target minutes (0 = no target)">m</label>
+                <button class="btn-add" onclick="addNewHabit()">Add</button>
+            </div>
+        </details>
     </div>
 
     <!-- DAY PLAN PAGE (Separate View) -->
     <div id="planView" class="hidden-view">
         <div class="analytics-page-bar">
-            <button class="btn-back" onclick="closePlan()">← Back to Dashboard</button>
+            <h1>Day Plan</h1>
             <div class="range-tabs" id="planTabs"></div>
         </div>
         <div class="card">
@@ -1715,17 +1766,21 @@
             <div class="backup-actions" id="planCopy"></div>
         </div>
         <div class="card"><div id="planRows"></div></div>
+        <div class="card">
+            <div class="list-head"><h2>🎯 Challenges</h2><button class="filter-btn" onclick="newGoal()">+ New</button></div>
+            <div id="goalList"></div>
+        </div>
         <details class="card"><summary>☀️ Morning activities & timer check</summary><div id="planOptions"></div></details>
     </div>
 
     <!-- DEDICATED ANALYTICS PAGE (Separate View) -->
     <div id="analyticsView" class="hidden-view">
         <div class="analytics-page-bar">
-            <button class="btn-back" onclick="closeAnalytics()">← Back to Dashboard</button>
+            <h1>Analytics</h1>
             <div class="range-tabs">
                 <button class="range-tab active" id="tabDaily" onclick="setAnalyticsRange('daily')">Daily</button>
-                <button class="range-tab" id="tabWeekly" onclick="setAnalyticsRange('weekly')">Weekly (7d)</button>
-                <button class="range-tab" id="tabMonthly" onclick="setAnalyticsRange('monthly')">Monthly (30d)</button>
+                <button class="range-tab" id="tabWeekly" onclick="setAnalyticsRange('weekly')">7 days</button>
+                <button class="range-tab" id="tabMonthly" onclick="setAnalyticsRange('monthly')">30 days</button>
                 <button class="range-tab" id="tabCompare" onclick="setAnalyticsRange('compare')">Months</button>
             </div>
         </div>
@@ -1789,7 +1844,147 @@
             </div>
             <div id="apHabitBreakdown"></div>
         </div>
+        <div class="card" id="studyCard">
+            <div class="card-header"><div class="card-title">📚 Self-Study questions</div><span class="habit-bar-meta" id="studySub"></span></div>
+            <div id="studyList"></div>
+        </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📊 Today so far</div>
+                    </div>
+
+                    <div class="analytics-summary">
+                        <div class="stat-box">
+                            <div class="stat-value blue" id="totalLoggedDisplay">0m</div>
+                            <div class="stat-label">Total Logged Today</div>
+                            <div class="stat-sub" id="extraLoggedSub">Includes all extra time</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value green" id="dailyTargetPct">0%</div>
+                            <div class="stat-label">Planned Target Met</div>
+                            <div class="stat-sub" id="targetCoveredSub">0m / 24h covered</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value purple" id="habitsDoneCount">0 / 9</div>
+                            <div class="stat-label">Targets Hit</div>
+                            <div class="stat-sub">Individual goals met</div>
+                        </div>
+                    </div>
+
+                    <div class="stacked-bar-label">
+                        <span>Actual Time Share Distribution</span>
+                        <span id="untrackedDayText">24h free today</span>
+                    </div>
+                    <div class="stacked-bar" id="stackedBar"></div>
+
+                    <div class="breakdown-list" id="breakdownList"></div>
+                </div>
+
     </div>
+
+    <!-- SETTINGS PAGE -->
+    <div id="settingsView" class="hidden-view" onchange="saveAppSettings()">
+        <div class="analytics-page-bar"><h1>Settings</h1></div>
+        <div class="settings-grid">
+        <div class="setting-group">
+            <div class="setting-row"><strong>Alerts</strong><button class="header-action-btn" id="notifToggleBtn" onclick="toggleNotifications()">🔕 Alerts Off</button></div>
+            <div class="setting-row"><strong>Theme</strong><button class="header-action-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark</button></div>
+            <div class="setting-row"><strong>Watch screen</strong><button class="header-action-btn" onclick="openWatchView()">⌚ Open</button></div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-row"><strong>🔐 Private Sync</strong></div>
+            <div id="syncBox"></div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-row"><strong>📅 Sunday Weekly Report</strong><input type="checkbox" id="setWeeklyEnabled"></div>
+            <div class="setting-row"><label for="setWeeklyTime">Report time:</label><input type="time" id="setWeeklyTime" value="21:00"></div>
+            <div class="setting-row"><button class="btn-backup" onclick="showWeeklyNow()">Show this week now</button></div>
+            <div class="setting-help">If the tracker is closed at that time, the report opens the next time you open it.</div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-row"><strong>🌙 Usual Sleep</strong></div>
+            <div class="setting-row">
+                <label for="setUsualSleep">I usually sleep at:</label>
+                <input type="time" id="setUsualSleep" value="22:30">
+            </div>
+            <div class="setting-row">
+                <label for="setUsualWake">I usually wake up at:</label>
+                <input type="time" id="setUsualWake" value="05:30">
+            </div>
+            <div class="setting-help">No alerts sound during these hours. If a night was not timed, the morning question starts from here and you set the real times.</div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-row">
+                <strong>🔔 Daily Summary Push Notification</strong>
+                <input type="checkbox" id="setDailySummaryEnabled">
+            </div>
+            <div class="setting-row">
+                <label for="setDailySummaryTime">Summary Time:</label>
+                <input type="time" id="setDailySummaryTime" value="21:30">
+            </div>
+            <div class="setting-row">
+                <span>Service Worker Status:</span>
+                <span id="swStatusText" style="font-weight:700; color:var(--accent-cyan);">Checking...</span>
+            </div>
+            <div class="setting-help">
+                Turn <strong>Alerts On</strong> above. The summary comes when the tracker is open at or after this time.
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-row">
+                <strong>🌅 Auto Dark / OLED Scheduling</strong>
+                <select id="setAutoNightTheme">
+                    <option value="oled">OLED Black</option>
+                    <option value="dark">Standard Dark</option>
+                </select>
+            </div>
+            <div class="setting-row">
+                <label for="setAutoStart">Switch to Dark at (Sunset):</label>
+                <input type="time" id="setAutoStart" value="18:30">
+            </div>
+            <div class="setting-row">
+                <label for="setAutoEnd">Switch to Light at (Sunrise):</label>
+                <input type="time" id="setAutoEnd" value="06:00">
+            </div>
+            <div class="setting-help">
+                Tap the Theme button above until it shows <strong>🌅 Auto</strong> to enable automatic switching.
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-row"><strong>💾 Backup</strong></div>
+            <div class="backup-actions">
+                <button class="btn-backup" onclick="exportData()">Export JSON</button>
+                <button class="btn-backup" onclick="exportCSV()">Export CSV</button>
+                <button class="btn-backup" onclick="document.getElementById('importFile').click()">Import JSON</button>
+                <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <div class="setting-row"><strong>📅 Day and list</strong></div>
+            <div class="backup-actions">
+                <button class="btn-backup" onclick="newDayReset()">New Day Reset</button>
+                <button class="btn-backup" onclick="restoreDefaultSchedule()">Reset Default List</button>
+                <button class="btn-backup" onclick="sendDailySummaryNow()">Send Test Summary</button>
+            </div>
+            <div class="setting-help">The bedtime button already starts the new day. Use New Day Reset only if you skipped it.</div>
+        </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main">
+        <button id="navToday" onclick="goTab('today')"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Today</button>
+        <button id="navPlan" onclick="openPlan()"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span id="planNavBtn">Plan</span></button>
+        <button id="navAnalytics" onclick="openAnalytics()"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Analytics</button>
+        <button id="navSettings" onclick="openSettingsModal()"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button>
+    </nav>
 </div>
 
 <!-- DEDICATED GALAXY WATCH ULTRA VIEW (OLED & Circular Screen Optimized) -->
@@ -1825,86 +2020,6 @@
     <div class="watch-footer-actions">
         <button class="watch-exit-btn" onclick="newDayReset()">📅 New Day</button>
         <button class="watch-exit-btn" onclick="closeWatchView()">🖥️ Full View</button>
-    </div>
-</div>
-
-<!-- SETTINGS MODAL (Daily Summary + Auto-Dark Scheduling + Service Worker) -->
-<div id="settingsModal" class="modal-backdrop hidden-view" onclick="if(event.target === this) closeSettingsModal()">
-    <div class="modal-card">
-        <div class="modal-header">
-            <div class="modal-title">⚙️ Settings</div>
-            <button class="btn-delete" onclick="closeSettingsModal()">✕</button>
-        </div>
-
-        <div class="setting-group">
-            <div class="setting-row"><strong>🔐 Private Sync</strong></div>
-            <div id="syncBox"></div>
-        </div>
-
-        <div class="setting-group">
-            <div class="setting-row"><strong>📅 Sunday Weekly Report</strong><input type="checkbox" id="setWeeklyEnabled"></div>
-            <div class="setting-row"><label for="setWeeklyTime">Report time:</label><input type="time" id="setWeeklyTime" value="21:00"></div>
-            <div class="setting-row"><button class="btn-backup" onclick="showWeeklyNow()">Show this week now</button></div>
-            <div class="setting-help">If the tracker is closed at that time, the report opens the next time you open it.</div>
-        </div>
-
-        <div class="setting-group">
-            <div class="setting-row"><strong>🌙 Usual Sleep</strong></div>
-            <div class="setting-row">
-                <label for="setUsualSleep">I usually sleep at:</label>
-                <input type="time" id="setUsualSleep" value="22:30">
-            </div>
-            <div class="setting-row">
-                <label for="setUsualWake">I usually wake up at:</label>
-                <input type="time" id="setUsualWake" value="05:30">
-            </div>
-            <div class="setting-help">Filled in for you when a night was not tracked. You can change it each time.</div>
-        </div>
-
-        <div class="setting-group">
-            <div class="setting-row">
-                <strong>🔔 Daily Summary Push Notification</strong>
-                <input type="checkbox" id="setDailySummaryEnabled">
-            </div>
-            <div class="setting-row">
-                <label for="setDailySummaryTime">Summary Time:</label>
-                <input type="time" id="setDailySummaryTime" value="21:30">
-            </div>
-            <div class="setting-row">
-                <span>Service Worker Status:</span>
-                <span id="swStatusText" style="font-weight:700; color:var(--accent-cyan);">Checking...</span>
-            </div>
-            <div class="setting-help">
-                Turn <strong>Alerts On</strong> in the top bar. The summary comes when the tracker is open at or after this time.
-            </div>
-        </div>
-
-        <div class="setting-group">
-            <div class="setting-row">
-                <strong>🌅 Auto Dark / OLED Scheduling</strong>
-                <select id="setAutoNightTheme">
-                    <option value="oled">OLED Black</option>
-                    <option value="dark">Standard Dark</option>
-                </select>
-            </div>
-            <div class="setting-row">
-                <label for="setAutoStart">Switch to Dark at (Sunset):</label>
-                <input type="time" id="setAutoStart" value="18:30">
-            </div>
-            <div class="setting-row">
-                <label for="setAutoEnd">Switch to Light at (Sunrise):</label>
-                <input type="time" id="setAutoEnd" value="06:00">
-            </div>
-            <div class="setting-help">
-                Tap the Theme button in the header until it shows <strong>🌅 Auto</strong> to enable automatic switching.
-            </div>
-        </div>
-
-        <div class="modal-footer">
-            <button class="btn-backup" onclick="sendDailySummaryNow()">Send Test Summary</button>
-            <button class="btn-reset" onclick="closeSettingsModal()">Cancel</button>
-            <button class="btn-add" onclick="saveAppSettings()">Save Settings</button>
-        </div>
     </div>
 </div>
 
@@ -1971,6 +2086,13 @@
         { id: 7, name: 'Tuition & Coaching Classes', target: 360, logged: 0, color: '#8b5cf6', tags: ['Work'] },
         { id: 8, name: 'Travelling & Commute', target: 120, logged: 0, color: '#ec4899', tags: ['Routine'] },
         { id: 9, name: 'Walking / Active Steps', target: 30, logged: 0, color: '#10b981', tags: ['Health', 'Fitness'] }
+    ];
+
+    const SUBJECTS = [
+        { key: 'phy', name: 'Physics', color: '#38bdf8' },
+        { key: 'chem', name: 'Chemistry', color: '#fb923c' },
+        { key: 'bio', name: 'Biology', color: '#4ade80' },
+        { key: 'math', name: 'Maths', color: '#c084fc' }
     ];
 
     const DEFAULT_SETTINGS = {
@@ -2097,6 +2219,7 @@
         const saved = safeJsonParse(localStorage.getItem(STORE_KEY), null);
         if (saved && saved.v === 6 && saved.habits && saved.days && saved.active && saved.timer) {
             if (!Array.isArray(saved.recent)) saved.recent = [];
+            if (!saved.goals) saved.goals = {};
             if (!saved.prefs) saved.prefs = { checkMin: 45, at: 1 };
             return saved;
         }
@@ -2107,7 +2230,7 @@
         const savedDate = localStorage.getItem(OLD.date);
         const date = isDateKey(savedDate || '') ? savedDate : getLocalDateKey();
         const at = Number(localStorage.getItem(OLD.habitsAt)) || 1;
-        const s = { v: 6, habits: habitsToMap(oldHabits, 1), days: {}, active: { date, at: 1 }, timer: emptyTimer(), prefs: { checkMin: 45, at: 1 }, recent: [] };
+        const s = { v: 6, habits: habitsToMap(oldHabits, 1), days: {}, active: { date, at: 1 }, timer: emptyTimer(), prefs: { checkMin: 45, at: 1 }, goals: {}, recent: [] };
         Object.entries(oldHistory).forEach(([k, snap]) => {
             if (isDateKey(k) && snap && snap.habits) s.days[k] = dayFromSnapshot(snap);
         });
@@ -2123,6 +2246,13 @@
             s.timer.selectedHabitId = Number(oldTimer.selectedHabitId) || null;
         }
         return s;
+    }
+
+    function cleanGoal(g) {
+        return {
+            id: Number(g.id), what: g.what === 'q' ? 'q' : Number(g.what), days: Math.max(1, Math.min(365, Number(g.days) || 21)), off: Math.max(0, Math.min(6, Number(g.off) || 0)),
+            start: g.start, seen: !!g.seen, removed: !!g.removed, at: Number(g.at) || 1
+        };
     }
 
     function saveStore() {
@@ -2161,8 +2291,9 @@
             meta[h.id] = { name: h.name, target: plannedTarget(dayKey, h), color: h.color, tags: h.tags, order: h.order };
             if (h.target > 0 && !meta[h.id].target) meta[h.id].rest = true;   // planned day off
         });
+        meta.q = Object.fromEntries(SUBJECTS.map(s => [s.key, qTarget(dayKey, s.key)]));
         day.meta = meta;
-        day.metaAt = Math.max(day.metaAt || 0, day.planAt || 0, ...Object.values(store.habits).map(h => h.at || 0));
+        day.metaAt = Math.max(store.prefs.at || 0, day.metaAt || 0, day.planAt || 0, ...Object.values(store.habits).map(h => h.at || 0));
     }
 
     function ensureDay(dayKey) {
@@ -2224,6 +2355,7 @@
             const day = store.days[k];
             if (k > active && !Object.keys(day.by).length) return;   // only planned so far
             const list = Object.entries(day.meta)
+                .filter(([id]) => id !== 'q')
                 .sort((a, b) => (a[1].order || 0) - (b[1].order || 0))
                 .map(([id, m]) => ({ id: Number(id), name: m.name, target: m.target || 0, rest: !!m.rest, color: cleanColor(m.color, Number(id)), tags: m.tags || [], logged: minutesOn(k, id) }));
             Object.keys(day.by).forEach(id => {
@@ -2306,9 +2438,9 @@
     function updateSyncStatus() {
         if (!syncKey) setSyncStatus('offline', '🔒 Set up private sync', '🔒 Set up sync');
         else if (syncError === 'denied') setSyncStatus('offline', '⛔ Cloud blocked — check rules', '⛔ Blocked');
-        else if (!navigator.onLine || syncError) setSyncStatus('offline', '⚠️ Offline (Saved on Device)', '⚠️ Saved here');
+        else if (!navigator.onLine || syncError) setSyncStatus('offline', '⚠️ Offline, saved here', '⚠️ Saved here');
         else if (sending > 0 || !gotMain || !gotMonths) setSyncStatus('syncing', '🔄 Syncing...', '🔄 Syncing');
-        else setSyncStatus('synced', '☁️ Private Sync On', '☁️ Synced');
+        else setSyncStatus('synced', '☁️ Synced', '☁️ Synced');
     }
 
     // Only this device's own parts (and write-once parts) are ever sent
@@ -2372,6 +2504,14 @@
             jobs.push(fb.setDoc(ref('main', 'timer'), { ...store.timer }));
         }
 
+        const goals = {};
+        Object.values(store.goals).forEach(g => {
+            if (g.at > ((cloud.goals || {})[g.id] || 0)) {
+                goals[g.id] = { ...g };
+                (cloud.goals || (cloud.goals = {}))[g.id] = g.at;
+            }
+        });
+        if (Object.keys(goals).length) jobs.push(fb.setDoc(ref('main', 'goals'), { items: goals }, { merge: true }));
         if (store.prefs.at > (cloud.prefs || 0)) {
             cloud.prefs = store.prefs.at;
             jobs.push(fb.setDoc(ref('main', 'prefs'), { ...store.prefs }));
@@ -2432,8 +2572,18 @@
         cloud.config = {};
         cloud.state = got.state ? got.state.at : null;
         cloud.timer = got.timer ? got.timer.at : null;
+        cloud.goals = {};
+        Object.values((got.goals && got.goals.items) || {}).forEach(g => {
+            if (!g || !(Number(g.id) > 0) || !isDateKey(g.start || '')) return;
+            cloud.goals[g.id] = g.at || 1;
+            const mine = store.goals[g.id];
+            if (!mine || (g.at || 0) > mine.at) store.goals[g.id] = cleanGoal(g);
+        });
         cloud.prefs = got.prefs ? got.prefs.at : 0;
-        if (got.prefs && got.prefs.at > store.prefs.at) store.prefs = { checkMin: Math.max(0, Number(got.prefs.checkMin) || 0), at: got.prefs.at };
+        if (got.prefs && got.prefs.at > store.prefs.at) {
+            store.prefs = { checkMin: Math.max(0, Number(got.prefs.checkMin) || 0), at: got.prefs.at };
+            if (got.prefs.q) store.prefs.q = got.prefs.q;
+        }
 
         if (got.config && got.config.habits) {
             if (joining) store.habits = {};
@@ -2468,7 +2618,7 @@
             const t = got.timer;
             store.timer = {
                 isRunning: !!(t.isRunning && t.startTime), startTime: t.startTime || null, accumulatedMs: Number(t.accumulatedMs) || 0,
-                selectedHabitId: Number(t.selectedHabitId) || null, sid: String(t.sid || randomText(8)), confirmedAt: Number(t.confirmedAt) || 0, at: t.at
+                selectedHabitId: Number(t.selectedHabitId) || null, sid: String(t.sid || randomText(8)), confirmedAt: Number(t.confirmedAt) || 0, subject: subjectOf(t.subject) ? t.subject : null, at: t.at
             };
         }
         if (store.joining) delete store.joining;
@@ -2808,7 +2958,7 @@
         watchOrdered().forEach(h => {
             const b = document.createElement('button');
             b.className = 'ask-choice' + (h.id === store.timer.selectedHabitId ? ' chosen' : '');
-            b.innerHTML = `<span class="dot" style="background-color:${h.color}"></span><span>${escapeAttr(h.name)}</span>`;
+            b.innerHTML = `<span class="dot" style="background-color:${h.color}"></span><span class="ask-choice-text">${isMorning(h.id) && h.target > 0 && h.logged < h.target ? '☀️ ' : ''}${escapeAttr(h.name)}<small>${formatDuration(h.logged)}${h.target ? ` of ${formatDuration(h.target)}${h.logged >= h.target ? ' ✓' : ''}` : ''}</small></span>`;
             b.onclick = () => { buzz('tap'); closeAsk(h.id); };
             body.appendChild(b);
         });
@@ -2880,7 +3030,7 @@
         if (!badge) return;
         const activeKey = getActiveDateKey();
         const calendarToday = getLocalDateKey();
-        const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+        const options = { weekday: 'short', month: 'short', day: 'numeric' };
         const formatted = parseDateKey(activeKey).toLocaleDateString('en-US', options);
 
         if (activeKey > calendarToday) {
@@ -3129,7 +3279,7 @@
             applyTheme('auto');
         }
 
-        if (notificationsEnabled && appSettings.dailySummaryEnabled) {
+        if (notificationsEnabled && appSettings.dailySummaryEnabled && !sleepingNow()) {
             const todayKey = getLocalDateKey();
             const lastSummaryDate = localStorage.getItem(LAST_SUMMARY_DATE_KEY);
             const now = new Date();
@@ -3164,11 +3314,7 @@
         document.getElementById('setUsualSleep').value = appSettings.usualSleep;
         document.getElementById('setUsualWake').value = appSettings.usualWake;
         renderSyncBox();
-        document.getElementById('settingsModal').classList.remove('hidden-view');
-    }
-
-    function closeSettingsModal() {
-        document.getElementById('settingsModal').classList.add('hidden-view');
+        goTab('settings');
     }
 
     function saveAppSettings() {
@@ -3186,8 +3332,7 @@
         };
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
         if (currentTheme === 'auto') applyTheme('auto');
-        closeSettingsModal();
-        showToast('Alert & Theme schedule saved');
+        showToast('Saved');
     }
 
     // History Snapshot & Streak Calculations
@@ -3312,11 +3457,19 @@
     let watchOpenId = null;
     let watchOrderIds = null;
 
+    // On the watch the page may only move up and down: no side drift, no zoom
+    function lockSideways(on) {
+        document.documentElement.classList.toggle('watch-lock', on);
+        document.querySelector('meta[name="viewport"]').content = 'width=device-width, initial-scale=1.0, viewport-fit=cover'
+            + (on ? ', minimum-scale=1.0, maximum-scale=1.0, user-scalable=no' : '');
+    }
+
     function openWatchView(persist = true) {
         isWatchViewActive = true;
         watchOrderIds = null;
         if (persist) localStorage.setItem(WATCH_MODE_STORAGE_KEY, 'watch');
         document.body.classList.add('watch-mode-active');
+        lockSideways(true);
         document.getElementById('watchView').classList.remove('hidden-view');
         renderWatchView();
         restoreTimerState();
@@ -3329,6 +3482,7 @@
         isWatchViewActive = false;
         if (persist) localStorage.setItem(WATCH_MODE_STORAGE_KEY, 'normal');
         document.body.classList.remove('watch-mode-active');
+        lockSideways(false);
         document.getElementById('watchView').classList.add('hidden-view');
         renderAll();
         restoreTimerState();
@@ -3340,7 +3494,7 @@
     function watchOrdered() {
         const top = h => isMorning(h.id) && h.target > 0 && h.logged < h.target;
         const list = watchBaseOrder();
-        return [...list.filter(top), ...list.filter(h => !top(h))];
+        return [...habits.filter(top), ...list.filter(h => !top(h))];   // morning ones in your own list order
     }
 
     function watchBaseOrder() {
@@ -3391,11 +3545,13 @@
                     <div class="watch-tile">
                         <button class="watch-play" style="background-color:${running ? '#f59e0b' : h.color}" onclick="tapPlay(${h.id})" aria-label="Start ${escapeAttr(h.name)}">${running ? '❚❚' : '▶'}</button>
                         <button class="watch-tile-body" onclick="toggleWatchTile(${h.id})">
-                            <span class="watch-habit-name">${isMorning(h.id) && !done && h.target > 0 ? '☀️ ' : ''}${escapeAttr(h.name)}</span>
-                            <span class="watch-habit-time"><strong>${formatDuration(h.logged)}</strong>${isOpen ? '' : ` / ${formatDuration(h.target)}`}</span>
+                            <span class="watch-habit-name">${isMorning(h.id) && !done && h.target > 0 ? '☀️ ' : ''}${escapeAttr(timerLabel(h))}</span>
+                            <span class="watch-habit-time"><strong>${formatDuration(h.logged)}</strong>${isOpen ? '' : ` / ${formatDuration(h.target)}`}${studyTag(h.id)}</span>
                             <span class="watch-progress-bg"><span class="watch-progress-fill" style="width:${pct}%; background-color:${done ? '#10b981' : h.color}"></span></span>
+                            ${goalLines(h.id, true)}
                         </button>
                     </div>
+                    ${watchOpenId === h.id && isStudyId(h.id) ? studyRows() : ''}
                     ${watchOpenId === h.id ? `<div class="watch-quick-grid">
                         ${btn(5, '+5m')}${btn(15, '+15m')}${btn(30, '+30m')}${btn(60, '+1h')}${btn(-5, '-5m')}${btn(-15, '-15m')}
                     </div>` : ''}
@@ -3435,6 +3591,7 @@
     function init() {
         derive();
         saveStore();
+        goTab('today');
         applyTheme(currentTheme);
         updateNotifButton();
         registerServiceWorker();
@@ -3465,6 +3622,7 @@
 
         setInterval(checkScheduledTasks, 30000);
         setTimeout(checkNewMorning, 4000);
+        setTimeout(checkGoalsDone, 6000);
 
         window.addEventListener('hashchange', takeKeyFromLink);
         window.addEventListener('online', () => { syncError = ''; connectCloud(); });
@@ -3523,7 +3681,7 @@
         const { current, best } = calculateGlobalStreaks(liveHistory);
         const streakPill = document.getElementById('headerStreakPill');
         if (streakPill) {
-            streakPill.textContent = `🔥 ${current}d Streak`;
+            streakPill.textContent = `🔥 ${current} day${current === 1 ? '' : 's'}`;
             streakPill.title = `Current streak: ${current} day(s) • Best: ${best} day(s)`;
         }
 
@@ -3534,7 +3692,7 @@
         if (!document.getElementById('analyticsView').classList.contains('hidden-view')) {
             renderAnalyticsPage();
         }
-        document.getElementById('planNavBtn').textContent = planFor(getActiveDateKey()) ? '🗓️ Day Plan ✓' : '🗓️ Day Plan';
+        document.getElementById('planNavBtn').textContent = planFor(getActiveDateKey()) ? 'Plan ✓' : 'Plan';
         if (!document.getElementById('planView').classList.contains('hidden-view')) renderPlan();
         if (isWatchViewActive) {
             renderWatchView();
@@ -3574,87 +3732,93 @@
         if (habits.some(h => h.id === id)) select.value = id;
     }
 
+    // Compact activity rows: tap ▶ to time it, tap the row to add minutes, ⋯ for everything else
+    let openHabitId = null;
+    let openHabitMore = false;
+
+    function toggleHabitRow(id) {
+        openHabitId = openHabitId === id ? null : id;
+        openHabitMore = false;
+        renderHabits();
+    }
+
+    function toggleHabitMore() {
+        openHabitMore = !openHabitMore;
+        renderHabits();
+    }
+
+    function toggleFilterBar() {
+        const open = !document.getElementById('dashboardTagFilterBar').classList.toggle('hidden-view');
+        document.getElementById('filterBtn').setAttribute('aria-expanded', String(open));
+    }
+
     function renderHabits(liveHistory = getLiveHistory()) {
         const list = document.getElementById('habitList');
-        const filtered = dashboardTagFilter === 'All'
-            ? habits
-            : habits.filter(h => (h.tags || []).includes(dashboardTagFilter));
-
-        if (filtered.length === 0) {
-            list.innerHTML = `<div class="empty-chart-msg">No activities match the tag <strong>#${escapeAttr(dashboardTagFilter)}</strong>.</div>`;
+        const filterBtn = document.getElementById('filterBtn');
+        filterBtn.textContent = dashboardTagFilter === 'All' ? 'Filter ▾' : `#${dashboardTagFilter} ▾`;
+        filterBtn.classList.toggle('on', dashboardTagFilter !== 'All');
+        const filtered = dashboardTagFilter === 'All' ? habits : habits.filter(h => h.tags.includes(dashboardTagFilter));
+        if (!filtered.length) {
+            list.innerHTML = '<div class="empty-chart-msg">No activities here yet.</div>';
             return;
         }
 
         list.innerHTML = filtered.map(h => {
-            const isOpenMode = !h.target || h.target <= 0;
-            const pct = isOpenMode
-                ? (h.logged > 0 ? 100 : 0)
-                : Math.min(100, Math.round((h.logged / h.target) * 100));
-
-            const extraMins = (!isOpenMode && h.logged > h.target) ? (h.logged - h.target) : 0;
-            const habitStreak = calculateHabitStreak(h, liveHistory);
-            const tagChips = (h.tags || []).map((t, tIdx) => `
-                <span class="habit-tag-chip">#${escapeAttr(t)}
-                    <button class="tag-remove-x" onclick="removeTagFromHabit(${h.id}, ${tIdx})" title="Remove tag">×</button>
-                </span>
-            `).join('');
-
+            const noTarget = !h.target;
+            const pct = noTarget ? (h.logged > 0 ? 100 : 0) : Math.min(100, Math.round((h.logged / h.target) * 100));
+            const done = !noTarget && h.logged >= h.target;
+            const extra = done && h.logged > h.target ? h.logged - h.target : 0;
+            const streak = calculateHabitStreak(h, liveHistory);
+            const running = timerState.isRunning && timerState.selectedHabitId === h.id;
+            const open = openHabitId === h.id;
+            const quick = (m, label) => `<button class="btn-quick ${m < 0 ? 'btn-minus' : ''}" onclick="adjustTime(${h.id}, ${m})">${label}</button>`;
+            const tags = h.tags.map((t, i) => `<span class="habit-tag-chip">#${escapeAttr(t)}<button class="tag-remove-x" onclick="removeTagFromHabit(${h.id}, ${i})" aria-label="Remove tag ${escapeAttr(t)}">×</button></span>`).join('');
             return `
-                <div class="habit-item">
-                    <div class="habit-top">
-                        <div class="habit-name-wrap">
-                            <span class="dot" style="background-color: ${h.color}"></span>
-                            <input type="text" class="habit-name-input" value="${escapeAttr(h.name)}" 
-                                onchange="renameHabit(${h.id}, this.value)" title="Click to rename">
-                            ${habitStreak > 0 ? `<span class="habit-streak-chip" title="${habitStreak}-day consecutive streak">🔥 ${habitStreak}d</span>` : ''}
-                        </div>
-                        <div class="habit-progress-text">
-                            <span class="logged-highlight">${formatDuration(h.logged)}</span>
-                            ${isOpenMode 
-                                ? ` / <span>Flexible Mode</span>` 
-                                : ` / ${formatDuration(h.target)} (${pct}%)`}
-                            ${extraMins > 0 ? `<span class="extra-badge">+${formatDuration(extraMins)} extra</span>` : ''}
-                        </div>
+                <div class="habit-item ${done ? 'done' : ''} ${running ? 'running' : ''}">
+                    <div class="habit-row">
+                        <button class="habit-play" style="background-color:${running ? '#f59e0b' : h.color}" onclick="tapPlay(${h.id})" aria-label="${running ? 'Pause' : 'Start'} ${escapeAttr(h.name)}">${running ? '❚❚' : '▶'}</button>
+                        <button class="habit-main" onclick="toggleHabitRow(${h.id})" aria-expanded="${open}">
+                            <span class="habit-line"><span class="habit-title">${escapeAttr(timerLabel(h))}</span>${streak > 0 ? `<span class="habit-streak-chip">🔥 ${streak}d</span>` : ''}</span>
+                            <span class="habit-line habit-time"><span><strong>${formatDuration(h.logged)}</strong>${noTarget ? '' : ` / ${formatDuration(h.target)}`}${studyTag(h.id)}${extra ? ` <span class="extra-badge">+${formatDuration(extra)}</span>` : ''}</span><span>${done ? '✓ Done' : noTarget ? '' : `${pct}%`}</span></span>
+                            <span class="habit-track"><span style="width:${pct}%; background-color:${done ? '#10b981' : h.color}"></span></span>
+                            ${goalLines(h.id)}
+                        </button>
+                        <span class="habit-chevron ${open ? 'open' : ''}" aria-hidden="true">›</span>
                     </div>
-
-                    <div class="habit-tags-row">
-                        ${tagChips}
-                        <button class="btn-add-tag" onclick="addTagToHabit(${h.id})">+ Tag</button>
-                    </div>
-
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" style="width: ${pct}%; background-color: ${h.color}"></div>
-                    </div>
-
-                    <div class="habit-controls-row">
+                    ${open ? `
+                    <div class="habit-panel">
+                        ${isStudyId(h.id) ? studyRows() : ''}
                         <div class="quick-btns">
-                            <button class="btn-quick" onclick="adjustTime(${h.id}, 5)">+5m</button>
-                            <button class="btn-quick" onclick="adjustTime(${h.id}, 15)">+15m</button>
-                            <button class="btn-quick" onclick="adjustTime(${h.id}, 30)">+30m</button>
-                            <button class="btn-quick" onclick="adjustTime(${h.id}, 60)">+1h</button>
-                            <button class="btn-quick btn-minus" onclick="adjustTime(${h.id}, -5)">-5m</button>
-                            <button class="btn-quick btn-minus" onclick="adjustTime(${h.id}, -15)">-15m</button>
-                            <button class="btn-quick btn-minus" onclick="adjustTime(${h.id}, -30)">-30m</button>
-                            <button class="btn-quick btn-zero" onclick="setExactLogged(${h.id}, 0)" title="Reset this habit to 0m">0m</button>
+                            ${quick(5, '+5m')}${quick(15, '+15m')}${quick(30, '+30m')}${quick(60, '+1h')}
+                            ${quick(-5, '-5m')}${quick(-15, '-15m')}${quick(-30, '-30m')}<button class="btn-quick btn-zero" onclick="setExactLogged(${h.id}, 0)">0m</button>
                         </div>
-
-                        <div class="direct-edit-group">
-                            <label class="mini-field" title="Directly type exact logged minutes">
-                                Logged:
-                                <input type="number" min="0" step="5" value="${h.logged}" 
-                                    onchange="setExactLogged(${h.id}, this.value)">m
-                            </label>
-                            <label class="mini-field" title="Directly adjust target minutes (0 = Flexible Mode)">
-                                Target:
-                                <input type="number" min="0" step="15" value="${h.target}" 
-                                    onchange="setExactTarget(${h.id}, this.value)">m
-                            </label>
-                            <button class="btn-delete" onclick="deleteHabit(${h.id})" title="Delete activity">🗑️</button>
+                        <div class="habit-fields">
+                            <label class="mini-field">Logged: <input type="number" inputmode="numeric" min="0" step="5" value="${h.logged}" onchange="setExactLogged(${h.id}, this.value)">m</label>
+                            <button class="more-btn" onclick="toggleHabitMore()" aria-expanded="${openHabitMore}">⋯ ${openHabitMore ? 'Less' : 'Target, name, tags'}</button>
                         </div>
-                    </div>
-                </div>
-            `;
+                        ${openHabitMore ? `
+                        <div class="habit-more">
+                            <label class="more-line"><span>Name</span><input type="text" value="${escapeAttr(h.name)}" onchange="renameHabit(${h.id}, this.value)"></label>
+                            <label class="more-line"><span>Target (minutes)</span><input type="number" inputmode="numeric" min="0" step="15" value="${h.target}" onchange="setExactTarget(${h.id}, this.value)"></label>
+                            <div class="habit-tags-row">${tags}<button class="btn-add-tag" onclick="addTagToHabit(${h.id})">+ Tag</button></div>
+                            <button class="btn-remove" onclick="deleteHabit(${h.id})">Delete activity</button>
+                        </div>` : ''}
+                    </div>` : ''}
+                </div>`;
         }).join('');
+    }
+
+    // Bottom bar
+    const TABS = { today: 'dashboardView', plan: 'planView', analytics: 'analyticsView', settings: 'settingsView' };
+    function goTab(name) {
+        hideChartTooltip();
+        Object.entries(TABS).forEach(([t, id]) => {
+            document.getElementById(id).classList.toggle('hidden-view', t !== name);
+            const b = document.getElementById('nav' + t[0].toUpperCase() + t.slice(1));
+            b.classList.toggle('active', t === name);
+            if (t === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+        });
+        window.scrollTo({ top: 0 });
     }
 
     function addTagToHabit(id) {
@@ -3688,9 +3852,9 @@
             ? Math.min(100, Math.round((effectiveTargetCovered / totalTarget) * 100))
             : (totalLogged > 0 ? 100 : 0);
 
-        document.getElementById('globalProgressText').innerHTML = totalTarget > 0
-            ? `${formatDuration(effectiveTargetCovered)} / ${formatDuration(totalTarget)} TARGET COVERED <span>${completedHabitsCount} / ${targetedHabits.length} Habits Completed • ${formatDuration(totalLogged)} Total Logged</span>`
-            : `${formatDuration(totalLogged)} LOGGED <span>Flexible Open Mode</span>`;
+        document.getElementById('topPct').textContent = `${overallPct}%`;
+        document.getElementById('topDone').textContent = `${completedHabitsCount} of ${targetedHabits.length} done`;
+        document.getElementById('topBar').style.width = `${overallPct}%`;
 
         document.getElementById('totalLoggedDisplay').textContent = formatDuration(totalLogged);
         document.getElementById('extraLoggedSub').textContent = totalExtraMins > 0
@@ -3777,8 +3941,7 @@
 
     // Separate Analytics Page Logic (Daily / Weekly / Monthly + Date Picker + Tag Filter)
     function openAnalytics() {
-        document.getElementById('dashboardView').classList.add('hidden-view');
-        document.getElementById('analyticsView').classList.remove('hidden-view');
+        goTab('analytics');
         const datePicker = document.getElementById('analyticsDatePicker');
         if (datePicker) {
             const activeKey = getActiveDateKey();
@@ -3787,14 +3950,6 @@
             datePicker.value = selectedAnalyticsDate;
         }
         renderAnalyticsPage();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function closeAnalytics() {
-        hideChartTooltip();
-        document.getElementById('analyticsView').classList.add('hidden-view');
-        document.getElementById('dashboardView').classList.remove('hidden-view');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setAnalyticsRange(range) {
@@ -3890,6 +4045,7 @@
         document.getElementById('apStreakSub').textContent = `Best: ${bestStreak}d`;
 
         chartTooltipData = [];
+        renderStudyStats();
         document.querySelector('.progress-legend').style.display = activeAnalyticsRange === 'compare' ? 'none' : '';
 
         if (activeAnalyticsRange === 'daily') {
@@ -4210,6 +4366,484 @@
     }
 
     // =========================================================
+    // SELF-STUDY SUBJECTS: time and questions for Physics, Chemistry, Biology, Maths
+    // Kept with each day like minutes: q = questions, w = wrong, t = minutes
+    // =========================================================
+    function studyHabit() {
+        return habits.find(h => h.id === 3) || habits.find(h => /self.?study|problem solving/i.test(h.name)) || null;
+    }
+
+    function isStudyId(id) {
+        const s = studyHabit();
+        return !!s && s.id === Number(id);
+    }
+
+    function subjectOf(key) { return SUBJECTS.find(s => s.key === key) || null; }
+
+    function timerSubject() { return isStudyId(timerState.selectedHabitId) ? subjectOf(timerState.subject) : null; }
+
+    function timerLabel(h) {
+        const s = h && h.id === timerState.selectedHabitId ? timerSubject() : null;
+        return h ? h.name + (s ? ` · ${s.name}` : '') : '';
+    }
+
+    function qDone(dayKey, sub) { return minutesOn(dayKey, 'q' + sub); }
+
+    // Question target of a day: its plan, else the usual number. Finished days keep what they had.
+    function qTarget(dayKey, sub) {
+        const day = store.days[dayKey];
+        if (day && dayKey < getActiveDateKey() && day.meta.q) return day.meta.q[sub] || 0;
+        const p = planFor(dayKey);
+        return p && p['q' + sub] !== undefined ? p['q' + sub] : usualQ()[sub];
+    }
+
+    function usualQ() {
+        const q = store.prefs.q || {};
+        return Object.fromEntries(SUBJECTS.map(s => [s.key, Number.isFinite(q[s.key]) ? q[s.key] : 10]));
+    }
+
+    function qTotals(dayKey) {
+        const done = SUBJECTS.reduce((n, s) => n + qDone(dayKey, s.key), 0);
+        const target = SUBJECTS.reduce((n, s) => n + qTarget(dayKey, s.key), 0);
+        return { done, target };
+    }
+
+    // Days in a row with every subject target met. A day with no question target is skipped.
+    function questionState(key) {
+        const day = store.days[key];
+        const past = key < getActiveDateKey();
+        if (past && (!day || !day.meta.q)) return 'miss';
+        const aims = SUBJECTS.filter(s => qTarget(key, s.key) > 0);
+        if (!aims.length) return 'rest';
+        return aims.every(s => qDone(key, s.key) >= qTarget(key, s.key)) ? 'hit' : 'miss';
+    }
+
+    function questionStreak() {
+        let k = getActiveDateKey();
+        const state = key => (store.days[key] ? questionState(key) : 'miss');
+        let n = 0;
+        if (state(k) === 'miss') k = addDaysToDateKey(k, -1);
+        for (let i = 0; i < 3650; i++) {
+            const s = state(k);
+            if (s === 'miss') break;
+            if (s === 'hit') n++;
+            k = addDaysToDateKey(k, -1);
+        }
+        return n;
+    }
+
+    function subjectSummary(sub) {
+        const day = getActiveDateKey();
+        const t = qTarget(day, sub);
+        const done = qDone(day, sub);
+        const mins = minutesOn(day, 't' + sub);
+        return `${done}${t ? ` of ${t}` : ''} questions${t && done >= t ? ' ✓' : ''}${mins ? ` • ${formatDuration(mins)}` : ''}`;
+    }
+
+    // ▶ on Self-Study: one tap on a subject starts its timer
+    async function studySheet() {
+        const h = studyHabit();
+        if (!h) return;
+        const mine = timerState.selectedHabitId === h.id && (timerState.isRunning || timerState.accumulatedMs > 0);
+        const now = mine ? timerSubject() : null;
+        const body = document.createElement('div');
+        body.className = 'ask-list';
+        const list = SUBJECTS.filter(s => !now || s.key !== now.key);
+        list.forEach(s => {
+            const b = document.createElement('button');
+            b.className = 'ask-choice';
+            b.innerHTML = `<span class="dot" style="background-color:${s.color}"></span><span class="ask-choice-text">${mine ? 'Switch to ' : ''}${s.name}<small>${subjectSummary(s.key)}</small></span>`;
+            b.onclick = () => closeAsk(s.key);
+            body.appendChild(b);
+        });
+        if (mine) {
+            const top = document.createElement('div');
+            top.className = 'ask-list study-now';
+            [['finish', '✓ Finish and log', 'main'], ['pause', timerState.isRunning ? '⏸ Break' : '▶ Continue', '']].forEach(([v, label, kind]) => {
+                const b = document.createElement('button');
+                b.className = 'ask-btn ' + kind;
+                b.textContent = label;
+                b.onclick = () => closeAsk(v);
+                top.appendChild(b);
+            });
+            body.prepend(top);
+        }
+        const pick = await askDialog({
+            title: mine ? `${now ? now.name : h.name}: ${formatDuration(Math.round(getElapsedSeconds() / 60))}` : 'Which subject?',
+            body,
+            buttons: [...(mine ? [] : [{ label: 'No subject, just start', value: 'none' }]), { label: 'Close', value: null }]
+        });
+        if (!pick) return;
+        if (pick === 'finish') {
+            if (getElapsedSeconds() >= 30) await logSession();
+            else { resetTimer(); showToast('Less than 30 seconds, not logged'); }
+            return;
+        }
+        if (pick === 'pause') { await toggleTimer(); return; }
+        await startStudy(pick === 'none' ? null : pick);
+    }
+
+    async function startStudy(sub) {
+        const h = studyHabit();
+        const name = sub ? subjectOf(sub).name : h.name;
+        const start = { selectedHabitId: h.id, subject: sub, isRunning: true, startTime: Date.now(), accumulatedMs: 0, sid: randomText(8) };
+        if (getElapsedSeconds() < 60) {
+            setTimer(start);
+            commit();
+            showToast(`▶ ${name}`);
+            buzz('start');
+            return;
+        }
+        const old = findHabit(timerState.selectedHabitId);
+        const label = timerLabel(old) || 'Timer';
+        const mins = await timerMinutes();
+        if (mins === null) return;
+        const studied = studyBooking();
+        withUndo(`${label} +${formatDuration(mins)} ✓  ▶ ${name}`, () => {
+            wakeDayIfNeeded();
+            bookTimer(mins, { ...start, startTime: Date.now() });
+        });
+        if (old) afterLog(old.id, old.logged);
+        buzz('start');
+        await askAfterStudy(studied);
+    }
+
+    // Remembers what was being studied, so the questions can be asked once the time is logged
+    function studyBooking() {
+        if (!isStudyId(timerState.selectedHabitId)) return null;
+        const s = timerSubject();
+        return { sub: s ? s.key : null };
+    }
+
+    async function askAfterStudy(studied) {
+        if (!studied) return;
+        const day = getActiveDateKey();
+        if (studied.sub) { await askQuestions(studied.sub, false, day); return; }
+        const add = {};
+        const body = document.createElement('div');
+        SUBJECTS.forEach(s => {
+            add[s.key] = 0;
+            body.appendChild(stepper(s.name, () => String(add[s.key]), d => { add[s.key] = Math.max(0, add[s.key] + d); }, [-1, 1, 5, 10]));
+        });
+        const ok = await askDialog({ title: 'How many questions?', body, buttons: [{ label: 'Save', value: true, kind: 'main' }, { label: 'None, skip', value: null }] });
+        if (!ok || !Object.values(add).some(Boolean)) return;
+        withUndo('Questions saved ✓', () => SUBJECTS.forEach(s => { if (add[s.key]) writeMinutes(day, 'q' + s.key, add[s.key]); }));
+        buzz('log');
+        checkGoalsDone();
+    }
+
+    // fix = true: correct today's totals. fix = false: add what was just solved.
+    async function askQuestions(sub, fix, day = getActiveDateKey()) {
+        const s = subjectOf(sub);
+        const haveQ = qDone(day, sub);
+        const haveW = minutesOn(day, 'w' + sub);
+        let solved = fix ? haveQ : 0;
+        let wrong = fix ? haveW : 0;
+        const body = document.createElement('div');
+        const wrongStep = stepper('Wrong (optional)', () => String(wrong), d => { wrong = Math.max(0, Math.min(solved, wrong + d)); }, [-1, 1]);
+        body.append(stepper('Solved', () => String(solved), d => {
+            solved = Math.max(0, solved + d);
+            if (wrong > solved) { wrong = solved; wrongStep.querySelector('.ask-step-value').textContent = String(wrong); }
+        }, [-1, 1, 5, 10]), wrongStep);
+        const t = qTarget(day, sub);
+        const ok = await askDialog({
+            title: fix ? `${s.name}: today's total` : `${s.name}: how many questions?`,
+            text: fix ? '' : `So far today: ${haveQ}${t ? ` of ${t}` : ''}`,
+            body,
+            buttons: [{ label: 'Save', value: true, kind: 'main' }, { label: fix ? 'Cancel' : 'None, skip', value: null }]
+        });
+        if (!ok) return;
+        saveQuestions(day, sub, solved - (fix ? haveQ : 0), wrong - (fix ? haveW : 0));
+    }
+
+    function saveQuestions(day, sub, dq, dw) {
+        if (!dq && !dw) return;
+        const before = qDone(day, sub);
+        const t = qTarget(day, sub);
+        const after = Math.max(0, before + dq);
+        const hit = t > 0 && before < t && after >= t;
+        withUndo(`${subjectOf(sub).name}: ${after}${t ? ` of ${t}` : ''} questions${hit ? ' ✅' : ''}`, () => {
+            if (dq) writeMinutes(day, 'q' + sub, dq);
+            if (dw) writeMinutes(day, 'w' + sub, dw);
+        });
+        buzz(hit ? 'goal' : 'log');
+        checkGoalsDone();
+    }
+
+    function addQuestions(sub, n) { saveQuestions(getActiveDateKey(), sub, n, 0); }
+    function fixQuestions(sub) { askQuestions(sub, true); }
+
+    function studyRows() {
+        const day = getActiveDateKey();
+        return `<div class="study-box">${SUBJECTS.map(s => {
+            const t = qTarget(day, s.key);
+            const done = qDone(day, s.key);
+            const hit = t > 0 && done >= t;
+            return `
+                <div class="study-row">
+                    <button class="study-name" onclick="fixQuestions('${s.key}')" aria-label="Correct ${s.name}"><span class="dot" style="background-color:${s.color}"></span><span>${s.name}<small>${done}${t ? `/${t}` : ''}${hit ? ' ✓' : ''}</small></span></button>
+                    <button class="study-add" onclick="addQuestions('${s.key}', 1)" aria-label="1 more ${s.name} question">+1</button>
+                    <button class="study-add" onclick="addQuestions('${s.key}', 5)" aria-label="5 more ${s.name} questions">+5</button>
+                </div>`;
+        }).join('')}</div>`;
+    }
+
+    function studyTag(id) {
+        if (!isStudyId(id)) return '';
+        const q = qTotals(getActiveDateKey());
+        return q.done || q.target ? ` <span class="study-tag">• ${q.done}${q.target ? `/${q.target}` : ''} Q</span>` : '';
+    }
+
+    // Day Plan: question targets sit under Self-Study
+    function planQuestions(targets) {
+        return `<div class="plan-q"><div class="plan-done">Questions</div>${SUBJECTS.map(s => `
+            <label class="plan-q-item"><span><span class="dot" style="background-color:${s.color}"></span> ${s.name}</span>
+            <input type="number" inputmode="numeric" min="0" max="500" value="${targets['q' + s.key]}" onfocus="this.select()" onchange="setPlanQuestions('${s.key}', this.value)"></label>`).join('')}</div>`;
+    }
+
+    function cleanCount(v) { return Math.max(0, Math.min(500, parseInt(v) || 0)); }
+
+    function setPlanQuestions(sub, val) {
+        const plan = targetsOf(planDate);
+        plan['q' + sub] = cleanCount(val);
+        setPlan(planDate, plan);
+        commit();
+    }
+
+    function setUsualQuestions(sub, val) {
+        store.prefs = { ...store.prefs, q: { ...usualQ(), [sub]: cleanCount(val) }, at: nextAt(store.prefs.at) };
+        if (store.days[getActiveDateKey()]) refreshDayMeta(getActiveDateKey());
+        commit();
+    }
+
+    // Analytics: per subject for the chosen range
+    function studyStats(keys) {
+        return SUBJECTS.map(s => {
+            const r = { ...s, q: 0, w: 0, t: 0, mins: 0, timed: 0, met: 0 };
+            keys.forEach(k => {
+                const day = store.days[k];
+                if (!day) return;
+                const q = qDone(k, s.key);
+                const mins = minutesOn(k, 't' + s.key);
+                r.q += q;
+                r.w += Math.min(q, minutesOn(k, 'w' + s.key));
+                r.mins += mins;
+                if (mins && q) { r.timed += mins; r.timedQ = (r.timedQ || 0) + q; }
+                if (k === getActiveDateKey() || day.meta.q) {
+                    const t = qTarget(k, s.key);
+                    r.t += t;
+                    r.met += Math.min(q, t);
+                }
+            });
+            return r;
+        });
+    }
+
+    function renderStudyStats() {
+        const card = document.getElementById('studyCard');
+        card.style.display = studyHabit() ? '' : 'none';
+        const end = selectedAnalyticsDate;
+        let keys;
+        if (activeAnalyticsRange === 'compare') {
+            const e = parseDateKey(end);
+            const from = getLocalDateKey(new Date(e.getFullYear(), e.getMonth() - 5, 1));
+            keys = Object.keys(store.days).filter(k => k >= from && k <= end);
+        } else {
+            keys = getDateKeysEndingAt(end, { daily: 1, weekly: 7, monthly: 30 }[activeAnalyticsRange]).map(d => d.key);
+        }
+        const rows = studyStats(keys);
+        const total = rows.reduce((n, r) => n + r.q, 0);
+        const streak = questionStreak();
+        document.getElementById('studySub').textContent = `${total} question${total === 1 ? '' : 's'}${streak ? ` • 🔥 ${streak}d targets met` : ''}`;
+        const aims = rows.filter(r => r.t > 0).sort((a, b) => a.met / a.t - b.met / b.t);
+        const low = total && aims.length > 1 && aims[0].met < aims[0].t && aims[0].met / aims[0].t < aims[1].met / aims[1].t ? aims[0] : null;
+        document.getElementById('studyList').innerHTML = rows.map(r => {
+            const pct = r.t ? Math.round((r.met / r.t) * 100) : 0;
+            const facts = [
+                r.w ? `${Math.round(((r.q - r.w) / r.q) * 100)}% right` : '',
+                r.timedQ ? `${(r.timed / r.timedQ).toFixed(1)} min each` : '',
+                r.mins ? formatDuration(r.mins) : ''
+            ].filter(Boolean).join(' • ');
+            return `
+                <div class="habit-bar-row">
+                    <div class="habit-bar-head"><span class="breakdown-left"><span class="dot" style="background-color:${r.color}"></span><strong>${r.name}</strong></span><span class="habit-bar-meta">${r.q}${r.t ? ` of ${r.t} (${pct}%)` : ''}</span></div>
+                    <div class="progress-bar-bg" style="margin-bottom:4px"><div class="progress-bar-fill" style="width:${pct}%; background-color:${r.color}"></div></div>
+                    ${facts ? `<div class="habit-bar-meta">${facts}</div>` : ''}
+                </div>`;
+        }).join('') + (low ? `<div class="study-low">🎯 ${low.name} is furthest behind: ${low.t - low.met} questions left.</div>` : '');
+    }
+
+    // =========================================================
+    // CHALLENGES: "do this for N days". A done day adds one. A missed day restarts the count,
+    // unless it is the allowed day off of that week. Planned days off (target 0) never break it.
+    // =========================================================
+    const GOAL_Q = 'q';   // Self-Study questions, all subject targets
+
+    function goalName(g) {
+        if (g.what === GOAL_Q) return 'Daily questions';
+        const h = store.habits[g.what];
+        return h ? h.name : 'Activity';
+    }
+
+    function goalDayState(g, k) {
+        if (g.what === GOAL_Q) return questionState(k);
+        const active = getActiveDateKey();
+        const snap = historyData[k];
+        const e = k === active ? findHabit(g.what) : (snap && snap.habits[String(g.what)]);
+        if (!e) return 'miss';
+        if (e.rest && !e.logged) return 'rest';
+        return (e.target > 0 ? e.logged >= e.target : e.logged > 0) ? 'hit' : 'miss';
+    }
+
+    function goalStatus(g) {
+        const active = getActiveDateKey();
+        const r = { count: 0, best: 0, doneOn: null, brokenOn: null, today: 'wait', offLeft: g.off, notYet: g.start > active };
+        let from = g.start;
+        let used = {};
+        let pos = 0;
+        for (let k = g.start; k <= active && pos < 1500; k = addDaysToDateKey(k, 1), pos++) {
+            const s = goalDayState(g, k);
+            const week = Math.floor(Math.round((parseDateKey(k) - parseDateKey(from)) / 86400000) / 7);
+            if (k === active) { r.today = s === 'miss' ? 'wait' : s; r.offLeft = Math.max(0, g.off - (used[week] || 0)); }
+            if (s === 'hit') {
+                r.count++;
+                r.best = Math.max(r.best, r.count);
+                if (r.count >= g.days) { r.doneOn = k; break; }
+            } else if (s === 'miss' && k !== active) {
+                used[week] = (used[week] || 0) + 1;
+                if (used[week] > g.off) {
+                    if (r.count) r.brokenOn = k;
+                    r.count = 0;
+                    from = addDaysToDateKey(k, 1);
+                    used = {};
+                }
+            }
+        }
+        return r;
+    }
+
+    function openGoals() {
+        return Object.values(store.goals)
+            .filter(g => !g.removed && (g.what === GOAL_Q ? studyHabit() : findHabit(g.what)))
+            .sort((a, b) => a.id - b.id);
+    }
+
+    function goalSegments(g, s) {
+        if (g.days > 31) return `<span class="goal-bar"><span style="width:${Math.round((s.count / g.days) * 100)}%"></span></span>`;
+        return `<span class="goal-dots">${Array.from({ length: g.days }, (_, i) => `<i class="${i < s.count ? 'on' : i === s.count && s.today === 'wait' ? 'now' : ''}"></i>`).join('')}</span>`;
+    }
+
+    // One thin line inside the activity's row
+    function goalLines(habitId, small = false) {
+        return openGoals().filter(g => g.what === habitId || (g.what === GOAL_Q && isStudyId(habitId))).map(g => {
+            const s = goalStatus(g);
+            if (s.doneOn || s.notYet) return '';
+            const label = `🎯 ${g.what === GOAL_Q ? 'Questions: ' : ''}${s.count} of ${g.days} days`;
+            return small ? `<span class="goal-text">${label}</span>` : `<span class="goal-line"><span class="goal-text">${label}</span><span class="goal-bar"><span style="width:${Math.round((s.count / g.days) * 100)}%"></span></span></span>`;
+        }).join('');
+    }
+
+    function renderGoals() {
+        document.getElementById('goalList').innerHTML = openGoals().map(g => {
+            const s = goalStatus(g);
+            const facts = s.doneOn ? `🏆 Completed on ${shortDate(s.doneOn)}`
+                : s.notYet ? `Starts ${shortDate(g.start)}`
+                : [
+                    s.today === 'hit' ? 'Today done ✓' : s.today === 'rest' ? 'Day off today' : 'Today still open',
+                    g.off ? `${s.offLeft} day off left this week` : '',
+                    s.brokenOn ? `Restarted after ${shortDate(s.brokenOn)}, best ${s.best}` : ''
+                ].filter(Boolean).join(' • ');
+            return `
+                <div class="goal-item">
+                    <div class="goal-head"><strong>${escapeAttr(goalName(g))}</strong><span>${s.doneOn ? g.days : s.count} of ${g.days} days</span></div>
+                    ${goalSegments(g, s.doneOn ? { ...s, count: g.days } : s)}
+                    <div class="goal-foot"><span>${facts}</span><button class="more-btn" onclick="${s.doneOn ? `againGoal(${g.id})` : `stopGoal(${g.id})`}">${s.doneOn ? 'New round' : 'Stop'}</button></div>
+                </div>`;
+        }).join('') || '<div class="setting-help" style="margin:0 0 10px;">Choose an activity and a number of days, like 21 days of daily questions.</div>';
+    }
+
+    async function newGoal(preset = null) {
+        let what = preset ? preset.what : null;
+        if (what === null) {
+            const body = document.createElement('div');
+            body.className = 'ask-list';
+            const options = [...(studyHabit() ? [{ v: GOAL_Q, name: 'Daily questions', note: 'All subject targets of the day', color: studyHabit().color }] : []),
+                ...habits.map(h => ({ v: h.id, name: h.name, note: h.target ? `${formatDuration(h.target)} a day` : 'Any time logged', color: h.color }))]
+                .filter(o => !openGoals().some(g => g.what === o.v && !goalStatus(g).doneOn));
+            options.forEach(o => {
+                const b = document.createElement('button');
+                b.className = 'ask-choice';
+                b.innerHTML = `<span class="dot" style="background-color:${o.color}"></span><span class="ask-choice-text">${escapeAttr(o.name)}<small>${escapeAttr(o.note)}</small></span>`;
+                b.onclick = () => closeAsk(o.v);
+                body.appendChild(b);
+            });
+            what = await askDialog({ title: 'Challenge for what?', body, buttons: [{ label: 'Close', value: null }] });
+            if (what === null) return;
+        }
+        let days = preset ? preset.days : 21;
+        let off = preset ? preset.off : 1;
+        const active = getActiveDateKey();
+        const next = addDaysToDateKey(active, 1);
+        const body = document.createElement('div');
+        body.append(
+            stepper('How many days?', () => `${days} days`, d => { days = Math.max(3, Math.min(365, days + d)); }, [-7, -1, 1, 7]),
+            stepper('Days off allowed each week', () => (off ? `${off}` : 'None'), d => { off = Math.max(0, Math.min(3, off + d)); }, [-1, 1])
+        );
+        const start = await askDialog({
+            title: goalName({ what }),
+            text: 'A done day adds one. A missed day restarts the count, except your allowed day off.',
+            body,
+            buttons: [{ label: `Start today (${shortDate(active)})`, value: active, kind: 'main' }, { label: `Start ${shortDate(next)}`, value: next }, { label: 'Cancel', value: null }]
+        });
+        if (!start) return;
+        const id = Date.now();
+        store.goals[id] = { id, what, days, off, start, seen: false, removed: false, at: id };
+        if (preset) editGoal(preset.id, { removed: true });
+        commit();
+        showToast(`🎯 ${goalName({ what })}: ${days} days`);
+        checkGoalsDone();
+    }
+
+    function editGoal(id, patch) {
+        const g = store.goals[id];
+        if (g) Object.assign(g, patch, { at: nextAt(g.at) });
+    }
+
+    async function stopGoal(id) {
+        const g = store.goals[id];
+        if (!g) return;
+        const ok = await askDialog({
+            title: `Stop this challenge?`,
+            text: `${goalName(g)}: ${goalStatus(g).count} of ${g.days} days. Your logged time and questions stay.`,
+            buttons: [{ label: 'Stop', value: true, kind: 'danger' }, { label: 'Keep going', value: false, kind: 'main' }]
+        });
+        if (!ok) return;
+        editGoal(id, { removed: true });
+        commit();
+        showToast('Challenge stopped', () => { editGoal(id, { removed: false }); commit(); });
+    }
+
+    function againGoal(id) { newGoal(store.goals[id]); }
+
+    let goalsBusy = false;
+    async function checkGoalsDone() {
+        if (goalsBusy || askOpen || document.hidden) return;
+        const g = openGoals().find(x => !x.seen && goalStatus(x).doneOn);
+        if (!g) return;
+        goalsBusy = true;
+        buzz('goal');
+        const pick = await askDialog({
+            title: `🏆 ${g.days} days done!`,
+            text: `${goalName(g)}: you finished the whole challenge.`,
+            buttons: [{ label: 'Great!', value: 'ok', kind: 'main' }, ...(isWatchViewActive ? [] : [{ label: 'Start a new round', value: 'again' }])],
+            closeIf: () => !!(store.goals[g.id] && store.goals[g.id].seen)
+        });
+        goalsBusy = false;
+        if (pick) { editGoal(g.id, { seen: true }); commit(); }
+        if (pick === 'again') await newGoal(store.goals[g.id]);
+    }
+
+    // =========================================================
     // DAY PLAN: the time planned for a day simply becomes that day's targets.
     // No plan for a day = the usual targets are the plan.
     // =========================================================
@@ -4231,6 +4865,7 @@
         const frozen = day && dayKey < getActiveDateKey() ? day.meta : null;
         const out = {};
         liveConfig().forEach(h => { out[h.id] = frozen && frozen[h.id] ? frozen[h.id].target : plannedTarget(dayKey, h); });
+        SUBJECTS.forEach(s => { out['q' + s.key] = qTarget(dayKey, s.key); });
         return out;
     }
 
@@ -4252,17 +4887,8 @@
     function openPlan(dayKey) {
         planDate = dayKey || (new Date().getHours() >= 18 ? addDaysToDateKey(getActiveDateKey(), 1) : getActiveDateKey());
         if (planDate > addDaysToDateKey(getLocalDateKey(), 1)) planDate = getActiveDateKey();
-        document.getElementById('dashboardView').classList.add('hidden-view');
-        document.getElementById('analyticsView').classList.add('hidden-view');
-        document.getElementById('planView').classList.remove('hidden-view');
+        goTab('plan');
         renderPlan();
-        window.scrollTo({ top: 0 });
-    }
-
-    function closePlan() {
-        document.getElementById('planView').classList.add('hidden-view');
-        document.getElementById('dashboardView').classList.remove('hidden-view');
-        window.scrollTo({ top: 0 });
     }
 
     function planDay(dayKey) { planDate = dayKey; renderPlan(); }
@@ -4299,11 +4925,11 @@
         commit();
     }
 
-    // Newspaper and workout start as morning activities; any can be switched on or off
+    // Self-study and workout start as morning activities; any can be switched on or off
     function isMorning(id) {
         const h = store.habits[id];
         if (!h) return false;
-        return typeof h.morning === 'boolean' ? h.morning : (h.id === 2 || h.id === 4);
+        return typeof h.morning === 'boolean' ? h.morning : (h.id === 3 || h.id === 4);
     }
 
     function renderPlan() {
@@ -4349,16 +4975,20 @@
                         <label><input type="number" inputmode="numeric" min="0" max="59" id="plan-m-${h.id}" value="${t % 60}" onfocus="this.select()" onchange="typePlan(${h.id})">m</label>
                         <button class="plan-step" onclick="stepPlan(${h.id}, 15)" aria-label="15 minutes more">+</button>
                     </div>
+                    ${isStudyId(h.id) ? planQuestions(targets) : ''}
                     ${isActive ? `<div class="plan-done">Done ${formatDuration(done)}${t ? ` of ${formatDuration(t)}` : ' (no target today)'}</div>
                     <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${t ? Math.min(100, (done / t) * 100) : 0}%; background-color:${h.color}"></div></div>` : ''}
                 </div>`;
         }).join('');
+
+        renderGoals();
 
         const opts = (chosen, first) => [first, [0, 'Off'], ...[15, 30, 45, 60, 90, 120].map(m => [m, formatDuration(m)])].filter(Boolean)
             .map(([v, l]) => `<option value="${v}" ${String(v) === String(chosen) ? 'selected' : ''}>${l}</option>`).join('');
         document.getElementById('planOptions').innerHTML = `
             <div class="setting-row"><strong>Ask "still on it?" every</strong><select onchange="setDefaultCheck(this.value)">${opts(store.prefs.checkMin)}</select></div>
             <div class="setting-help" style="margin-bottom:12px;">☀️ = morning activity. It stays on top on the watch until it is done. The time next to it is how often the running timer asks; Sleep is never asked.</div>
+            ${studyHabit() ? `<div class="plan-q usual"><div class="plan-done">Usual questions a day</div>${SUBJECTS.map(s => `<label class="plan-q-item"><span>${s.name}</span><input type="number" inputmode="numeric" min="0" max="500" value="${usualQ()[s.key]}" onfocus="this.select()" onchange="setUsualQuestions('${s.key}', this.value)"></label>`).join('')}</div>` : ''}
             ${list.map(h => `
                 <div class="setting-row">
                     <label class="plan-opt"><input type="checkbox" ${isMorning(h.id) ? 'checked' : ''} ${isSleepId(h.id) ? 'disabled' : ''} onchange="setMorning(${h.id}, this.checked)"> ☀️ ${escapeAttr(h.name)}</label>
@@ -4377,11 +5007,17 @@
 
     function dayGlance(dayKey) {
         const t = targetsOf(dayKey);
-        return liveConfig().filter(h => t[h.id] > 0 || minutesOn(dayKey, h.id) > 0).map(h => {
+        const q = qTotals(dayKey);
+        const rows = liveConfig().filter(h => t[h.id] > 0 || minutesOn(dayKey, h.id) > 0).map(h => {
             const done = minutesOn(dayKey, h.id);
             const hit = done > 0 && done >= t[h.id];
             return { name: h.name, mark: hit ? '✅' : done > 0 ? '🟡' : '⚪', state: hit ? 'hit' : '', value: t[h.id] ? `${formatDuration(done)} / ${formatDuration(t[h.id])}` : formatDuration(done) };
         });
+        if (studyHabit() && (q.done || q.target)) {
+            const all = q.done > 0 && SUBJECTS.every(s => qDone(dayKey, s.key) >= qTarget(dayKey, s.key));
+            rows.push({ name: 'Questions', mark: all ? '✅' : q.done ? '🟡' : '⚪', state: all ? 'hit' : '', value: q.target ? `${q.done} / ${q.target}` : String(q.done) });
+        }
+        return rows;
     }
 
     // After "going to sleep": how the day went, and tomorrow's plan in one tap
@@ -4448,13 +5084,25 @@
         return mins > 0 && Date.now() - lastYes() >= mins * 60000;
     }
 
+    function sleepingNow() { return timerState.isRunning && isSleepId(timerState.selectedHabitId); }
+
+    // No sound or vibration while the sleep timer runs or during your usual sleep hours
+    function quietNow() {
+        if (sleepingNow()) return true;
+        const now = new Date();
+        const m = now.getHours() * 60 + now.getMinutes();
+        const a = timeToMinutes(appSettings.usualSleep);
+        const b = timeToMinutes(appSettings.usualWake);
+        return a > b ? (m >= a || m < b) : (m >= a && m < b);
+    }
+
     async function checkRunningTimer() {
         if (!checkDue()) return;
         const h = findHabit(timerState.selectedHabitId);
         if (!h) return;
         const mins = Math.max(1, Math.round(getElapsedSeconds() / 60));
         const mark = timerState.sid + lastYes();
-        if (notificationsEnabled && checkNotified !== mark) {
+        if (notificationsEnabled && !quietNow() && checkNotified !== mark) {
             checkNotified = mark;
             dispatchSystemNotification(`⏱️ Still on ${h.name}?`, `Timer: ${formatDuration(mins)}. Tap to answer.`, 'timer-check');
         }
@@ -4463,7 +5111,7 @@
         const sure = Math.round((timerState.accumulatedMs + lastYes() - timerState.startTime) / 60000);
         const sid = timerState.sid;
         const pick = await askDialog({
-            title: `Still on ${h.name}?`,
+            title: `Still on ${timerLabel(h)}?`,
             text: `Timer: ${formatDuration(mins)}`,
             buttons: [
                 { label: 'Yes, still on it', value: 'yes', kind: 'main' },
@@ -4477,8 +5125,10 @@
         const real = pick === 'log' ? await timerMinutes() : await askMinutes(h.name, 'How long was it really?', Math.max(5, sure));
         if (real === null || timerState.sid !== sid) return;
         const before = findHabit(h.id).logged;
-        withUndo(`${h.name} +${formatDuration(real)} logged`, () => bookTimer(real));
+        const studied = studyBooking();
+        withUndo(`${timerLabel(h)} +${formatDuration(real)} logged`, () => bookTimer(real));
         afterLog(h.id, before);
+        await askAfterStudy(studied);
     }
 
     // =========================================================
@@ -4530,23 +5180,25 @@
         const best = w.list[0];
         const low = w.list[w.list.length - 1];
         const body = glanceList(w.list.map(p => ({ name: p.name, mark: p.pct >= 100 ? '✅' : p === best ? '🏆' : p === low ? '🎯' : '▫️', state: p === best ? 'hit' : p === low ? 'focus' : '', value: `${p.pct}%` })));
+        const weekKeys = getDateKeysEndingAt(sunday, 7).map(d => d.key);
+        const solved = studyHabit() ? studyStats(weekKeys).filter(s => s.q) : [];
+        const questions = solved.length ? ` 📚 ${solved.map(s => `${s.name} ${s.q}`).join(', ')} questions.` : '';
         const tip = low.pct < 100 ? ` 🎯 ${low.name} was ${formatDuration(low.target - low.covered)} short, about ${formatDuration(Math.ceil((low.target - low.covered) / w.days))} a day.` : ' Every target was met!';
         await askDialog({
             title: `📅 Week ${range}`,
-            text: `${w.pct}% of plan done on ${w.days} logged day(s)${prev.days ? ` (${diff >= 0 ? '+' : ''}${diff}% vs last week)` : ''}. 🏆 Best: ${best.name}.${tip}`,
+            text: `${w.pct}% of plan done on ${w.days} logged day(s)${prev.days ? ` (${diff >= 0 ? '+' : ''}${diff}% vs last week)` : ''}. 🏆 Best: ${best.name}.${tip}${questions}`,
             body,
             buttons: [{ label: 'OK', value: null, kind: 'main' }]
         });
     }
 
     function showWeeklyNow() {
-        closeSettingsModal();
         const today = getLocalDateKey();
         showWeeklyReport(addDaysToDateKey(today, (7 - parseDateKey(today).getDay()) % 7));
     }
 
     function checkWeekly() {
-        if (!appSettings.weeklyEnabled || askOpen) return;
+        if (!appSettings.weeklyEnabled || askOpen || sleepingNow()) return;
         if (syncKey && navigator.onLine && !syncError && (!gotMain || !gotMonths)) return;
         const sunday = dueSunday();
         const last = localStorage.getItem(LAST_WEEKLY_KEY);
@@ -4579,6 +5231,7 @@
         const hit = h.target > 0 && prev < h.target && h.logged >= h.target;
         buzz(hit ? 'goal' : 'log');
         checkGoalNotifications(h, prev);
+        setTimeout(checkGoalsDone, 1200);
     }
 
     function adjustTime(id, mins) {
@@ -4657,7 +5310,8 @@
     function bookTimer(mins, next = {}) {
         const id = timerState.selectedHabitId;
         if (findHabit(id)) writeSession(getActiveDateKey(), id, store.timer.sid, mins);
-        setTimer({ isRunning: false, startTime: null, accumulatedMs: 0, sid: randomText(8), ...next });
+        if (timerSubject()) writeSession(getActiveDateKey(), 't' + timerState.subject, store.timer.sid, mins);
+        setTimer({ isRunning: false, startTime: null, accumulatedMs: 0, subject: null, sid: randomText(8), ...next });
     }
 
     async function newDayReset() {
@@ -4776,7 +5430,9 @@
         });
         const pick = document.getElementById('watchFocusBtn');
         const h = findHabit(timerState.selectedHabitId) || habits[0];
-        if (pick) pick.textContent = (h ? h.name : 'Choose activity') + '  ▾';
+        if (pick) pick.textContent = (h ? timerLabel(h) : 'Choose activity') + '  ▾';
+        const now = timerSubject();
+        document.getElementById('timerBgStatus').textContent = now ? `● ${now.name}, safe to close` : '● Running, safe to close';
     }
 
     function restoreTimerState() {
@@ -4792,7 +5448,7 @@
 
     function updateTimerDisplay() {
         const s = getElapsedSeconds();
-        document.getElementById('watchTimerActions').style.display = s > 0 || timerState.isRunning ? '' : 'none';
+        ['watchTimerActions', 'timerExtra'].forEach(id => { document.getElementById(id).style.display = s > 0 || timerState.isRunning ? '' : 'none'; });
         const two = n => String(n).padStart(2, '0');
         const text = `${two(Math.floor(s / 3600))}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`;
         ['timerDisplay', 'watchTimerDisplay'].forEach(id => {
@@ -4815,6 +5471,7 @@
         }
         const id = currentHabitId();
         if (!id) { showToast('Add an activity first'); return; }
+        if (isStudyId(id) && !timerState.accumulatedMs) { await studySheet(); return; }
         if (isSleepId(id) && !timerState.accumulatedMs) { await goToSleep(); return; }
         setTimer({ isRunning: true, startTime: Date.now(), selectedHabitId: id });
         commit();
@@ -4823,12 +5480,13 @@
 
     // Tap on a watch tile's round button: start it. If another one was running, that one is logged by itself.
     async function tapPlay(id) {
+        if (isStudyId(id)) { await studySheet(); return; }
         if (timerState.selectedHabitId === id && (timerState.isRunning || timerState.accumulatedMs)) { await toggleTimer(); return; }
         if (isSleepId(id)) { await goToSleep(); return; }
         const next = findHabit(id);
         if (!next) return;
         const sec = getElapsedSeconds();
-        const start = { selectedHabitId: id, isRunning: true, startTime: Date.now(), accumulatedMs: 0 };
+        const start = { selectedHabitId: id, subject: null, isRunning: true, startTime: Date.now(), accumulatedMs: 0 };
         if (sec < 60) {
             setTimer(start);
             commit();
@@ -4837,11 +5495,15 @@
             const old = findHabit(timerState.selectedHabitId);
             const mins = await timerMinutes();
             if (mins === null) return;
-            withUndo(`${old ? old.name : 'Timer'} +${formatDuration(mins)} ✓  ▶ ${next.name}`, () => {
+            const studied = studyBooking();
+            withUndo(`${old ? timerLabel(old) : 'Timer'} +${formatDuration(mins)} ✓  ▶ ${next.name}`, () => {
                 wakeDayIfNeeded();
                 bookTimer(mins, start);
             });
             if (old) afterLog(old.id, old.logged);
+            buzz('start');
+            await askAfterStudy(studied);
+            return;
         }
         buzz('start');
     }
@@ -4866,15 +5528,17 @@
             const mins = pick === 'log' ? await timerMinutes() : 0;
             if (!pick || mins === null) { renderSelect(); return; }
             if (pick === 'log') {
-                withUndo(`${old.name} +${formatDuration(mins)} ✓`, () => {
+                const studied = studyBooking();
+                withUndo(`${timerLabel(old)} +${formatDuration(mins)} ✓`, () => {
                     wakeDayIfNeeded();
                     bookTimer(mins, { selectedHabitId: next.id, isRunning: running, startTime: running ? Date.now() : null });
                 });
                 afterLog(old.id, old.logged);
+                await askAfterStudy(studied);
                 return;
             }
         }
-        setTimer({ selectedHabitId: next.id });
+        setTimer({ selectedHabitId: next.id, subject: null });
         commit();
     }
 
@@ -4893,17 +5557,19 @@
         const mins = await timerMinutes();
         if (mins === null) return;
         const before = h.logged;
-        withUndo(`${h.name} +${formatDuration(mins)} logged`, () => {
+        const studied = studyBooking();
+        withUndo(`${timerLabel(h)} +${formatDuration(mins)} logged`, () => {
             wakeDayIfNeeded();
             bookTimer(mins);
         });
         afterLog(h.id, before);
+        await askAfterStudy(studied);
         return true;
     }
 
     function resetTimer() {
         if (!getElapsedSeconds() && !timerState.isRunning) return;
-        withUndo('Timer cleared', () => setTimer({ isRunning: false, startTime: null, accumulatedMs: 0, sid: randomText(8) }));
+        withUndo('Timer cleared', () => setTimer({ isRunning: false, startTime: null, accumulatedMs: 0, subject: null, sid: randomText(8) }));
         buzz('tap');
     }
 
@@ -4930,7 +5596,7 @@
         const day = sleepDayFor();
         const moves = day > getActiveDateKey();
         const undo = withUndo(moves ? `🌙 Good night. Now on ${shortDate(day)}` : '🌙 Sleep timer started', () => {
-            const start = { selectedHabitId: s.id, isRunning: true, startTime: Date.now(), accumulatedMs: 0, sid: randomText(8) };
+            const start = { selectedHabitId: s.id, subject: null, isRunning: true, startTime: Date.now(), accumulatedMs: 0, sid: randomText(8) };
             if (mins) bookTimer(mins, start); else setTimer(start);
             if (moves) setActiveDate(day);
         });
@@ -4957,6 +5623,32 @@
         }
     }
 
+    // Real sleep for a night that was not timed: you set both times yourself
+    function askSleepTimes(now) {
+        let from = timeToMinutes(appSettings.usualSleep);
+        let to = now.getHours() < 12 ? Math.floor((now.getHours() * 60 + now.getMinutes()) / 5) * 5 : timeToMinutes(appSettings.usualWake);
+        const clock = m => new Date(2000, 0, 1, 0, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        const length = () => (to - from + 1440) % 1440;
+        const body = document.createElement('div');
+        const total = document.createElement('div');
+        total.className = 'ask-big small';
+        const showTotal = () => { total.textContent = `😴 ${formatDuration(length())}`; };
+        const steps = [-30, -5, 5, 30];
+        body.append(
+            stepper('Fell asleep at', () => clock(from), d => { from = (from + d + 1440) % 1440; }, steps),
+            stepper('Woke up at', () => clock(to), d => { to = (to + d + 1440) % 1440; }, steps),
+            total
+        );
+        body.addEventListener('changed', showTotal);
+        showTotal();
+        return askDialog({
+            title: 'Your real sleep',
+            text: 'Set the actual times.',
+            body,
+            buttons: [{ label: 'Log this sleep', value: length, kind: 'main' }, { label: 'Skip sleep', value: null }]
+        });
+    }
+
     let morningSnoozeUntil = 0;
     async function checkNewMorning() {
         const now = new Date();
@@ -4968,39 +5660,28 @@
 
         const lastDay = getActiveDateKey();
         const s = sleepHabit();
-        let from = timeToMinutes(appSettings.usualSleep);
-        let to = timeToMinutes(appSettings.usualWake);
-        const clock = m => new Date(2000, 0, 1, 0, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-        const length = () => (to - from + 1440) % 1440;
-        const body = document.createElement('div');
-        const total = document.createElement('div');
-        total.className = 'ask-big small';
-        const showTotal = () => { total.textContent = `😴 ${formatDuration(length())}`; };
-        if (s) {
-            body.append(
-                stepper('Slept at', () => clock(from), d => { from = (from + d + 1440) % 1440; }, [-15, 15]),
-                stepper('Woke up at', () => clock(to), d => { to = (to + d + 1440) % 1440; }, [-15, 15]),
-                total
-            );
-            body.addEventListener('changed', showTotal);
-            showTotal();
-        }
+        const ask = s && minutesOn(today, s.id) === 0;
         const choice = await askDialog({
             title: `☀️ Start ${shortDate(today)}?`,
             text: `The tracker is still on ${shortDate(lastDay)}.`,
-            body: s ? body : null,
             buttons: [
-                ...(s ? [{ label: 'Start day + log sleep', value: 'sleep', kind: 'main' }] : []),
-                { label: s ? 'Start without sleep' : 'Start day', value: 'plain', kind: s ? '' : 'main' },
+                ...(ask ? [{ label: 'Start + enter my sleep', value: 'sleep', kind: 'main' }] : []),
+                { label: ask ? 'Start without sleep' : 'Start day', value: 'plain', kind: ask ? '' : 'main' },
                 { label: `Stay on ${shortDate(lastDay)}`, value: null }
             ],
             closeIf: () => !stale()
         });
         if (!stale()) return;
         if (!choice) { morningSnoozeUntil = Date.now() + 3600000; return; }
-        withUndo(`☀️ Now tracking ${shortDate(today)}`, () => {
+        let mins = 0;
+        if (choice === 'sleep') {
+            mins = await askSleepTimes(now);
+            if (mins === null) mins = 0;
+            if (!stale()) return;
+        }
+        withUndo(mins ? `☀️ ${shortDate(today)}: sleep ${formatDuration(mins)} logged` : `☀️ Now tracking ${shortDate(today)}`, () => {
             setActiveDate(today);
-            if (choice === 'sleep' && length() > 0 && minutesOn(today, s.id) === 0) writeMinutes(today, s.id, length());
+            if (mins && minutesOn(today, s.id) === 0) writeMinutes(today, s.id, mins);
         });
         buzz('log');
         if (now.getHours() < 12) await morningGlance();
@@ -5012,6 +5693,9 @@
             version: 4,
             exportedAt: new Date().toISOString(),
             habits: liveConfig().map(h => ({ ...h, logged: minutesOn(getActiveDateKey(), h.id) })),
+            study: Object.fromEntries(Object.keys(store.days).map(k => [k, Object.fromEntries(STUDY_KEYS.map(id => [id, minutesOn(k, id)]).filter(e => e[1]))]).filter(e => Object.keys(e[1]).length)),
+            usualQuestions: usualQ(),
+            challenges: Object.values(store.goals).filter(g => !g.removed),
             plans: Object.fromEntries(Object.keys(store.days).filter(planFor).map(k => [k, planFor(k)])),
             history: getLiveHistory(),
             settings: appSettings
@@ -5058,6 +5742,8 @@
         showToast('CSV report exported successfully');
     }
 
+    const STUDY_KEYS = SUBJECTS.flatMap(s => ['q' + s.key, 'w' + s.key, 't' + s.key]);
+
     async function importData(event) {
         const file = event.target.files[0];
         event.target.value = '';
@@ -5081,17 +5767,32 @@
         days.forEach(k => {
             const wanted = dayFromSnapshot(history[k]);
             const day = ensureDay(k);
-            const ids = new Set([...Object.keys(day.by), ...Object.keys(wanted.by)]);
+            const ids = new Set([...Object.keys(day.by), ...Object.keys(wanted.by)].filter(id => Number(id) > 0));
             ids.forEach(id => {
                 const diff = (wanted.by[id] ? wanted.by[id].b0 : 0) - minutesOn(k, id);
                 if (diff) writeMinutes(k, Number(id), diff);
             });
             if (k !== getActiveDateKey()) { day.meta = wanted.meta; day.metaAt = nextAt(day.metaAt); }
         });
+        Object.entries((!Array.isArray(data) && data.study) || {}).forEach(([k, counts]) => {
+            if (!isDateKey(k) || !counts) return;
+            STUDY_KEYS.forEach(id => {
+                const diff = Math.max(0, Math.round(Number(counts[id]) || 0)) - minutesOn(k, id);
+                if (diff) writeMinutes(k, id, diff);
+            });
+        });
+        (Array.isArray(data.challenges) ? data.challenges : []).forEach(g => {
+            if (!g || !(Number(g.id) > 0) || !isDateKey(g.start || '')) return;
+            const mine = store.goals[g.id];
+            store.goals[g.id] = { ...cleanGoal(g), at: nextAt(mine && mine.at) };
+        });
+        if (data.usualQuestions) SUBJECTS.forEach(s => {
+            store.prefs = { ...store.prefs, q: { ...usualQ(), [s.key]: cleanCount(data.usualQuestions[s.key]) }, at: nextAt(store.prefs.at) };
+        });
         Object.entries((!Array.isArray(data) && data.plans) || {}).forEach(([k, p]) => {
             if (!isDateKey(k) || !p || typeof p !== 'object') return;
             const clean = {};
-            Object.entries(p).forEach(([id, m]) => { if (Number(id) > 0) clean[id] = Math.max(0, Math.min(1440, Number(m) || 0)); });
+            Object.entries(p).forEach(([id, m]) => { if (Number(id) > 0 || subjectOf(id.replace(/^q/, ''))) clean[id] = Math.max(0, Math.min(1440, Number(m) || 0)); });
             setPlan(k, clean);
         });
         store.recent = [];
@@ -5123,7 +5824,6 @@
     window.setExactTarget = setExactTarget;
     window.deleteHabit = deleteHabit;
     window.openAnalytics = openAnalytics;
-    window.closeAnalytics = closeAnalytics;
     window.setAnalyticsRange = setAnalyticsRange;
     window.onAnalyticsDateChange = onAnalyticsDateChange;
     window.resetAnalyticsDateToToday = resetAnalyticsDateToToday;
@@ -5134,7 +5834,6 @@
     window.toggleTheme = toggleTheme;
     window.toggleNotifications = toggleNotifications;
     window.openSettingsModal = openSettingsModal;
-    window.closeSettingsModal = closeSettingsModal;
     window.saveAppSettings = saveAppSettings;
     window.sendDailySummaryNow = sendDailySummaryNow;
     window.showChartTooltip = showChartTooltip;
@@ -5150,7 +5849,6 @@
     window.showDeviceCode = showDeviceCode;
     window.copyPrivateLink = copyPrivateLink;
     window.openPlan = openPlan;
-    window.closePlan = closePlan;
     window.planDay = planDay;
     window.stepPlan = stepPlan;
     window.typePlan = typePlan;
@@ -5160,6 +5858,17 @@
     window.setHabitCheck = setHabitCheck;
     window.setDefaultCheck = setDefaultCheck;
     window.showWeeklyNow = showWeeklyNow;
+    window.goTab = goTab;
+    window.toggleHabitRow = toggleHabitRow;
+    window.toggleHabitMore = toggleHabitMore;
+    window.toggleFilterBar = toggleFilterBar;
+    window.addQuestions = addQuestions;
+    window.fixQuestions = fixQuestions;
+    window.setPlanQuestions = setPlanQuestions;
+    window.setUsualQuestions = setUsualQuestions;
+    window.newGoal = newGoal;
+    window.stopGoal = stopGoal;
+    window.againGoal = againGoal;
 
     init();
 </script>
