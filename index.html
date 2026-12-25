@@ -1915,7 +1915,7 @@
                 <label for="setUsualWake">I usually wake up at:</label>
                 <input type="time" id="setUsualWake" value="05:30">
             </div>
-            <div class="setting-help">No alerts sound during these hours. If a night was not timed, the morning question starts from here and you set the real times.</div>
+            <div class="setting-help">The bedtime button appears 90 minutes before this. No alerts sound during these hours. If a night was not timed, the morning question starts from here and you set the real times.</div>
         </div>
 
         <div class="setting-group">
@@ -3273,6 +3273,7 @@
         if (askOpen && ((askOpen.until && Date.now() > askOpen.until) || (askOpen.closeIf && askOpen.closeIf()))) closeAsk(null);
         checkNewMorning();
         checkRunningTimer();
+        syncTimerControlsUI(timerState.isRunning);
         checkWeekly();
 
         if (currentTheme === 'auto') {
@@ -3333,6 +3334,7 @@
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
         if (currentTheme === 'auto') applyTheme('auto');
         showToast('Saved');
+        syncTimerControlsUI(timerState.isRunning);
     }
 
     // History Snapshot & Streak Calculations
@@ -5407,6 +5409,19 @@
         );
     }
 
+    // The bedtime button shows only from 90 minutes before your usual sleep time until you usually wake up
+    function bedtimeNear() {
+        const h = sleepHabit();
+        if (!h) return false;
+        const now = new Date();
+        const m = now.getHours() * 60 + now.getMinutes();
+        const from = (timeToMinutes(appSettings.usualSleep) - 90 + 1440) % 1440;
+        const to = timeToMinutes(appSettings.usualWake);
+        const inside = from > to ? (m >= from || m < to) : (m >= from && m < to);
+        const upAlready = m < to && getActiveDateKey() === getLocalDateKey(now) && h.logged >= 180;
+        return inside && !upAlready;
+    }
+
     function syncTimerControlsUI(running) {
         const set = (btnId, statusId) => {
             const btn = document.getElementById(btnId);
@@ -5421,12 +5436,9 @@
         ['sleepBtn', 'watchSleepBtn'].forEach(id => {
             const b = document.getElementById(id);
             if (!b) return;
-            b.style.display = sleepHabit() ? '' : 'none';
+            b.style.display = asleep || bedtimeNear() ? '' : 'none';
             b.textContent = asleep ? '☀️ उठ गया' : '🌙 सोने जा रहा हूँ';
             b.classList.toggle('awake', asleep);
-            // On the watch: on top at night and while asleep, below the tiles during the day
-            const hr = new Date().getHours();
-            b.style.order = asleep || hr >= 21 || hr < 4 ? '' : '1';
         });
         const pick = document.getElementById('watchFocusBtn');
         const h = findHabit(timerState.selectedHabitId) || habits[0];
