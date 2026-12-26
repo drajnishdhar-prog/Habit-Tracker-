@@ -1905,6 +1905,83 @@
         #backToWatch { display: none; }
         body.tiny-screen:not(.watch-mode-active) { padding-top: 64px; }
         body.tiny-screen:not(.watch-mode-active) #backToWatch { display: block; position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 950; min-height: 46px; padding: 8px 20px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 1rem; white-space: nowrap; }
+
+        /* Watch: round activity picker. --u is 1% of the round screen */
+        #askCard.picking { --u: min(1vmin, 4.56px); background: none; border: none; box-shadow: none; padding: 0; width: 100%; max-width: none; margin: 0; }
+        body.watch-mode-active #askBackdrop:has(.picking) { padding: 0; }
+        #askCard.picking .ask-title { height: calc(var(--u) * 14.5); margin: 0; padding: calc(var(--u) * 6) 0 0; text-align: center; font-size: calc(var(--u) * 4.6); line-height: 1.2; color: var(--text-secondary); }
+        .pick-list { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.8); }
+        .pick { display: flex; align-items: center; gap: calc(var(--u) * 3); width: calc(var(--u) * 92); height: calc(var(--u) * 23); flex: none; padding: 0 calc(var(--u) * 5) 0 calc(var(--u) * 2.2); border-radius: 999px; text-align: left; color: #fff;
+            background: color-mix(in srgb, var(--c) 26%, #12141b); border: 2px solid color-mix(in srgb, var(--c) 55%, #12141b); }
+        .pick.chosen { background: color-mix(in srgb, var(--c) 48%, #12141b); border-color: #fff; }
+        .pick:active { filter: brightness(1.35); }
+        .pick-icon { flex: none; width: calc(var(--u) * 17.6); height: calc(var(--u) * 17.6); border-radius: 50%; padding: calc(var(--u) * 1.3); background: conic-gradient(var(--c) calc(var(--p) * 1%), #ffffff2e 0); }
+        .pick-icon > span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; background: #0c0e14; font-size: calc(var(--u) * 7.6); line-height: 1; font-weight: 800; }
+        .pick-text { flex: 1; min-width: 0; }
+        .pick-text strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: calc(var(--u) * 6.3); line-height: 1.12; font-weight: 700; overflow-wrap: anywhere; }
+        .pick-text small { display: block; margin-top: calc(var(--u) * .6); font-size: calc(var(--u) * 4.7); line-height: 1.2; font-weight: 500; color: #dfe4f2; white-space: nowrap; }
+        #askCard.picking .ask-buttons { width: 52%; margin: calc(var(--u) * 5) auto 0; padding-bottom: calc(var(--u) * 20); }
+
+        /* Real watch: no finger movement is left to the browser (see ownScroll) */
+        html.own-scroll, html.own-scroll body, html.own-scroll #watchView, html.own-scroll #askBackdrop, html.own-scroll * { touch-action: none !important; }
+        html.own-scroll, html.own-scroll body { overscroll-behavior: none; }
+
+        /* Watch: lower list, same round rows as the picker */
+        #watchView { --u: min(1vmin, 4.56px); }
+        #watchHabitList { width: calc(var(--u) * 90); max-width: none; align-self: center; margin: 0; gap: calc(var(--u) * 1.8); }
+        #watchHabitList .watch-habit-card { padding: calc(var(--u) * 1.8) calc(var(--u) * 2.2); border-radius: calc(var(--u) * 11.6); background: color-mix(in srgb, var(--c) 26%, #12141b); border: 2px solid color-mix(in srgb, var(--c) 55%, #12141b); }
+        #watchHabitList .watch-habit-card.running { background: color-mix(in srgb, #f59e0b 34%, #12141b); border-color: #f5b83d; }
+        #watchHabitList .watch-tile { gap: calc(var(--u) * 3); min-height: calc(var(--u) * 18.6); }
+        #watchHabitList .watch-play { width: calc(var(--u) * 18.4); height: calc(var(--u) * 18.4); padding: calc(var(--u) * 1.4); font-size: calc(var(--u) * 6.4); background: conic-gradient(#fff calc(var(--p) * 1%), #ffffff2e 0); }
+        #watchHabitList .watch-play > span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; background: var(--c); }
+        #watchHabitList .running .watch-play > span { background: #d97706; }
+        #watchHabitList .watch-tile-body { min-height: calc(var(--u) * 18); gap: calc(var(--u) * .6); padding: 0 calc(var(--u) * 3) 0 0; }
+        #watchHabitList .watch-habit-name { font-size: calc(var(--u) * 6.1); line-height: 1.12; font-weight: 700; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+        #watchHabitList .watch-habit-time { font-size: calc(var(--u) * 4.7); line-height: 1.2; color: #dfe4f2; }
+        #watchHabitList .watch-progress-bg { display: none; }
+        #watchHabitList .watch-quick-grid { padding: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 2.4); gap: calc(var(--u) * 2); margin: 0; border: none; }
+        #watchHabitList .watch-qbtn { min-height: calc(var(--u) * 14.5); font-size: calc(var(--u) * 5); font-weight: 700; border-radius: 999px; background: #ffffff24; border: 1px solid #ffffff30; color: #fff; }
+        #watchHabitList .watch-qbtn.minus { background: #0000004d; color: #ffc9c9; }
+        #watchHabitList .study-box { padding: 0 calc(var(--u) * 2); }
+        #watchHabitList .watch-habit-card.open { width: calc(var(--u) * 82); align-self: center; padding-top: calc(var(--u) * 2.5); border-radius: calc(var(--u) * 14); }
+        #watchHabitList .open .watch-tile { padding: 0 calc(var(--u) * 7); gap: calc(var(--u) * 2.4); }
+        #watchHabitList .open .watch-play { width: calc(var(--u) * 16); height: calc(var(--u) * 16); }
+        #watchHabitList .open .watch-tile-body { padding: 0; }
+        #watchHabitList .open .watch-habit-name { font-size: calc(var(--u) * 5.6); }
+        #watchHabitList .open .watch-habit-time { font-size: calc(var(--u) * 4.3); }
+        #watchHabitList .study-add { width: calc(var(--u) * 14.5); min-width: 0; height: calc(var(--u) * 14.5); padding: 0; border-radius: 50%; font-size: calc(var(--u) * 5); background: #ffffff24; border: 1px solid #ffffff30; }
+        #watchHabitList .study-name { font-size: calc(var(--u) * 4.8); }
+
+        /* Hours done / planned, and the weekly report page */
+        .topbar-hours { font-size: 1.05rem; color: var(--text-secondary); margin-top: 2px; }
+        .topbar-hours strong { font-size: 1.45rem; color: var(--text-primary); }
+        #weekView { max-width: 720px; margin: 0 auto; }
+        .week-bar { display: flex; align-items: center; gap: 10px; }
+        .week-bar h1 { font-size: 1.35rem; margin: 0; }
+        .week-back { width: 46px; height: 46px; border-radius: 50%; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle); font-size: 1.7rem; line-height: 1; padding: 0 3px 4px 0; }
+        .week-range { color: var(--text-secondary); margin: 14px 4px 8px; }
+        .week-hero { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 22px; padding: 20px; margin-bottom: 20px; }
+        .week-big { font-size: 2.5rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+        .week-big small { font-size: 1.25rem; font-weight: 500; color: var(--text-secondary); }
+        .week-sub { display: flex; justify-content: space-between; gap: 10px; color: var(--text-secondary); }
+        .week-track { height: 7px; border-radius: 99px; background: var(--border-color); overflow: hidden; }
+        .week-track.big { height: 12px; margin: 14px 0 12px; }
+        .week-track span { display: block; height: 100%; border-radius: 99px; }
+        #weekView .week-tabs { display: flex; flex-wrap: nowrap; margin-bottom: 8px; }
+        #weekView .range-tab { flex: 1; min-height: 46px; }
+        .week-line { padding: 15px 4px; }
+        .week-line + .week-line { border-top: 1px solid var(--border-subtle); }
+        .week-line-top { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+        .week-line .week-track { margin-top: 10px; }
+        .week-name { min-width: 0; overflow-wrap: anywhere; }
+        .week-num { white-space: nowrap; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+        .week-num strong { color: var(--text-primary); }
+        .week-line.none { opacity: .6; }
+        .week-body em, #weekView em { font-style: normal; font-size: .85rem; margin-left: 8px; }
+        #weekView em.up { color: var(--accent-green); } #weekView em.down { color: var(--accent-orange); }
+        .week-note { padding: 14px 4px 6px; color: var(--text-secondary); } .week-note strong { color: var(--text-primary); }
+        .week-foot { color: var(--text-secondary); font-size: .85rem; padding: 12px 4px; }
+        .week-empty { padding: 30px 4px; text-align: center; color: var(--text-secondary); }
     </style>
 </head>
 <body>
@@ -1917,6 +1994,7 @@
         <header class="topbar">
             <div class="topbar-left">
                 <div class="topbar-date" id="currentDate"></div>
+                <div class="topbar-hours" id="topHours" title="Planned time done today"></div>
                 <div class="topbar-done" id="topDone">0 of 9 done</div>
                 <div class="topbar-sub">
                     <span id="headerStreakPill" title="Consecutive days tracked">🔥 0d</span>
@@ -2067,6 +2145,12 @@
     </div>
 
     <!-- SETTINGS PAGE -->
+    <!-- WEEKLY REPORT PAGE -->
+    <div id="weekView" class="hidden-view">
+        <div class="week-bar"><button class="week-back" onclick="closeWeek()" aria-label="Back">‹</button><h1>Weekly report</h1></div>
+        <div id="weekBody"></div>
+    </div>
+
     <div id="settingsView" class="hidden-view" onchange="saveAppSettings()">
         <div class="analytics-page-bar"><h1>Settings</h1></div>
         <div class="settings-grid">
@@ -3062,13 +3146,16 @@
         const done = askOpen.resolve;
         askOpen = null;
         document.getElementById('askBackdrop').classList.add('hidden-view');
+        freeBack();
         done(value);
     }
 
     function askDialog({ title, text = '', big = '', body = null, buttons, closeIf = null, expires = 0 }) {
         if (askOpen) closeAsk(null);
         const card = document.getElementById('askCard');
+        card.classList.remove('picking');
         card.innerHTML = '';
+        holdBack();
         const add = (cls, value) => {
             const d = document.createElement('div');
             d.className = cls;
@@ -3152,18 +3239,74 @@
         return askDialog({ title: 'Enter the 8-digit code', body, buttons: [{ label: 'Cancel', value: null }] });
     }
 
+    // Short name and picture for the small round screen; phone and tab keep the full name
+    function shortName(h) {
+        const cut = n => n.split(/\s*[\/&(,]\s*/)[0].replace(/^daily\s+/i, '').replace(/^(newspaper)\s+reading$/i, '$1').trim() || n;
+        const name = cut(h.name);
+        return habits.some(o => o.id !== h.id && cut(o.name) === name) ? h.name : name;
+    }
+
+    const HABIT_ICONS = [[/sleep|nap/i, '😴'], [/news/i, '📰'], [/study|problem/i, '📚'], [/training|gym|fitness/i, '🏋️'], [/care|bath|wash/i, '🚿'],
+        [/cook|meal|eat/i, '🍳'], [/tuition|coaching|class|teach/i, '🎓'], [/travel|commute/i, '🚗'], [/walk|steps/i, '🚶']];
+    function habitIcon(h) {
+        const hit = HABIT_ICONS.find(([re]) => re.test(h.name));
+        return hit ? hit[1] : escapeAttr((h.name.trim()[0] || '?').toUpperCase());
+    }
+
+    // Rows shrink towards the top and bottom so that nothing is cut by the round edge
+    function curvePicker() {
+        const rows = askOpen ? document.querySelectorAll('#askCard .pick') : isWatchViewActive ? document.querySelectorAll('#watchHabitList .watch-habit-card') : [];
+        if (!rows.length) return;
+        const R = Math.min(window.innerWidth, window.innerHeight) / 2, mid = window.innerHeight / 2;
+        const edge = askOpen ? 5 : 15;   // the progress ring sits on the edge of the main screen
+        const middles = [...rows].map(b => { const r = b.getBoundingClientRect(); return (r.top + r.bottom) / 2; });
+        rows.forEach((b, i) => {
+            if (b.classList.contains('open')) return;   // an opened one keeps its full size
+            const h = b.offsetHeight, w = b.offsetWidth;
+            const d = Math.abs(middles[i] - mid);
+            let k = 1;
+            while (k > 0.55 && Math.hypot(k * (w / 2 - h / 2), d) + k * h / 2 > R - edge) k -= 0.01;
+            b.style.transform = `scale(${k.toFixed(2)})`;
+            b.style.opacity = d > R * 0.8 ? 0.55 : 1;
+        });
+    }
+    document.getElementById('askBackdrop').addEventListener('scroll', () => requestAnimationFrame(curvePicker), { passive: true });
+    window.addEventListener('resize', curvePicker);
+    window.addEventListener('scroll', () => { if (isWatchViewActive && !askOpen) requestAnimationFrame(curvePicker); }, { passive: true });
+
     async function openHabitPicker() {
         const body = document.createElement('div');
-        body.className = 'ask-list';
+        body.className = 'pick-list';
         watchOrdered().forEach(h => {
             const b = document.createElement('button');
-            b.className = 'ask-choice' + (h.id === store.timer.selectedHabitId ? ' chosen' : '');
-            b.innerHTML = `<span class="dot" style="background-color:${h.color}"></span><span class="ask-choice-text">${isMorning(h.id) && h.target > 0 && h.logged < h.target ? '☀️ ' : ''}${escapeAttr(h.name)}<small>${formatDuration(h.logged)}${h.target ? ` of ${formatDuration(h.target)}${h.logged >= h.target ? ' ✓' : ''}` : ''}</small></span>`;
+            const full = h.target > 0 && h.logged >= h.target;
+            const pct = h.target > 0 ? Math.min(100, h.logged / h.target * 100) : (h.logged ? 100 : 0);
+            b.className = 'pick' + (h.id === store.timer.selectedHabitId ? ' chosen' : '');
+            b.style.setProperty('--c', h.color);
+            b.style.setProperty('--p', pct);
+            b.setAttribute('aria-label', h.name);
+            b.innerHTML = `<span class="pick-icon"><span>${habitIcon(h)}</span></span><span class="pick-text"><strong>${escapeAttr(shortName(h))}</strong><small>${isMorning(h.id) && h.target > 0 && !full ? '☀️ ' : ''}${formatDuration(h.logged)}${h.target ? ` of ${formatDuration(h.target)}${full ? ' ✓' : ''}` : ''}</small></span>`;
             b.onclick = () => { buzz('tap'); closeAsk(h.id); };
             body.appendChild(b);
         });
-        const id = await askDialog({ title: 'Choose activity', body, buttons: [{ label: 'Close', value: null }] });
+        const answer = askDialog({ title: 'Choose activity', body, buttons: [{ label: 'Close', value: null }] });
+        document.getElementById('askCard').classList.add('picking');
+        curvePicker();
+        const id = await answer;
         if (id) await chooseHabit(id);
+    }
+
+    // Watch back button: an open list or question is one step of its own, so back closes it and not the app
+    let ownBack = false;
+    function holdBack() {
+        if (isWatchViewActive && !ownBack && !(history.state && history.state.ask)) history.pushState({ ...(history.state || {}), ask: 1 }, '');
+    }
+    function freeBack() {
+        setTimeout(() => {
+            if (askOpen || ownBack || !(history.state && history.state.ask)) return;
+            ownBack = true;
+            history.back();
+        }, 0);
     }
 
     // =========================================================
@@ -3464,7 +3607,7 @@
         const { current } = calculateGlobalStreaks({ ...historyData, [getActiveDateKey()]: snap });
         return {
             title: '📊 Daily Habit Summary',
-            body: `Logged ${formatDuration(snap.totalLogged)} • ${pct}% Target Met (${snap.targetsHit}/${snap.totalTargeted} goals) • 🔥 ${current}d Streak`
+            body: `${formatDuration(snap.effectiveCovered)} of ${formatDuration(snap.totalTarget)} planned • ${pct}% Target Met (${snap.targetsHit}/${snap.totalTargeted} goals) • 🔥 ${current}d Streak`
         };
     }
 
@@ -3662,6 +3805,7 @@
     // On the watch the page may only move up and down: no side drift, no zoom
     function lockSideways(on) {
         document.documentElement.classList.toggle('watch-lock', on);
+        document.documentElement.classList.toggle('own-scroll', on && onWatch());
         document.querySelector('meta[name="viewport"]').content = 'width=device-width, initial-scale=1.0, viewport-fit=cover'
             + (on ? ', minimum-scale=1.0, maximum-scale=1.0, user-scalable=no' : '');
     }
@@ -3674,6 +3818,71 @@
         }
     }
     window.addEventListener('scroll', holdStraight, { passive: true });
+
+    // On a real watch the browser may not move the page by finger at all; only up/down happens, done here
+    const ownScroll = () => isWatchViewActive && onWatch();
+    let drag = null, glide = 0, stoppedGlide = false;
+    const scroller = () => askOpen ? document.getElementById('askBackdrop') : document.scrollingElement;
+    document.addEventListener('touchstart', e => {
+        if (!ownScroll()) return;
+        stoppedGlide = !!glide;
+        cancelAnimationFrame(glide);
+        glide = 0;
+        const t = e.touches[0];
+        drag = e.touches.length > 1 ? null : { el: scroller(), y: t.clientY, x: t.clientX, top: scroller().scrollTop, moving: false, track: [[e.timeStamp, t.clientY]] };
+    }, { passive: true });
+    const dragMove = e => {
+        if (!ownScroll()) return;
+        if (e.cancelable) e.preventDefault();
+        if (!drag || e.touches.length > 1) { drag = null; return; }
+        const y = e.touches[0].clientY;
+        if (!drag.moving) {
+            if (Math.abs(y - drag.y) < 8) return;
+            drag.moving = true;
+            drag.y = y;
+        }
+        drag.el.scrollTop = drag.top + drag.y - y;
+        drag.track.push([e.timeStamp, y]);
+        if (drag.track.length > 6) drag.track.shift();
+    };
+    const dragEnd = e => {
+        const d = drag;
+        drag = null;
+        if (!d || !d.moving) return;
+        const [t0, y0] = d.track[0], [t1, y1] = d.track[d.track.length - 1];
+        if (e.timeStamp - t1 > 80 || t1 <= t0) return;
+        let v = Math.max(-3, Math.min(3, (y0 - y1) / (t1 - t0))), pos = d.el.scrollTop, last = null;
+        const step = now => {
+            const dt = last === null ? 16 : Math.min(40, now - last);
+            last = now;
+            pos += v * dt;
+            v *= Math.pow(0.996, dt);
+            d.el.scrollTop = pos;
+            glide = Math.abs(v) > 0.03 && Math.abs(d.el.scrollTop - pos) < 2 ? requestAnimationFrame(step) : 0;
+        };
+        glide = requestAnimationFrame(step);
+    };
+    document.addEventListener('touchmove', dragMove, { passive: false });
+    document.addEventListener('touchend', dragEnd, { passive: true });
+    document.addEventListener('touchcancel', () => { drag = null; }, { passive: true });
+    // If the row under the finger is redrawn meanwhile, its events no longer reach the document
+    document.addEventListener('touchstart', e => {
+        if (!ownScroll()) return;
+        const el = e.target;
+        const lost = fn => ev => { if (!el.isConnected) fn(ev); };
+        const mv = lost(dragMove), up = lost(dragEnd);
+        const off = () => { el.removeEventListener('touchmove', mv); el.removeEventListener('touchend', up); el.removeEventListener('touchend', off); el.removeEventListener('touchcancel', off); };
+        el.addEventListener('touchmove', mv, { passive: false });
+        el.addEventListener('touchend', up);
+        el.addEventListener('touchend', off);
+        el.addEventListener('touchcancel', off);
+    }, { passive: true });
+    // A tap that only stops a moving list must not press what is under the finger
+    document.addEventListener('click', e => {
+        if (!stoppedGlide) return;
+        stoppedGlide = false;
+        if (ownScroll()) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
     if (window.visualViewport) window.visualViewport.addEventListener('scroll', holdStraight);
 
     function openWatchView(persist = true) {
@@ -3731,6 +3940,11 @@
         watchOpenId = watchOpenId === id ? null : id;
         buzz('tap');
         renderWatchView();
+        const card = document.querySelector('.watch-habit-card.open');
+        if (!card) return;
+        const box = card.getBoundingClientRect(), H = window.innerHeight;
+        window.scrollBy(0, box.top - Math.max(H * 0.17, (H - box.height) / 2));   // bring its buttons to the middle
+        curvePicker();
     }
 
     function renderWatchView() {
@@ -3743,7 +3957,7 @@
 
         document.getElementById('watchStreakPill').textContent = `🔥 ${current}d`;
         document.getElementById('watchPctBig').textContent = `${overallPct}%`;
-        document.getElementById('watchSummarySub').textContent = `${formatDuration(snap.totalLogged)} • ${snap.targetsHit}/${snap.totalTargeted} done`;
+        document.getElementById('watchSummarySub').textContent = snap.totalTarget ? `${formatDuration(snap.effectiveCovered)} / ${formatDuration(snap.totalTarget)}` : formatDuration(snap.totalLogged);
 
         const picked = findHabit(timerState.selectedHabitId) || habits[0];
         const ring = document.getElementById('watchRing').style;
@@ -3762,11 +3976,11 @@
             const running = timerState.isRunning && timerState.selectedHabitId === h.id;
             const btn = (m, label) => `<button class="watch-qbtn ${m < 0 ? 'minus' : ''}" onclick="adjustTime(${h.id}, ${m})">${label}</button>`;
             return `
-                <div class="watch-habit-card ${done ? 'completed' : ''} ${running ? 'running' : ''}">
+                <div class="watch-habit-card ${done ? 'completed' : ''} ${running ? 'running' : ''} ${watchOpenId === h.id ? 'open' : ''}" style="--c:${h.color}; --p:${pct}">
                     <div class="watch-tile">
-                        <button class="watch-play" style="background-color:${running ? '#f59e0b' : h.color}" onclick="tapPlay(${h.id})" aria-label="Start ${escapeAttr(h.name)}">${running ? '❚❚' : '▶'}</button>
+                        <button class="watch-play" onclick="tapPlay(${h.id})" aria-label="Start ${escapeAttr(h.name)}"><span>${running ? '❚❚' : '▶'}</span></button>
                         <button class="watch-tile-body" onclick="toggleWatchTile(${h.id})">
-                            <span class="watch-habit-name">${isMorning(h.id) && !done && h.target > 0 ? '☀️ ' : ''}${escapeAttr(timerLabel(h))}</span>
+                            <span class="watch-habit-name">${isMorning(h.id) && !done && h.target > 0 ? '☀️ ' : ''}${escapeAttr(timerLabel(h).replace(h.name, () => shortName(h)))}</span>
                             <span class="watch-habit-time"><strong>${formatDuration(h.logged)}</strong>${isOpen ? '' : ` / ${formatDuration(h.target)}`}${studyTag(h.id)}</span>
                             <span class="watch-progress-bg"><span class="watch-progress-fill" style="width:${pct}%; background-color:${done ? '#10b981' : h.color}"></span></span>
                             ${goalLines(h.id, true)}
@@ -3780,6 +3994,7 @@
             `;
         }).join('');
         renderWatchOptions();
+        curvePicker();
     }
 
     function renderWatchOptions() {
@@ -4035,10 +4250,11 @@
     }
 
     // Bottom bar
-    const TABS = { today: 'dashboardView', plan: 'planView', analytics: 'analyticsView', settings: 'settingsView' };
+    const TABS = { today: 'dashboardView', plan: 'planView', analytics: 'analyticsView', settings: 'settingsView', week: 'weekView' };
     function goTab(name) {
         const away = !!(history.state && history.state.tab);
         if (name !== 'today' && !away) history.pushState({ tab: 1 }, '');
+        if (name === 'today' && openTab === 'week') { const steps = weekFrom === 'settings' ? -2 : -1; showTab('today'); history.go(steps); return; }
         if (name === 'today' && away) { history.back(); return; }
         showTab(name);
     }
@@ -4053,7 +4269,7 @@
     let openTab = 'today';
 
     function savePlace() {
-        try { sessionStorage.setItem(PLACE_KEY, JSON.stringify({ tab: openTab, range: activeAnalyticsRange, plan: planDate })); } catch (e) {}
+        try { sessionStorage.setItem(PLACE_KEY, JSON.stringify({ tab: openTab, range: activeAnalyticsRange, plan: planDate, week: weekSunday })); } catch (e) {}
     }
     window.addEventListener('pagehide', savePlace);
 
@@ -4067,6 +4283,7 @@
 
     function returnTo(p) {
         if (p.tab === 'plan') openPlan(p.plan);
+        else if (p.tab === 'week') openWeek(p.week || dueSunday());
         else if (p.tab === 'analytics') {
             openAnalytics();
             if (['weekly', 'monthly', 'compare'].includes(p.range)) setAnalyticsRange(p.range);
@@ -4079,6 +4296,7 @@
         Object.entries(TABS).forEach(([t, id]) => {
             document.getElementById(id).classList.toggle('hidden-view', t !== name);
             const b = document.getElementById('nav' + t[0].toUpperCase() + t.slice(1));
+            if (!b) return;
             b.classList.toggle('active', t === name);
             if (t === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
         });
@@ -4117,6 +4335,7 @@
 
         document.getElementById('topPct').textContent = `${overallPct}%`;
         document.getElementById('topDone').textContent = `${completedHabitsCount} of ${targetedHabits.length} done`;
+        document.getElementById('topHours').innerHTML = totalTarget ? `<strong>${formatDuration(effectiveTargetCovered)}</strong> / ${formatDuration(totalTarget)}` : `<strong>${formatDuration(totalLogged)}</strong>`;
         document.getElementById('dayRing').style.setProperty('--p', overallPct);
     }
 
@@ -5101,8 +5320,14 @@
 
     // Phone back button: first closes a question, then returns to Today, only then leaves the app
     window.addEventListener('popstate', () => {
-        if (isWatchViewActive) return;
+        if (ownBack) {
+            ownBack = false;
+            if (askOpen) holdBack();
+            return;
+        }
+        if (isWatchViewActive) { closeAsk(null); return; }
         if (askOpen) closeAsk(null);
+        if (openTab === 'week' && weekFrom === 'settings') { openSettingsModal(); return; }
         showTab('today');
     });
 
@@ -5444,18 +5669,23 @@
 
     function weekStats(sunday) {
         const per = {};
+        const perDay = [];
         let days = 0, covered = 0, target = 0, total = 0;
         for (let i = 6; i >= 0; i--) {
             const k = addDaysToDateKey(sunday, -i);
             const snap = k === getActiveDateKey() ? buildDaySnapshot(habits) : historyData[k];
-            if (!snap || snap.totalLogged <= 0) continue;
+            const used = snap && snap.totalLogged > 0;
+            perDay.push({ key: k, snap: used ? snap : null });
+            if (!used) continue;
             days++;
             total += snap.totalLogged;
             covered += snap.effectiveCovered;
             target += snap.totalTarget;
             Object.entries(snap.habits).forEach(([id, h]) => {
                 const p = per[id] || (per[id] = { covered: 0, target: 0 });
+                p.id = id;
                 p.name = h.name;
+                p.color = h.color;
                 p.covered += Math.min(h.logged, h.target);
                 p.target += h.target;
             });
@@ -5463,7 +5693,7 @@
         const list = Object.values(per).filter(p => p.target > 0)
             .map(p => ({ ...p, pct: Math.round((p.covered / p.target) * 100) }))
             .sort((a, b) => b.pct - a.pct || b.covered - a.covered);
-        return { days, total, pct: target ? Math.round((covered / target) * 100) : 0, list };
+        return { days, total, covered, target, perDay, pct: target ? Math.round((covered / target) * 100) : 0, list };
     }
 
     function dueSunday() {
@@ -5474,33 +5704,85 @@
         return sunday;
     }
 
+    // The report is a page of its own: one big answer on top, details one tab at a time
+    let weekSunday = null;
+    let weekFrom = 'today';
+    let weekTab = 'days';
+
+    function openWeek(sunday) {
+        weekSunday = sunday;
+        if (history.state && history.state.week) weekFrom = history.state.week;
+        else {
+            weekFrom = openTab === 'settings' ? 'settings' : 'today';
+            history.pushState({ tab: 1, week: weekFrom }, '');
+        }
+        weekTab = 'days';
+        renderWeek();
+        showTab('week');
+    }
+
+    function closeWeek() { history.back(); }
+    function setWeekTab(t) { weekTab = t; renderWeek(); }
+
+    function weekLine(name, color, done, plan, extra = '') {
+        const pct = plan ? Math.min(100, Math.round(done.n / plan.n * 100)) : 0;
+        return `<div class="week-line"><div class="week-line-top"><span class="week-name">${name}</span><span class="week-num"><strong>${done.t}</strong>${plan ? ` / ${plan.t}` : ''}${extra}</span></div><div class="week-track"><span style="width:${pct}%; background-color:${color}"></span></div></div>`;
+    }
+
+    function renderWeek() {
+        const el = document.getElementById('weekBody');
+        const w = weekStats(weekSunday), prev = weekStats(addDaysToDateKey(weekSunday, -7));
+        const range = `${shortDate(addDaysToDateKey(weekSunday, -6))} – ${shortDate(weekSunday)}`;
+        if (!w.list.length) { el.innerHTML = `<div class="week-range">${range}</div><div class="week-empty">Nothing was logged in this week.</div>`; return; }
+        const T = n => ({ n, t: formatDuration(n) }), N = n => ({ n, t: String(n) });
+        const arrow = d => d ? `<em class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}%</em>` : '';
+        const over = w.total - w.covered;
+        const asked = studyHabit() ? studyStats(getDateKeysEndingAt(weekSunday, 7).map(d => d.key)).filter(q => q.q || q.t) : [];
+        const tabs = [['days', 'Days'], ['acts', 'Activities'], ...(asked.length ? [['study', 'Questions']] : [])];
+        if (!tabs.some(t => t[0] === weekTab)) weekTab = 'days';
+        let rows = '';
+        if (weekTab === 'days') {
+            rows = w.perDay.map(d => {
+                const name = parseDateKey(d.key).toLocaleDateString('en-US', { weekday: 'long' });
+                return d.snap ? weekLine(name, 'var(--accent)', T(d.snap.effectiveCovered), d.snap.totalTarget ? T(d.snap.totalTarget) : null)
+                    : `<div class="week-line none"><div class="week-line-top"><span class="week-name">${name}</span><span class="week-num">${d.key > getActiveDateKey() ? 'Not yet' : 'Nothing logged'}</span></div></div>`;
+            }).join('');
+        } else if (weekTab === 'acts') {
+            const short = [...w.list].sort((a, b) => (b.target - b.covered) - (a.target - a.covered))[0];
+            const gap = short.target - short.covered;
+            const was = Object.fromEntries(prev.list.map(q => [q.id, q.pct]));
+            rows = `<div class="week-note">${gap > 0 ? `🎯 Most time missed: <strong>${escapeAttr(short.name)}</strong>, ${formatDuration(gap)}` : '🏆 Every target was met!'}</div>`
+                + w.list.map(q => weekLine(escapeAttr(q.name), tone(q.color), T(q.covered), T(q.target), q.id in was ? arrow(q.pct - was[q.id]) : '')).join('')
+                ;
+        } else {
+            rows = asked.map(q => weekLine(q.name, q.color, N(q.q), q.t ? N(q.t) : null)).join('');
+        }
+        el.innerHTML = `
+            <div class="week-range">${range}</div>
+            <div class="week-hero">
+                <div class="week-big">${formatDuration(w.covered)}<small> / ${formatDuration(w.target)}</small></div>
+                <div class="week-track big"><span style="width:${w.pct}%; background-color:var(--accent)"></span></div>
+                <div class="week-sub"><span>${w.pct}% of the plan${prev.days ? arrow(w.pct - prev.pct) : ''}</span><span>${w.days} ${w.days === 1 ? 'day' : 'days'} logged</span></div>
+            </div>
+            <div class="range-tabs week-tabs">${tabs.map(([t, l]) => `<button class="range-tab ${t === weekTab ? 'active' : ''}" onclick="setWeekTab('${t}')">${l}</button>`).join('')}</div>
+            <div class="week-list">${rows}</div>
+            ${prev.days && weekTab !== 'study' ? '<div class="week-foot">▲ ▼ compared with the week before</div>' : ''}
+            ${over > 0 && weekTab !== 'study' ? `<div class="week-foot">${formatDuration(over)} above or outside the plan is not counted here.</div>` : ''}`;
+    }
+
     async function showWeeklyReport(sunday) {
         const w = weekStats(sunday);
-        const range = `${shortDate(addDaysToDateKey(sunday, -6))} – ${shortDate(sunday)}`;
-        if (!w.list.length) {
-            await askDialog({ title: `📅 Week ${range}`, text: 'Nothing was logged in this week.', buttons: [{ label: 'OK', value: null, kind: 'main' }] });
-            return;
-        }
-        const prev = weekStats(addDaysToDateKey(sunday, -7));
-        const diff = w.pct - prev.pct;
-        const best = w.list[0];
-        const low = w.list[w.list.length - 1];
-        const body = glanceList(w.list.map(p => ({ name: p.name, mark: p.pct >= 100 ? '✅' : p === best ? '🏆' : p === low ? '🎯' : '▫️', state: p === best ? 'hit' : p === low ? 'focus' : '', value: `${p.pct}%` })));
-        const weekKeys = getDateKeysEndingAt(sunday, 7).map(d => d.key);
-        const solved = studyHabit() ? studyStats(weekKeys).filter(s => s.q) : [];
-        const questions = solved.length ? ` 📚 ${solved.map(s => `${s.name} ${s.q}`).join(', ')} questions.` : '';
-        const tip = low.pct < 100 ? ` 🎯 ${low.name} was ${formatDuration(low.target - low.covered)} short, about ${formatDuration(Math.ceil((low.target - low.covered) / w.days))} a day.` : ' Every target was met!';
-        await askDialog({
-            title: `📅 Week ${range}`,
-            text: `${w.pct}% of plan done on ${w.days} logged day(s)${prev.days ? ` (${diff >= 0 ? '+' : ''}${diff}% vs last week)` : ''}. 🏆 Best: ${best.name}.${tip}${questions}`,
-            body,
-            buttons: [{ label: 'OK', value: null, kind: 'main' }]
+        const pick = await askDialog({
+            title: `📅 Week ${shortDate(addDaysToDateKey(sunday, -6))} – ${shortDate(sunday)}`,
+            text: `${formatDuration(w.covered)} of ${formatDuration(w.target)} planned time done (${w.pct}%).`,
+            buttons: [{ label: 'See the report', value: 'open', kind: 'main' }, { label: 'Close', value: null }]
         });
+        if (pick) openWeek(sunday);
     }
 
     function showWeeklyNow() {
         const today = getLocalDateKey();
-        showWeeklyReport(addDaysToDateKey(today, (7 - parseDateKey(today).getDay()) % 7));
+        openWeek(addDaysToDateKey(today, (7 - parseDateKey(today).getDay()) % 7));
     }
 
     function checkWeekly() {
@@ -5747,7 +6029,7 @@
         });
         const pick = document.getElementById('watchFocusBtn');
         const h = findHabit(timerState.selectedHabitId) || habits[0];
-        if (pick) pick.textContent = (h ? timerLabel(h) : 'Choose activity') + '  ▾';
+        if (pick) pick.textContent = (h ? timerLabel(h).replace(h.name, () => shortName(h)) : 'Choose activity') + '  ▾';
         const now = timerSubject();
         document.getElementById('timerBgStatus').textContent = now ? `● ${now.name}, safe to close` : '● Running, safe to close';
     }
@@ -6176,6 +6458,8 @@
     window.setHabitCheck = setHabitCheck;
     window.setDefaultCheck = setDefaultCheck;
     window.showWeeklyNow = showWeeklyNow;
+    window.closeWeek = closeWeek;
+    window.setWeekTab = setWeekTab;
     window.goTab = goTab;
     window.toggleHabitRow = toggleHabitRow;
     window.toggleHabitMore = toggleHabitMore;
