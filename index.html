@@ -3783,7 +3783,8 @@
     function init() {
         derive();
         saveStore();
-        if (history.state && history.state.tab) history.replaceState(null, '');
+        const place = placeBeforeRefresh();
+        if (!place && history.state && history.state.tab) history.replaceState(null, '');
         showTab('today');
         fitSettings();
         renderInstallBox();
@@ -3793,6 +3794,7 @@
         renderAll();
         restoreTimerState();
         renderSyncBox();
+        if (place) returnTo(place);
         checkScheduledTasks();
 
         // Watch view: URL param -> saved choice -> small screen
@@ -4016,7 +4018,33 @@
     function fitSettings() { document.querySelectorAll('.set-sec').forEach(d => { d.open = wideScreen.matches; }); }
     wideScreen.addEventListener('change', fitSettings);
 
+    // A refresh keeps the open page; closing the app and opening it again starts on Today
+    const PLACE_KEY = 'habitTrackerPlace_v1';
+    let openTab = 'today';
+
+    function savePlace() {
+        try { sessionStorage.setItem(PLACE_KEY, JSON.stringify({ tab: openTab, range: activeAnalyticsRange, plan: planDate })); } catch (e) {}
+    }
+    window.addEventListener('pagehide', savePlace);
+
+    function placeBeforeRefresh() {
+        try {
+            const nav = performance.getEntriesByType('navigation')[0];
+            const p = nav && nav.type === 'reload' ? JSON.parse(sessionStorage.getItem(PLACE_KEY)) : null;
+            return p && TABS[p.tab] && p.tab !== 'today' ? p : null;
+        } catch (e) { return null; }
+    }
+
+    function returnTo(p) {
+        if (p.tab === 'plan') openPlan(p.plan);
+        else if (p.tab === 'analytics') {
+            openAnalytics();
+            if (['weekly', 'monthly', 'compare'].includes(p.range)) setAnalyticsRange(p.range);
+        } else goTab(p.tab);
+    }
+
     function showTab(name) {
+        openTab = name;
         hideChartTooltip();
         Object.entries(TABS).forEach(([t, id]) => {
             document.getElementById(id).classList.toggle('hidden-view', t !== name);
