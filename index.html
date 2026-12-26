@@ -1668,7 +1668,9 @@
         #analyticsView .analytics-summary .stat-box { padding: 10px 6px; }
         html.watch-lock, html.watch-lock body { overflow-x: hidden; overflow-x: clip; max-width: 100%; overscroll-behavior: none; touch-action: pan-y; }
         html.watch-lock #watchView, html.watch-lock #askBackdrop { max-width: 100%; overflow-x: hidden; overflow-x: clip; touch-action: pan-y; overscroll-behavior: contain; }
-        html.watch-lock #watchView { max-width: 360px; }
+        html.watch-lock #watchView { max-width: 368px; }
+        html.watch-lock * { touch-action: pan-y; }
+        html.watch-lock .toast { left: 50%; }
         html.watch-lock #askBackdrop { overflow-x: hidden; }
         .ask-choice-text { flex: 1; min-width: 0; }
         .ask-choice-text small { display: block; font-size: 0.85rem; font-weight: 400; color: var(--text-secondary); }
@@ -1702,6 +1704,185 @@
         .goal-head span { color: var(--text-secondary); font-size: 0.9rem; white-space: nowrap; }
         .goal-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.84rem; color: var(--text-secondary); }
         body:not(.watch-mode-active) { padding-top: max(16px, env(safe-area-inset-top)); }
+
+        /* ===== Calm look, wide tablet layout, round watch timer ===== */
+        :root, [data-theme="dark"] {
+            --bg-main: #10151f; --bg-card: #18202d; --bg-item: #202a39; --border-color: #2c384a; --border-subtle: rgba(70, 86, 110, 0.32);
+            --text-primary: #e9edf4; --text-secondary: #a0acbf;
+            --accent: #a3a0f5; --accent-ink: #14132b; --accent-soft: rgba(163, 160, 245, 0.15); --accent-line: rgba(163, 160, 245, 0.45);
+            --accent-blue: #8fa8ec; --accent-blue-hover: #6f79d8; --accent-green: #62c29b; --accent-red: #e58b8b; --accent-purple: #b3a4f0; --accent-orange: #e0b465; --accent-cyan: #85bfd3;
+        }
+        [data-theme="oled"] { --bg-main: #000; --bg-card: #0e1116; --bg-item: #171c24; --border-color: #262d38; --border-subtle: rgba(60, 70, 86, 0.4); --text-primary: #eceff4; --text-secondary: #a3adbc; }
+        [data-theme="light"] {
+            --bg-main: #f3f4f8; --bg-card: #ffffff; --bg-item: #f3f4f9; --border-color: #d9dde7; --border-subtle: #e6e9f0; --text-primary: #1d2433; --text-secondary: #566176;
+            --accent: #5b57c9; --accent-ink: #ffffff; --accent-soft: rgba(91, 87, 201, 0.1); --accent-line: rgba(91, 87, 201, 0.4);
+            --accent-blue: #4a68c2; --accent-blue-hover: #5b57c9; --accent-green: #23805c; --accent-red: #b94a4a; --accent-purple: #7257c0; --accent-orange: #96660f; --accent-cyan: #2b7590;
+        }
+        .container { max-width: 1500px; }
+        .card, #settingsView .setting-group { border-color: var(--border-subtle); border-radius: 18px; }
+        .card { padding: 16px; margin-bottom: 14px; }
+        .card-header { margin-bottom: 12px; }
+        .card-title { text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--text-primary); }
+        .hint-text { font-size: 0.8rem; color: var(--text-secondary); }
+        h1 { font-size: 1.45rem; letter-spacing: -0.01em; }
+        .btn-start, .btn-add, .timer-card .btn-start, .ask-btn.main, .ask-step-btn.main, .filter-btn.on, .tag-pill-btn.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+        .btn-start:hover, .btn-add:hover { background: var(--accent); filter: brightness(1.08); }
+        .btn-backup, .header-action-btn, .filter-btn, .btn-today-mini { background: transparent; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 12px; }
+        #settingsView .header-action-btn, #settingsView .btn-backup { background: transparent; border-radius: 12px; }
+        .bottom-nav { background: var(--bg-main); border-top-color: var(--border-subtle); }
+        .bottom-nav button { font-weight: 600; }
+        .bottom-nav button.active, [data-theme="light"] .bottom-nav button.active { color: var(--accent); }
+        .bottom-nav button.active svg { background: var(--accent-soft); box-shadow: 0 0 0 5px var(--accent-soft); border-radius: 8px; }
+        .range-tabs { background: var(--bg-card); border-color: var(--border-subtle); border-radius: 14px; }
+        .range-tab { border-radius: 10px; }
+        .range-tab.active { background: var(--accent-soft); color: var(--accent); }
+        button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* Today */
+        .topbar-right { text-align: center; }
+        .day-ring { --p: 0; width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, var(--bg-main) 84%, transparent 85%), conic-gradient(var(--accent) calc(var(--p) * 1%), var(--border-color) 0); }
+        .day-ring .topbar-pct { font-size: 1.2rem; }
+        .timer-card { border-color: var(--border-subtle); gap: 10px; }
+        .timer-pick { display: flex; gap: 10px; align-items: stretch; }
+        .timer-pick select { flex: 1; min-width: 0; text-overflow: ellipsis; background: var(--bg-item); border-radius: 12px; min-height: 48px; }
+        .timer-card .btn-start { min-width: 104px; flex-shrink: 0; }
+        .timer-card.live { border-color: var(--accent-line); background: linear-gradient(180deg, var(--accent-soft), transparent 70%), var(--bg-card); }
+        .timer-now { display: none; text-align: center; padding: 4px 0 2px; }
+        .timer-card.live .timer-now { display: block; }
+        .timer-card .timer-display { font-size: 3rem; font-weight: 700; letter-spacing: -0.01em; }
+        .habit-list { gap: 8px; }
+        .habit-item { padding: 8px 10px; border-color: var(--border-subtle); }
+        .habit-item.running { border-color: var(--accent-line); }
+        .habit-play { width: 44px; height: 44px; font-size: 0.95rem; }
+        .habit-main { min-height: 44px; gap: 2px; }
+        .habit-track { height: 4px; }
+        .habit-streak-chip { background: transparent; border: none; padding: 0; }
+
+        /* Plan */
+        .plan-sticky { position: sticky; top: 0; z-index: 20; background: var(--bg-main); padding: 8px 0 12px; }
+        .plan-sticky .stacked-bar { margin: 0; }
+        .plan-bar { height: 16px; }
+        .plan-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+        .plan-list { display: grid; gap: 8px; }
+        .plan-row, .plan-row:first-child, .plan-row:last-child { padding: 0; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-card); }
+        .plan-row.open { border-color: var(--accent-line); }
+        .plan-line { width: 100%; min-height: 52px; padding: 8px 12px; background: transparent; color: var(--text-primary); display: flex; align-items: center; gap: 10px; text-align: left; font-size: 0.96rem; }
+        .plan-line .plan-label { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+        .plan-line .plan-time { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
+        .plan-line .plan-time small { font-weight: 400; color: var(--text-secondary); font-size: 0.86rem; }
+        .plan-thin { height: 3px; margin: 0 12px 8px; border-radius: 2px; background: var(--border-color); overflow: hidden; }
+        .plan-thin span { display: block; height: 100%; }
+        .plan-open { padding: 4px 12px 14px; }
+        .plan-edit { justify-content: center; }
+        .plan-move { display: flex; gap: 6px; }
+        .plan-move button { width: 46px; height: 46px; border-radius: 12px; background: var(--bg-item); color: var(--text-primary); border: 1px solid var(--border-color); font-size: 1.15rem; }
+        .plan-move button:disabled { opacity: 0.3; }
+
+        /* Analytics */
+        .ana-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .ana-tools .date-picker-input { flex: 1; min-width: 0; max-width: 200px; min-height: 42px; background: var(--bg-card); border-radius: 12px; }
+        .ana-tools .btn-today-mini, .ana-tools .filter-btn { min-height: 42px; padding: 6px 14px; border-radius: 12px; font-size: 0.88rem; }
+        .ana-tools .filter-btn { margin-left: auto; }
+        #analyticsView .analytics-kpi-grid { grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--border-subtle); border: 1px solid var(--border-subtle); border-radius: 18px; overflow: hidden; margin-bottom: 14px; }
+        #analyticsView .analytics-kpi-grid .stat-box { grid-column: span 2; background: var(--bg-card); border: none; border-radius: 0; padding: 10px 6px; }
+        #analyticsView .analytics-kpi-grid .stat-box:nth-child(n+4) { grid-column: span 3; }
+        #analyticsView .stat-value, #analyticsView .stat-value[class] { font-size: 1.2rem; color: var(--text-primary); }
+        #analyticsView .stat-value.green { color: var(--accent); }
+        #analyticsView .stat-label { font-size: 0.76rem; }
+        #analyticsView .stat-sub { font-size: 0.72rem; }
+        .progress-legend { gap: 6px 12px; margin-bottom: 10px; font-size: 0.76rem; }
+        .share-head { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 6px; }
+        #apShare .stacked-bar { height: 12px; margin: 0 0 14px; }
+        .line-row { padding: 9px 0; border-top: 1px solid var(--border-subtle); }
+        .line-row:first-child { border-top: none; padding-top: 0; }
+        .line-top { display: flex; align-items: center; gap: 8px; font-size: 0.94rem; }
+        .line-top strong { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+        .line-top > span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .line-top small, .line-low small { color: var(--text-secondary); font-size: 0.8rem; }
+        .line-low { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+        .line-low .progress-bar-bg { flex: 1; margin: 0; height: 5px; background: var(--border-color); }
+        .line-low small { white-space: nowrap; min-width: 11.4rem; text-align: right; }
+        #studyList .habit-bar-row { margin-bottom: 10px; }
+        .progress-bar-bg, .stacked-bar { background-color: var(--border-color); }
+        .bar-track { background: var(--bg-item); }
+
+        /* Settings: three sections */
+        .settings-grid { gap: 12px; }
+        .set-sec { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 18px; overflow: hidden; }
+        .set-sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 16px; min-height: 72px; }
+        .set-sec > summary::-webkit-details-marker { display: none; }
+        .set-sec > summary::after { content: "›"; margin-left: auto; font-size: 1.5rem; color: var(--text-secondary); transition: transform 0.15s; }
+        .set-sec[open] > summary::after { transform: rotate(90deg); }
+        .set-ico { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex-shrink: 0; }
+        .set-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .set-name { font-weight: 700; font-size: 1.02rem; }
+        .set-name small { display: block; font-weight: 400; font-size: 0.82rem; color: var(--text-secondary); }
+        #settingsView .set-sec .setting-group { background: transparent; border: none; border-top: 1px solid var(--border-subtle); border-radius: 0; padding: 14px 16px; }
+        #settingsView .setting-row select { width: auto; }
+        #settingsView input[type="checkbox"], #planOptions input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 46px; height: 28px; border-radius: 999px; background: var(--border-color); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.15s; }
+        #settingsView input[type="checkbox"]::after, #planOptions input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+        #settingsView input[type="checkbox"]:checked, #planOptions input[type="checkbox"]:checked { background: var(--accent-green); }
+        #settingsView input[type="checkbox"]:checked::after, #planOptions input[type="checkbox"]:checked::after { transform: translateX(18px); }
+        #planOptions input[type="checkbox"]:disabled { opacity: 0.35; }
+        #planOptions .plan-opt { display: flex; align-items: center; gap: 10px; }
+
+        /* Tablet and desktop */
+        @media (min-width: 820px) {
+            body:not(.watch-mode-active) { padding: 24px 28px; }
+            .today-grid { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 24px; align-items: start; }
+            .today-side { position: sticky; top: 24px; }
+            .today-side header.topbar { flex-direction: column-reverse; align-items: center; text-align: center; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 22px; padding: 26px 18px 20px; margin-bottom: 14px; gap: 16px; }
+            .topbar-sub { justify-content: center; }
+            .day-ring { width: 190px; height: 190px; background: radial-gradient(closest-side, var(--bg-card) 86%, transparent 87%), conic-gradient(var(--accent) calc(var(--p) * 1%), var(--border-color) 0); }
+            .day-ring .topbar-pct { font-size: 2.8rem; }
+            .timer-pick { flex-direction: column; }
+            .habit-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+            .habit-item { padding: 12px 14px; }
+            .habit-play { width: 50px; height: 50px; }
+            .plan-grid { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; grid-template-rows: auto 1fr; gap: 0 24px; align-items: start; }
+            .plan-main { grid-column: 2; grid-row: 1 / span 2; }
+            .plan-side, .plan-side2 { grid-column: 1; }
+            .ana-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 0 16px; align-items: start; }
+            .ana-grid > .ana-list { grid-column: 2; grid-row: 1 / span 2; }
+            .ana-grid > .card:not(.ana-list) { grid-column: 1; }
+            #analyticsView .analytics-kpi-grid { grid-template-columns: repeat(5, 1fr); }
+            #analyticsView .analytics-kpi-grid .stat-box, #analyticsView .analytics-kpi-grid .stat-box:nth-child(n+4) { grid-column: auto; padding: 18px 10px; }
+            #analyticsView .stat-value, #analyticsView .stat-value[class] { font-size: 1.7rem; }
+            #analyticsView .stat-label { font-size: 0.86rem; }
+            #analyticsView .stat-sub { font-size: 0.8rem; }
+            .settings-grid { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+            .set-sec > summary::after { content: none; }
+            .set-sec > summary { pointer-events: none; }
+        }
+        @media (min-width: 1160px) {
+            html:not(.watch-lock) { font-size: 17.5px; }
+            .habit-list, .plan-list { grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; }
+            .habit-play { width: 54px; height: 54px; }
+        }
+
+        /* Watch: round timer that follows the round screen */
+        body.watch-mode-active { --accent-green: #4fd1a0; --accent-orange: #f59e0b; --accent: #8b9bff; --accent-ink: #0b0d24; }
+        .watch-habit-card { border-radius: 30px; }
+        .watch-tile-body { padding-right: 14px; }
+        .watch-select { border-radius: 999px; }
+        .watch-timer-card { border-radius: 34px; }
+        @media (min-width: 400px) {
+            .watch-timer-card { --p: 0; position: relative; align-self: center; width: 352px; max-width: 100%; aspect-ratio: 1; border: none; border-radius: 50%; padding: 0; justify-content: center; gap: 7px;
+                background: radial-gradient(closest-side, #0c0e14 95.5%, transparent 96%), conic-gradient(var(--ring, #8b9bff) calc(var(--p) * 1%), #262b36 0); }
+            .watch-timer-card .watch-select { width: 68%; min-height: 50px; font-size: 0.95rem; line-height: 1.15; }
+            .watch-timer-card .watch-timer-readout { font-size: 2.7rem; line-height: 1.05; }
+            .watch-timer-card #watchStartStopBtn { width: 84%; min-height: 56px; }
+            .watch-timer-card .watch-timer-actions { width: 72%; }
+            .watch-timer-card .watch-timer-actions .watch-btn { min-height: 48px; font-size: 0.98rem; }
+        }
+        :root, [data-theme="dark"], [data-theme="oled"] { color-scheme: dark; }
+        [data-theme="light"] { color-scheme: light; }
+        .bar-chart-grid.rotated-labels { height: 19.6rem; padding-bottom: 7.2rem; }
+        .bar-chart-grid.rotated-labels .bar-label-bottom { max-width: 7.4rem; }
+        .plan-side2 { margin-top: 14px; }
+        @media (min-width: 820px) { .plan-side2 { margin-top: 0; } }
+        body:not(.watch-mode-active) .line-low small { min-width: min(11.4rem, 58%); }
+        [data-theme="light"] body:not(.watch-mode-active) :is(.btn-log, .btn-start.running, .toast-undo, .btn-sleep.awake) { color: #fff; }
     </style>
 </head>
 <body>
@@ -1709,28 +1890,27 @@
 <div class="container">
     <!-- TODAY -->
     <div id="dashboardView">
+        <div class="today-grid">
+        <div class="today-side">
         <header class="topbar">
             <div class="topbar-left">
                 <div class="topbar-date" id="currentDate"></div>
+                <div class="topbar-done" id="topDone">0 of 9 done</div>
                 <div class="topbar-sub">
                     <span id="headerStreakPill" title="Consecutive days tracked">🔥 0d</span>
                     <button class="sync-badge syncing" id="syncStatus" onclick="forceCloudSync()" title="Tap to set up or refresh private sync">🔄 Connecting...</button>
                 </div>
             </div>
-            <div class="topbar-right">
-                <div class="topbar-pct" id="topPct">0%</div>
-                <div class="topbar-done" id="topDone">0 of 9 done</div>
-            </div>
+            <div class="day-ring" id="dayRing"><div class="topbar-pct" id="topPct">0%</div></div>
         </header>
-        <div class="topbar-track"><div id="topBar"></div></div>
 
-        <div class="card timer-card">
-            <select id="focusHabitSelect" onchange="saveSelectedHabit()" aria-label="Activity for the timer"></select>
-            <div class="timer-row">
-                <div>
-                    <div class="timer-display" id="timerDisplay">00:00:00</div>
-                    <div class="timer-bg-status" id="timerBgStatus">● Running, safe to close</div>
-                </div>
+        <div class="card timer-card" id="timerCard">
+            <div class="timer-now">
+                <div class="timer-display" id="timerDisplay">00:00:00</div>
+                <div class="timer-bg-status" id="timerBgStatus">● Running, safe to close</div>
+            </div>
+            <div class="timer-pick">
+                <select id="focusHabitSelect" onchange="saveSelectedHabit()" aria-label="Activity for the timer"></select>
                 <button class="btn-start" id="startStopBtn" onclick="toggleTimer()">▶ Start</button>
             </div>
             <div class="timer-extra" id="timerExtra">
@@ -1739,7 +1919,9 @@
             </div>
             <button class="btn-sleep" id="sleepBtn" onclick="sleepButton()">🌙 सोने जा रहा हूँ</button>
         </div>
+        </div>
 
+        <div class="today-main">
         <div class="list-head">
             <h2>Activities</h2>
             <button class="filter-btn" id="filterBtn" onclick="toggleFilterBar()" aria-expanded="false">Filter ▾</button>
@@ -1756,6 +1938,8 @@
                 <button class="btn-add" onclick="addNewHabit()">Add</button>
             </div>
         </details>
+        </div>
+        </div>
     </div>
 
     <!-- DAY PLAN PAGE (Separate View) -->
@@ -1764,18 +1948,30 @@
             <h1>Day Plan</h1>
             <div class="range-tabs" id="planTabs"></div>
         </div>
-        <div class="card">
-            <div class="card-header"><div><div class="plan-title" id="planTitle"></div><div class="stat-label" id="planState"></div></div></div>
+        <div class="plan-sticky">
             <div class="stacked-bar-label"><strong id="planTotal"></strong><strong id="planLeft"></strong></div>
             <div class="stacked-bar plan-bar" id="planBar"></div>
-            <div class="backup-actions" id="planCopy"></div>
         </div>
-        <div class="card"><div id="planRows"></div></div>
-        <div class="card">
-            <div class="list-head"><h2>🎯 Challenges</h2><button class="filter-btn" onclick="newGoal()">+ New</button></div>
-            <div id="goalList"></div>
+        <div class="plan-grid">
+            <div class="plan-side">
+                <div class="card">
+                    <div class="plan-title" id="planTitle"></div>
+                    <div class="stat-label" id="planState" style="margin-bottom:12px;"></div>
+                    <div class="backup-actions" id="planCopy"></div>
+                </div>
+            </div>
+            <div class="plan-main">
+                <div class="list-head"><h2>Activities</h2><button class="filter-btn" id="planOrderBtn" onclick="togglePlanOrder()">↕ Change order</button></div>
+                <div class="plan-list" id="planRows"></div>
+            </div>
+            <div class="plan-side2">
+                <div class="card">
+                    <div class="list-head"><h2>🎯 Challenges</h2><button class="filter-btn" onclick="newGoal()">+ New</button></div>
+                    <div id="goalList"></div>
+                </div>
+                <details class="card"><summary>☀️ Morning activities & timer check</summary><div id="planOptions"></div></details>
+            </div>
         </div>
-        <details class="card"><summary>☀️ Morning activities & timer check</summary><div id="planOptions"></div></details>
     </div>
 
     <!-- DEDICATED ANALYTICS PAGE (Separate View) -->
@@ -1790,165 +1986,78 @@
             </div>
         </div>
 
-        <!-- Interactive Date Picker & Tag Filter Controls -->
-        <div class="analytics-controls-bar">
-            <div class="date-picker-group">
-                <label for="analyticsDatePicker">📅 <strong>Date / End Date:</strong></label>
-                <input type="date" id="analyticsDatePicker" class="date-picker-input" onchange="onAnalyticsDateChange(this.value)">
-                <button class="btn-today-mini" onclick="resetAnalyticsDateToToday()">Today</button>
-            </div>
-            <div class="tag-filter-bar" id="analyticsTagFilterBar" style="margin-bottom:0;"></div>
+        <div class="ana-tools">
+            <input type="date" id="analyticsDatePicker" class="date-picker-input" aria-label="Date or end date" onchange="onAnalyticsDateChange(this.value)">
+            <button class="btn-today-mini" onclick="resetAnalyticsDateToToday()">Today</button>
+            <button class="filter-btn" id="anaFilterBtn" onclick="toggleAnalyticsFilter()" aria-expanded="false">Filter ▾</button>
         </div>
+        <div class="tag-filter-bar hidden-view" id="analyticsTagFilterBar"></div>
 
         <div class="analytics-kpi-grid">
             <div class="stat-box">
                 <div class="stat-value blue" id="apTotalTime">0m</div>
-                <div class="stat-label">Total Time Logged</div>
+                <div class="stat-label">Time logged</div>
                 <div class="stat-sub" id="apTotalSub">Selected period</div>
             </div>
             <div class="stat-box">
                 <div class="stat-value cyan" id="apAvgTime">0m</div>
-                <div class="stat-label">Daily Average</div>
+                <div class="stat-label" id="apAvgLabel">Daily average</div>
                 <div class="stat-sub" id="apAvgSub">Active logged days</div>
             </div>
             <div class="stat-box">
                 <div class="stat-value green" id="apConsistency">0%</div>
-                <div class="stat-label">Target Completion</div>
+                <div class="stat-label">Target met</div>
                 <div class="stat-sub" id="apConsistencySub">Planned time covered</div>
             </div>
             <div class="stat-box">
                 <div class="stat-value orange" id="apStreakVal">0d</div>
-                <div class="stat-label">Current Streak</div>
+                <div class="stat-label">Streak</div>
                 <div class="stat-sub" id="apStreakSub">Best: 0d</div>
             </div>
             <div class="stat-box">
                 <div class="stat-value purple" id="apTrackedDays">0</div>
-                <div class="stat-label">Days Tracked</div>
+                <div class="stat-label">Days tracked</div>
                 <div class="stat-sub" id="apBestDaySub">History auto-saved</div>
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title" id="apChartTitle">📊 Time Distribution Chart</div>
-                <span style="font-size:0.78rem; color:var(--text-secondary);" id="apChartSubtitle">Tap or hover any bar for details</span>
+        <div class="ana-grid">
+            <div class="card" id="apChartCard">
+                <div class="card-header"><div class="card-title" id="apChartTitle"></div><span class="hint-text" id="apChartSubtitle"></span></div>
+                <div class="chart-container" id="apBarChart"></div>
             </div>
-            <div class="chart-container" id="apBarChart"></div>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">🧩 Habit-Wise Breakdown (Color-Coded)</div>
-                <span style="font-size:0.78rem; color:var(--text-secondary);" id="apBreakdownSubtitle">Total time & share</span>
-            </div>
-            <div class="progress-legend">
-                <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span> 100%+ Target Hit</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6"></span> 65–99% On Track</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span> 30–64% In Progress</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span> &lt;30% Needs Focus</span>
-            </div>
-            <div id="apHabitBreakdown"></div>
-        </div>
-        <div class="card" id="studyCard">
-            <div class="card-header"><div class="card-title">📚 Self-Study questions</div><span class="habit-bar-meta" id="studySub"></span></div>
-            <div id="studyList"></div>
-        </div>
-
-                <div class="card">
-                    <div class="card-header">
-                        <div class="card-title">📊 Today so far</div>
-                    </div>
-
-                    <div class="analytics-summary">
-                        <div class="stat-box">
-                            <div class="stat-value blue" id="totalLoggedDisplay">0m</div>
-                            <div class="stat-label">Total Logged Today</div>
-                            <div class="stat-sub" id="extraLoggedSub">Includes all extra time</div>
-                        </div>
-                        <div class="stat-box">
-                            <div class="stat-value green" id="dailyTargetPct">0%</div>
-                            <div class="stat-label">Planned Target Met</div>
-                            <div class="stat-sub" id="targetCoveredSub">0m / 24h covered</div>
-                        </div>
-                        <div class="stat-box">
-                            <div class="stat-value purple" id="habitsDoneCount">0 / 9</div>
-                            <div class="stat-label">Targets Hit</div>
-                            <div class="stat-sub">Individual goals met</div>
-                        </div>
-                    </div>
-
-                    <div class="stacked-bar-label">
-                        <span>Actual Time Share Distribution</span>
-                        <span id="untrackedDayText">24h free today</span>
-                    </div>
-                    <div class="stacked-bar" id="stackedBar"></div>
-
-                    <div class="breakdown-list" id="breakdownList"></div>
+            <div class="card ana-list">
+                <div class="card-header"><div class="card-title">Activities</div><span class="hint-text" id="apBreakdownSubtitle"></span></div>
+                <div id="apShare"></div>
+                <div class="progress-legend">
+                    <span class="legend-item"><span class="legend-swatch" style="background:#62c29b"></span>Done</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:#8fa8ec"></span>65%+</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:#e0b465"></span>30%+</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:#e58b8b"></span>Under 30%</span>
                 </div>
-
+                <div id="apHabitBreakdown"></div>
+            </div>
+            <div class="card" id="studyCard">
+                <div class="card-header"><div class="card-title">📚 Self-Study questions</div><span class="hint-text" id="studySub"></span></div>
+                <div id="studyList"></div>
+            </div>
+        </div>
     </div>
 
     <!-- SETTINGS PAGE -->
     <div id="settingsView" class="hidden-view" onchange="saveAppSettings()">
         <div class="analytics-page-bar"><h1>Settings</h1></div>
         <div class="settings-grid">
-        <div class="setting-group">
-            <div class="setting-row"><strong>📲 App</strong></div>
-            <div id="installBox"></div>
-        </div>
-
+        <details class="set-sec">
+        <summary><span class="set-ico"><svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg></span><span class="set-name">Everyday<small>Alerts, colours, watch screen, new day</small></span></summary>
         <div class="setting-group">
             <div class="setting-row"><strong>Alerts</strong><button class="header-action-btn" id="notifToggleBtn" onclick="toggleNotifications()">🔕 Alerts Off</button></div>
             <div class="setting-row"><strong>Theme</strong><button class="header-action-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark</button></div>
             <div class="setting-row"><strong>Watch screen</strong><button class="header-action-btn" onclick="openWatchView()">⌚ Open</button></div>
         </div>
-
-        <div class="setting-group">
-            <div class="setting-row"><strong>🔐 Private Sync</strong></div>
-            <div id="syncBox"></div>
-        </div>
-
-        <div class="setting-group">
-            <div class="setting-row"><strong>📅 Sunday Weekly Report</strong><input type="checkbox" id="setWeeklyEnabled"></div>
-            <div class="setting-row"><label for="setWeeklyTime">Report time:</label><input type="time" id="setWeeklyTime" value="21:00"></div>
-            <div class="setting-row"><button class="btn-backup" onclick="showWeeklyNow()">Show this week now</button></div>
-            <div class="setting-help">If the tracker is closed at that time, the report opens the next time you open it.</div>
-        </div>
-
-        <div class="setting-group">
-            <div class="setting-row"><strong>🌙 Usual Sleep</strong></div>
-            <div class="setting-row">
-                <label for="setUsualSleep">I usually sleep at:</label>
-                <input type="time" id="setUsualSleep" value="22:30">
-            </div>
-            <div class="setting-row">
-                <label for="setUsualWake">I usually wake up at:</label>
-                <input type="time" id="setUsualWake" value="05:30">
-            </div>
-            <div class="setting-help">The bedtime button appears 90 minutes before this. No alerts sound during these hours. If a night was not timed, the morning question starts from here and you set the real times.</div>
-        </div>
-
         <div class="setting-group">
             <div class="setting-row">
-                <strong>🔔 Daily Summary Push Notification</strong>
-                <input type="checkbox" id="setDailySummaryEnabled">
-            </div>
-            <div class="setting-row">
-                <label for="setDailySummaryTime">Summary Time:</label>
-                <input type="time" id="setDailySummaryTime" value="21:30">
-            </div>
-            <div class="setting-row">
-                <span>Service Worker Status:</span>
-                <span id="swStatusText" style="font-weight:700; color:var(--accent-cyan);">Checking...</span>
-            </div>
-            <div class="setting-help">
-                Turn <strong>Alerts On</strong> above. The summary comes when the tracker is open at or after this time.
-            </div>
-        </div>
-
-        <div class="setting-group">
-            <div class="setting-row">
-                <strong>🌅 Auto Dark / OLED Scheduling</strong>
+                <strong>🌅 Auto dark</strong>
                 <select id="setAutoNightTheme">
                     <option value="oled">OLED Black</option>
                     <option value="dark">Standard Dark</option>
@@ -1966,17 +2075,6 @@
                 Tap the Theme button above until it shows <strong>🌅 Auto</strong> to enable automatic switching.
             </div>
         </div>
-
-        <div class="setting-group">
-            <div class="setting-row"><strong>💾 Backup</strong></div>
-            <div class="backup-actions">
-                <button class="btn-backup" onclick="exportData()">Export JSON</button>
-                <button class="btn-backup" onclick="exportCSV()">Export CSV</button>
-                <button class="btn-backup" onclick="document.getElementById('importFile').click()">Import JSON</button>
-                <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
-            </div>
-        </div>
-
         <div class="setting-group">
             <div class="setting-row"><strong>📅 Day and list</strong></div>
             <div class="backup-actions">
@@ -1986,6 +2084,65 @@
             </div>
             <div class="setting-help">The bedtime button already starts the new day. Use New Day Reset only if you skipped it.</div>
         </div>
+        </details>
+        <details class="set-sec">
+        <summary><span class="set-ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></span><span class="set-name">Sleep and reports<small>Sleep times, nightly summary, Sunday report</small></span></summary>
+        <div class="setting-group">
+            <div class="setting-row"><strong>🌙 Usual Sleep</strong></div>
+            <div class="setting-row">
+                <label for="setUsualSleep">I usually sleep at:</label>
+                <input type="time" id="setUsualSleep" value="22:30">
+            </div>
+            <div class="setting-row">
+                <label for="setUsualWake">I usually wake up at:</label>
+                <input type="time" id="setUsualWake" value="05:30">
+            </div>
+            <div class="setting-help">The bedtime button appears 90 minutes before this. No alerts sound during these hours. If a night was not timed, the morning question starts from here and you set the real times.</div>
+        </div>
+        <div class="setting-group">
+            <div class="setting-row">
+                <strong>🔔 Daily summary</strong>
+                <input type="checkbox" id="setDailySummaryEnabled">
+            </div>
+            <div class="setting-row">
+                <label for="setDailySummaryTime">Summary Time:</label>
+                <input type="time" id="setDailySummaryTime" value="21:30">
+            </div>
+            <div class="setting-row">
+                <span>Service Worker Status:</span>
+                <span id="swStatusText" style="font-weight:700; color:var(--accent-cyan);">Checking...</span>
+            </div>
+            <div class="setting-help">
+                Turn <strong>Alerts On</strong> in Everyday. The summary comes when the tracker is open at or after this time.
+            </div>
+        </div>
+        <div class="setting-group">
+            <div class="setting-row"><strong>📅 Sunday report</strong><input type="checkbox" id="setWeeklyEnabled"></div>
+            <div class="setting-row"><label for="setWeeklyTime">Report time:</label><input type="time" id="setWeeklyTime" value="21:00"></div>
+            <div class="setting-row"><button class="btn-backup" onclick="showWeeklyNow()">Show this week now</button></div>
+            <div class="setting-help">If the tracker is closed at that time, the report opens the next time you open it.</div>
+        </div>
+        </details>
+        <details class="set-sec">
+        <summary><span class="set-ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="set-name">Data and sync<small>Your devices, backup, install the app</small></span></summary>
+        <div class="setting-group">
+            <div class="setting-row"><strong>🔐 Private Sync</strong></div>
+            <div id="syncBox"></div>
+        </div>
+        <div class="setting-group">
+            <div class="setting-row"><strong>💾 Backup</strong></div>
+            <div class="backup-actions">
+                <button class="btn-backup" onclick="exportData()">Export JSON</button>
+                <button class="btn-backup" onclick="exportCSV()">Export CSV</button>
+                <button class="btn-backup" onclick="document.getElementById('importFile').click()">Import JSON</button>
+                <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
+            </div>
+        </div>
+        <div class="setting-group">
+            <div class="setting-row"><strong>📲 App</strong></div>
+            <div id="installBox"></div>
+        </div>
+        </details>
         </div>
     </div>
 
@@ -2117,7 +2274,7 @@
         weeklyTime: '21:00',
         keepAwakeSec: 60,
         vibrate: true,
-        watchOrder: 'frequent'
+        watchOrder: 'list'
     };
 
     function safeJsonParse(raw, fallback) {
@@ -2127,6 +2284,13 @@
         } catch (e) {
             return fallback;
         }
+    }
+
+    // Softer shade of an activity's colour for the large screens
+    function tone(c) {
+        const hex = /^#[0-9a-f]{6}$/i.test(c) ? c : '#8b94a7';
+        const mix = [0x9a, 0xa3, 0xb5];
+        return '#' + [1, 3, 5].map((p, i) => Math.round(parseInt(hex.slice(p, p + 2), 16) * 0.74 + mix[i] * 0.26).toString(16).padStart(2, '0')).join('');
     }
 
     function cleanColor(c, idx) {
@@ -2187,6 +2351,7 @@
     let timerState = store.timer;
     let opSink = null;
     let appSettings = { ...DEFAULT_SETTINGS, ...(safeJsonParse(localStorage.getItem(SETTINGS_STORAGE_KEY), {}) || {}) };
+    if (!appSettings.ownOrder) appSettings = { ...appSettings, watchOrder: 'list', ownOrder: true };   // the watch now follows your list order
 
     let currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
     let notificationsEnabled = localStorage.getItem(NOTIF_STORAGE_KEY) === 'true';
@@ -3091,10 +3256,10 @@
 
     // Color-coded progress bar helper
     function getStatusColor(pct) {
-        if (pct >= 100) return '#10b981'; // Green - Target Hit
-        if (pct >= 65) return '#3b82f6';  // Blue - On Track
-        if (pct >= 30) return '#f59e0b';  // Amber - In Progress
-        return '#ef4444';                 // Red - Needs Focus
+        if (pct >= 100) return '#62c29b'; // Green - Target Hit
+        if (pct >= 65) return '#8fa8ec';  // Blue - On Track
+        if (pct >= 30) return '#e0b465';  // Amber - In Progress
+        return '#e58b8b';                 // Red - Needs Focus
     }
 
     // Service Worker Registration for Background / System Tray Notifications
@@ -3476,6 +3641,16 @@
             + (on ? ', minimum-scale=1.0, maximum-scale=1.0, user-scalable=no' : '');
     }
 
+    // If the browser still slides the page sideways, put it straight back
+    function holdStraight() {
+        if (isWatchViewActive && (window.scrollX || document.body.scrollLeft)) {
+            document.body.scrollLeft = 0;
+            window.scrollTo(0, window.scrollY);
+        }
+    }
+    window.addEventListener('scroll', holdStraight, { passive: true });
+    if (window.visualViewport) window.visualViewport.addEventListener('scroll', holdStraight);
+
     function openWatchView(persist = true) {
         isWatchViewActive = true;
         watchOrderIds = null;
@@ -3541,6 +3716,11 @@
         document.getElementById('watchPctBig').textContent = `${overallPct}%`;
         document.getElementById('watchSummarySub').textContent = `${formatDuration(snap.totalLogged)} • ${snap.targetsHit}/${snap.totalTargeted} done`;
 
+        const picked = findHabit(timerState.selectedHabitId) || habits[0];
+        const ring = document.querySelector('.watch-timer-card').style;
+        ring.setProperty('--p', !picked ? 0 : picked.target > 0 ? Math.min(100, (picked.logged / picked.target) * 100) : (picked.logged ? 100 : 0));
+        ring.setProperty('--ring', picked ? picked.color : '');
+
         const dateEl = document.getElementById('watchDate');
         const active = getActiveDateKey();
         dateEl.textContent = '📅 ' + parseDateKey(active).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -3605,6 +3785,7 @@
         saveStore();
         if (history.state && history.state.tab) history.replaceState(null, '');
         showTab('today');
+        fitSettings();
         renderInstallBox();
         applyTheme(currentTheme);
         updateNotifButton();
@@ -3734,8 +3915,7 @@
     function renderSelect() {
         const select = document.getElementById('focusHabitSelect');
         const html = habits.map(h => {
-            const targetLabel = h.target > 0 ? `Target: ${formatDuration(h.target)}` : 'Flexible / Open';
-            return `<option value="${h.id}">${escapeAttr(h.name)} (${targetLabel})</option>`;
+            return `<option value="${h.id}">${escapeAttr(h.name)}</option>`;
         }).join('');
         // Rebuild only when something changed, so an open list is not closed by a sync
         if (select.dataset.html !== html) {
@@ -3790,11 +3970,11 @@
             return `
                 <div class="habit-item ${done ? 'done' : ''} ${running ? 'running' : ''}">
                     <div class="habit-row">
-                        <button class="habit-play" style="background-color:${running ? '#f59e0b' : h.color}" onclick="tapPlay(${h.id})" aria-label="${running ? 'Pause' : 'Start'} ${escapeAttr(h.name)}">${running ? '❚❚' : '▶'}</button>
+                        <button class="habit-play" style="background-color:${running ? 'var(--accent-orange)' : tone(h.color)}" onclick="tapPlay(${h.id})" aria-label="${running ? 'Pause' : 'Start'} ${escapeAttr(h.name)}">${running ? '❚❚' : '▶'}</button>
                         <button class="habit-main" onclick="toggleHabitRow(${h.id})" aria-expanded="${open}">
                             <span class="habit-line"><span class="habit-title">${escapeAttr(timerLabel(h))}</span>${streak > 0 ? `<span class="habit-streak-chip">🔥 ${streak}d</span>` : ''}</span>
                             <span class="habit-line habit-time"><span><strong>${formatDuration(h.logged)}</strong>${noTarget ? '' : ` / ${formatDuration(h.target)}`}${studyTag(h.id)}${extra ? ` <span class="extra-badge">+${formatDuration(extra)}</span>` : ''}</span><span>${done ? '✓ Done' : noTarget ? '' : `${pct}%`}</span></span>
-                            <span class="habit-track"><span style="width:${pct}%; background-color:${done ? '#10b981' : h.color}"></span></span>
+                            <span class="habit-track"><span style="width:${pct}%; background-color:${done ? 'var(--accent-green)' : tone(h.color)}"></span></span>
                             ${goalLines(h.id)}
                         </button>
                         <span class="habit-chevron ${open ? 'open' : ''}" aria-hidden="true">›</span>
@@ -3831,6 +4011,11 @@
         showTab(name);
     }
 
+    // Settings sections: all open side by side on a wide screen, one tap each on the phone
+    const wideScreen = window.matchMedia('(min-width: 820px)');
+    function fitSettings() { document.querySelectorAll('.set-sec').forEach(d => { d.open = wideScreen.matches; }); }
+    wideScreen.addEventListener('change', fitSettings);
+
     function showTab(name) {
         hideChartTooltip();
         Object.entries(TABS).forEach(([t, id]) => {
@@ -3866,7 +4051,6 @@
         const totalTarget = targetedHabits.reduce((sum, h) => sum + h.target, 0);
 
         const effectiveTargetCovered = targetedHabits.reduce((sum, h) => sum + Math.min(h.logged, h.target), 0);
-        const totalExtraMins = targetedHabits.reduce((sum, h) => sum + Math.max(0, h.logged - h.target), 0);
         const completedHabitsCount = targetedHabits.filter(h => h.logged >= h.target).length;
 
         const overallPct = totalTarget > 0
@@ -3875,58 +4059,7 @@
 
         document.getElementById('topPct').textContent = `${overallPct}%`;
         document.getElementById('topDone').textContent = `${completedHabitsCount} of ${targetedHabits.length} done`;
-        document.getElementById('topBar').style.width = `${overallPct}%`;
-
-        document.getElementById('totalLoggedDisplay').textContent = formatDuration(totalLogged);
-        document.getElementById('extraLoggedSub').textContent = totalExtraMins > 0
-            ? `Includes +${formatDuration(totalExtraMins)} extra`
-            : 'Exact logged time';
-
-        document.getElementById('dailyTargetPct').textContent = `${overallPct}%`;
-        document.getElementById('targetCoveredSub').textContent = `${formatDuration(effectiveTargetCovered)} / ${formatDuration(totalTarget)} covered`;
-
-        document.getElementById('habitsDoneCount').textContent = `${completedHabitsCount} / ${targetedHabits.length}`;
-
-        const remainingDayMins = Math.max(0, 1440 - totalLogged);
-        document.getElementById('untrackedDayText').textContent = totalLogged > 1440
-            ? `⚠️ Exceeds 24h day by ${formatDuration(totalLogged - 1440)}`
-            : `${formatDuration(remainingDayMins)} unlogged / free today`;
-
-        const stackedBar = document.getElementById('stackedBar');
-        if (totalLogged === 0) {
-            stackedBar.innerHTML = '';
-        } else {
-            stackedBar.innerHTML = habits.map(h => {
-                if (h.logged === 0) return '';
-                const share = (h.logged / totalLogged) * 100;
-                return `<div class="stacked-segment" style="width: ${share}%; background-color: ${h.color}" title="${escapeAttr(h.name)}: ${formatDuration(h.logged)} (${Math.round(share)}%)"></div>`;
-            }).join('');
-        }
-
-        const sorted = [...habits].sort((a, b) => b.logged - a.logged);
-        const breakdownList = document.getElementById('breakdownList');
-        breakdownList.innerHTML = sorted.map(h => {
-            const share = totalLogged > 0 ? Math.round((h.logged / totalLogged) * 100) : 0;
-            const achieved = h.target > 0 && h.logged >= h.target;
-            const remainingHabitMins = h.target > 0 ? Math.max(0, h.target - h.logged) : 0;
-            return `
-                <div class="breakdown-item">
-                    <div class="breakdown-left">
-                        <span class="dot" style="background-color: ${h.color}"></span>
-                        <span>${escapeAttr(h.name)}</span>
-                    </div>
-                    <div class="breakdown-right">
-                        <div>
-                            <span class="breakdown-time">${formatDuration(h.logged)}</span>
-                            <span class="breakdown-share">(${share}% share)</span>
-                        </div>
-                        ${achieved 
-                            ? '<span class="target-achieved">✓ Target achieved</span>' 
-                            : (h.target > 0 ? `<span class="target-pending">${formatDuration(remainingHabitMins)} left for target</span>` : '<span class="target-pending">Open mode</span>')}
-                    </div>
-                </div>
-            `;
-        }).join('');
+        document.getElementById('dayRing').style.setProperty('--p', overallPct);
     }
 
     // Interactive Chart Tooltip Controls
@@ -4040,7 +4173,32 @@
         });
     }
 
+    // One line per activity: name and time on top, bar with the details below
+    function activityLine(h, time, pct, streak, notes) {
+        return `
+            <div class="line-row">
+                <div class="line-top"><span class="dot" style="background-color:${tone(h.color)}"></span><strong>${escapeAttr(h.name)}${streak > 0 ? ` <span class="habit-streak-chip">🔥 ${streak}d</span>` : ''}</strong><span>${time}</span></div>
+                <div class="line-low"><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%; background-color:${getStatusColor(pct)}"></div></div><small>${notes.filter(Boolean).join(' • ')}</small></div>
+            </div>`;
+    }
+
+    function toggleAnalyticsFilter() {
+        const open = !document.getElementById('analyticsTagFilterBar').classList.toggle('hidden-view');
+        document.getElementById('anaFilterBtn').setAttribute('aria-expanded', String(open));
+    }
+
     function renderAnalyticsPage() {
+        document.getElementById('apAvgLabel').textContent = activeAnalyticsRange === 'daily' ? 'Targets hit' : 'Daily average';
+        document.getElementById('apShare').innerHTML = '';
+        drawAnalytics();
+        const btn = document.getElementById('anaFilterBtn');
+        btn.textContent = analyticsTagFilter === 'All' ? 'Filter ▾' : `#${analyticsTagFilter} ▾`;
+        btn.classList.toggle('on', analyticsTagFilter !== 'All');
+        // No empty chart box
+        document.getElementById('apChartCard').classList.toggle('hidden-view', !!document.querySelector('#apBarChart .empty-chart-msg'));
+    }
+
+    function drawAnalytics() {
         const activeKey = getActiveDateKey();
         const calendarToday = getLocalDateKey();
         const liveHistory = getLiveHistory();
@@ -4056,7 +4214,7 @@
         if (!tags.includes(analyticsTagFilter)) analyticsTagFilter = 'All';
         const tagBar = document.getElementById('analyticsTagFilterBar');
         if (tagBar) {
-            tagBar.innerHTML = `<span class="tag-filter-label">🏷️ Tag:</span>` + tags.map(t => `
+            tagBar.innerHTML = tags.map(t => `
                 <button class="tag-pill-btn ${analyticsTagFilter === t ? 'active' : ''}" 
                     data-tag="${escapeAttr(t)}" onclick="setAnalyticsTagFilter(this.dataset.tag)">${t === 'All' ? 'All' : '#' + escapeAttr(t)}</button>
             `).join('');
@@ -4090,17 +4248,18 @@
                 : formattedSelected;
 
             document.getElementById('apTotalTime').textContent = formatDuration(totalLogged);
-            document.getElementById('apTotalSub').textContent = `Logged (${niceDate})`;
+            document.getElementById('apTotalSub').textContent = niceDate;
             document.getElementById('apAvgTime').textContent = `${targetsHit} / ${targeted.length}`;
-            document.getElementById('apAvgSub').textContent = 'Targets hit';
+            const extra = targeted.reduce((s, h) => s + Math.max(0, (h.logged || 0) - h.target), 0);
+            document.getElementById('apAvgSub').textContent = extra ? `+${formatDuration(extra)} extra` : '';
             document.getElementById('apConsistency').textContent = `${pct}%`;
             document.getElementById('apConsistencySub').textContent = `${formatDuration(effectiveCovered)} / ${formatDuration(totalTarget)}`;
             document.getElementById('apTrackedDays').textContent = `${Object.keys(liveHistory).filter(k => (liveHistory[k]?.totalLogged || 0) > 0).length}`;
             document.getElementById('apBestDaySub').textContent = 'Total history days';
 
-            document.getElementById('apChartTitle').textContent = `📊 ${niceDate} Activity Chart`;
-            document.getElementById('apChartSubtitle').textContent = 'Tap or hover any bar for exact values';
-            document.getElementById('apBreakdownSubtitle').textContent = `${niceDate} progress (${analyticsTagFilter === 'All' ? 'All tags' : '#' + analyticsTagFilter})`;
+            document.getElementById('apChartTitle').textContent = `${niceDate}`;
+            document.getElementById('apChartSubtitle').textContent = 'Tap a bar for details';
+            document.getElementById('apBreakdownSubtitle').textContent = `${niceDate}${analyticsTagFilter === 'All' ? '' : ' • #' + analyticsTagFilter}`;
 
             const maxMins = Math.max(60, ...items.map(h => h.logged || 0));
             const chartEl = document.getElementById('apBarChart');
@@ -4123,7 +4282,7 @@
                         <div class="bar-col" onclick="showChartTooltip(event, ${idx})" onmouseenter="showChartTooltip(event, ${idx})" onmouseleave="hideChartTooltip()">
                             <div class="bar-val-top">${h.logged > 0 ? formatDuration(h.logged) : '0m'}</div>
                             <div class="bar-track">
-                                <div class="bar-fill" style="height: ${heightPct}%; background-color: ${h.color}"></div>
+                                <div class="bar-fill" style="height: ${heightPct}%; background-color: ${tone(h.color)}"></div>
                             </div>
                             <div class="bar-label-bottom">${escapeAttr(h.name)}</div>
                         </div>
@@ -4137,24 +4296,20 @@
                 : sorted.map(h => {
                     const share = totalLogged > 0 ? Math.round((h.logged / totalLogged) * 100) : 0;
                     const goalPct = h.target > 0 ? Math.min(100, Math.round((h.logged / h.target) * 100)) : (h.logged > 0 ? 100 : 0);
-                    const barColor = getStatusColor(goalPct);
-                    const streak = calculateHabitStreak(h, liveHistory);
-                    return `
-                        <div class="habit-bar-row">
-                            <div class="habit-bar-head">
-                                <span class="breakdown-left">
-                                    <span class="dot" style="background-color:${h.color}"></span>
-                                    <strong>${escapeAttr(h.name)}</strong>
-                                    ${streak > 0 ? `<span class="habit-streak-chip">🔥 ${streak}d</span>` : ''}
-                                </span>
-                                <span class="habit-bar-meta">${formatDuration(h.logged)} ${h.target > 0 ? `/ ${formatDuration(h.target)} (${goalPct}%)` : ''} • ${share}% share</span>
-                            </div>
-                            <div class="progress-bar-bg">
-                                <div class="progress-bar-fill" style="width:${goalPct}%; background-color:${barColor}"></div>
-                            </div>
-                        </div>
-                    `;
+                    const left = h.target - h.logged;
+                    return activityLine(h, `<b>${formatDuration(h.logged)}</b>${h.target > 0 ? ` <small>/ ${formatDuration(h.target)}</small>` : ''}`, goalPct, calculateHabitStreak(h, liveHistory), [
+                        h.target > 0 ? (left > 0 ? `${goalPct}%` : '✓ Done') : 'No target',
+                        h.target > 0 && left > 0 && isActiveDay && h.logged ? `${formatDuration(left)} left` : '',
+                        h.target > 0 && left < 0 ? `+${formatDuration(-left)}` : '',
+                        share ? `${share}% of time` : ''
+                    ]);
                 }).join('');
+            if (totalLogged > 0) {
+                const free = 1440 - totalLogged;
+                document.getElementById('apShare').innerHTML = `
+                    <div class="share-head"><span>Where the time went</span><span>${free < 0 ? `⚠️ ${formatDuration(-free)} over 24h` : analyticsTagFilter === 'All' ? `${formatDuration(free)} not logged` : ''}</span></div>
+                    <div class="stacked-bar">${sorted.filter(h => h.logged > 0).map(h => `<div class="stacked-segment" style="width:${(h.logged / totalLogged) * 100}%; background-color:${tone(h.color)}" title="${escapeAttr(h.name)}: ${formatDuration(h.logged)}"></div>`).join('')}</div>`;
+            }
             return;
         }
 
@@ -4224,15 +4379,15 @@
         document.getElementById('apAvgTime').textContent = formatDuration(avgMins);
         document.getElementById('apAvgSub').textContent = activeDays > 0 ? `Across ${activeDays} logged day${activeDays > 1 ? 's' : ''}` : 'No days logged yet';
         document.getElementById('apConsistency').textContent = `${consistencyPct}%`;
-        document.getElementById('apConsistencySub').textContent = 'Avg target met on active days';
+        document.getElementById('apConsistencySub').textContent = 'On logged days';
         document.getElementById('apTrackedDays').textContent = `${activeDays} / ${numDays}`;
         document.getElementById('apBestDaySub').textContent = bestDay.mins > 0 ? `Best: ${bestDay.label} (${formatDuration(bestDay.mins)})` : 'Start logging daily';
 
         document.getElementById('apChartTitle').textContent = activeAnalyticsRange === 'weekly'
-            ? `📅 Weekly Trend (${dateList[0].shortDate} – ${dateList[dateList.length - 1].shortDate})`
-            : `🗓️ Monthly Trend (30 Days Ending ${dateList[dateList.length - 1].shortDate})`;
-        document.getElementById('apChartSubtitle').textContent = 'Tap or hover any day for details';
-        document.getElementById('apBreakdownSubtitle').textContent = `Total & daily average across ${numDays} days`;
+            ? `${dateList[0].shortDate} – ${dateList[dateList.length - 1].shortDate}`
+            : `30 days to ${dateList[dateList.length - 1].shortDate}`;
+        document.getElementById('apChartSubtitle').textContent = 'Tap a day for details';
+        document.getElementById('apBreakdownSubtitle').textContent = `${numDays} days`;
 
         const maxDayMins = Math.max(60, ...daySeries.map(d => d.logged));
         const chartEl = document.getElementById('apBarChart');
@@ -4277,23 +4432,7 @@
                 const share = totalPeriodMins > 0 ? Math.round((h.logged / totalPeriodMins) * 100) : 0;
                 const avgHabit = activeDays > 0 ? Math.round(h.logged / activeDays) : 0;
                 const targetPct = h.targetSum > 0 ? Math.min(100, Math.round((h.logged / h.targetSum) * 100)) : share;
-                const barColor = getStatusColor(targetPct);
-                const streak = calculateHabitStreak(h, liveHistory);
-                return `
-                    <div class="habit-bar-row">
-                        <div class="habit-bar-head">
-                            <span class="breakdown-left">
-                                <span class="dot" style="background-color:${h.color}"></span>
-                                <strong>${escapeAttr(h.name)}</strong>
-                                ${streak > 0 ? `<span class="habit-streak-chip">🔥 ${streak}d</span>` : ''}
-                            </span>
-                            <span class="habit-bar-meta">${formatDuration(h.logged)} total • Avg ${formatDuration(avgHabit)}/day (${share}% share)</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" style="width:${targetPct}%; background-color:${barColor}"></div>
-                        </div>
-                    </div>
-                `;
+                return activityLine(h, `<b>${formatDuration(h.logged)}</b>`, targetPct, calculateHabitStreak(h, liveHistory), [`${formatDuration(avgHabit)}/day`, h.targetSum > 0 ? `${targetPct}%` : '', `${share}% of time`]);
             }).join('');
         }
     }
@@ -4349,12 +4488,12 @@
         set('apAvgTime', formatDuration(days ? total / days : 0));
         set('apAvgSub', 'Per logged day');
         set('apConsistency', `${target ? Math.round((covered / target) * 100) : 0}%`);
-        set('apConsistencySub', 'Avg target met on active days');
+        set('apConsistencySub', 'On logged days');
         set('apTrackedDays', String(days));
         set('apBestDaySub', best ? `Best month: ${best.label}` : 'Start logging daily');
-        set('apChartTitle', '📆 Month Comparison (average per day)');
+        set('apChartTitle', 'Average per day, by month');
         set('apChartSubtitle', 'Tap a month for details');
-        set('apBreakdownSubtitle', 'Average per logged day, month by month');
+        set('apBreakdownSubtitle', 'Average per logged day');
 
         const chartEl = document.getElementById('apBarChart');
         const listEl = document.getElementById('apHabitBreakdown');
@@ -4380,8 +4519,8 @@
             const top = Math.max(1, ...avgs.map(a => a.avg));
             return `
                 <div class="habit-bar-row">
-                    <div class="habit-bar-head"><span class="breakdown-left"><span class="dot" style="background-color:${p.color}"></span><strong>${escapeAttr(p.name)}</strong></span></div>
-                    ${avgs.map(a => `<div class="month-row"><span>${a.m.label}</span><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.round((a.avg / top) * 100)}%; background-color:${p.color}"></div></div><span>${formatDuration(a.avg)}/day</span></div>`).join('')}
+                    <div class="habit-bar-head"><span class="breakdown-left"><span class="dot" style="background-color:${tone(p.color)}"></span><strong>${escapeAttr(p.name)}</strong></span></div>
+                    ${avgs.map(a => `<div class="month-row"><span>${a.m.label}</span><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.round((a.avg / top) * 100)}%; background-color:${tone(p.color)}"></div></div><span>${formatDuration(a.avg)}/day</span></div>`).join('')}
                 </div>`;
         }).join('');
     }
@@ -4957,6 +5096,23 @@
         renderPlan();
     }
 
+    let planOpenId = null;
+    let planOrdering = false;
+
+    function togglePlanRow(id) { planOpenId = planOpenId === id ? null : id; renderPlan(); }
+    function togglePlanOrder() { planOrdering = !planOrdering; renderPlan(); }
+
+    // One order for Today, the watch, the plan and the morning list
+    function moveHabit(id, step) {
+        const list = liveConfig();
+        const from = list.findIndex(h => h.id === id);
+        const to = from + step;
+        if (from < 0 || to < 0 || to >= list.length) return;
+        list.splice(to, 0, list.splice(from, 1)[0]);
+        list.forEach((h, i) => { if (h.order !== i) editHabit(h.id, { order: i }); });
+        commit();
+    }
+
     function planDay(dayKey) { planDate = dayKey; renderPlan(); }
 
     function dayLabel(k, long = false) {
@@ -4974,7 +5130,10 @@
 
     function typePlan(id) {
         const v = x => Math.max(0, parseInt(document.getElementById(`plan-${x}-${id}`).value) || 0);
-        setPlanMinutes(id, v('h') * 60 + v('m'));
+        const day = planDate;
+        const mins = v('h') * 60 + v('m');
+        // After the tap has reached the next box, so the keyboard stays open
+        setTimeout(() => { if (planDate === day) setPlanMinutes(id, mins); }, 0);
     }
 
     function copyPlan(daysBack) {
@@ -4991,11 +5150,11 @@
         commit();
     }
 
-    // Self-study and workout start as morning activities; any can be switched on or off
+    // Newspaper, self-study and workout start as morning activities; any can be switched on or off
     function isMorning(id) {
         const h = store.habits[id];
         if (!h) return false;
-        return typeof h.morning === 'boolean' ? h.morning : (h.id === 3 || h.id === 4);
+        return typeof h.morning === 'boolean' ? h.morning : [2, 3, 4].includes(h.id);
     }
 
     function renderPlan() {
@@ -5022,30 +5181,53 @@
 
         const denom = Math.max(1440, total);
         document.getElementById('planBar').innerHTML = list.map(h => targets[h.id]
-            ? `<div class="stacked-segment" style="width:${(targets[h.id] / denom) * 100}%; background-color:${h.color}" title="${escapeAttr(h.name)}: ${formatDuration(targets[h.id])}"></div>` : '').join('');
+            ? `<div class="stacked-segment" style="width:${(targets[h.id] / denom) * 100}%; background-color:${tone(h.color)}" title="${escapeAttr(h.name)}: ${formatDuration(targets[h.id])}"></div>` : '').join('');
         document.getElementById('planTotal').textContent = `${formatDuration(total)} planned`;
         const leftEl = document.getElementById('planLeft');
         leftEl.textContent = left > 0 ? `${formatDuration(left)} free` : left === 0 ? 'Full 24 hours planned ✓' : `⚠️ ${formatDuration(-left)} over 24 hours`;
         leftEl.style.color = left < 0 ? 'var(--accent-red)' : left === 0 ? 'var(--accent-green)' : '';
 
-        document.getElementById('planRows').innerHTML = list.map(h => {
+        const orderBtn = document.getElementById('planOrderBtn');
+        orderBtn.textContent = planOrdering ? '✓ Done' : '↕ Change order';
+        orderBtn.classList.toggle('on', planOrdering);
+        const focused = document.activeElement && document.activeElement.closest('#planRows') ? document.activeElement.id : '';
+        document.getElementById('planRows').innerHTML = list.map((h, i) => {
             const t = targets[h.id];
             const done = isActive ? minutesOn(active, h.id) : 0;
             const hit = isActive && t > 0 && done >= t;
-            return `
-                <div class="plan-row ${hit ? 'hit' : ''}">
-                    <div class="plan-name"><span class="dot" style="background-color:${h.color}"></span><strong>${escapeAttr(h.name)}</strong>${hit ? '<span class="plan-tick">✓</span>' : ''}</div>
-                    <div class="plan-edit">
-                        <button class="plan-step" onclick="stepPlan(${h.id}, -15)" aria-label="15 minutes less">−</button>
-                        <label><input type="number" inputmode="numeric" min="0" max="24" id="plan-h-${h.id}" value="${Math.floor(t / 60)}" onfocus="this.select()" onchange="typePlan(${h.id})">h</label>
-                        <label><input type="number" inputmode="numeric" min="0" max="59" id="plan-m-${h.id}" value="${t % 60}" onfocus="this.select()" onchange="typePlan(${h.id})">m</label>
-                        <button class="plan-step" onclick="stepPlan(${h.id}, 15)" aria-label="15 minutes more">+</button>
+            const open = !planOrdering && planOpenId === h.id;
+            const head = `<span class="dot" style="background-color:${tone(h.color)}"></span><span class="plan-label">${escapeAttr(h.name)}</span>`;
+            if (planOrdering) return `
+                <div class="plan-row">
+                    <div class="plan-line">
+                        <span class="plan-move">
+                            <button id="plan-up-${h.id}" onclick="moveHabit(${h.id}, -1)" ${i ? '' : 'disabled'} aria-label="Move ${escapeAttr(h.name)} up">↑</button>
+                            <button id="plan-down-${h.id}" onclick="moveHabit(${h.id}, 1)" ${i < list.length - 1 ? '' : 'disabled'} aria-label="Move ${escapeAttr(h.name)} down">↓</button>
+                        </span>
+                        ${head}
                     </div>
-                    ${isStudyId(h.id) ? planQuestions(targets) : ''}
-                    ${isActive ? `<div class="plan-done">Done ${formatDuration(done)}${t ? ` of ${formatDuration(t)}` : ' (no target today)'}</div>
-                    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${t ? Math.min(100, (done / t) * 100) : 0}%; background-color:${h.color}"></div></div>` : ''}
+                </div>`;
+            return `
+                <div class="plan-row ${hit ? 'hit' : ''} ${open ? 'open' : ''}">
+                    <button class="plan-line" id="plan-line-${h.id}" onclick="togglePlanRow(${h.id})" aria-expanded="${open}">
+                        ${head}
+                        <span class="plan-time">${isActive && done ? `<small>${formatDuration(done)} of </small>` : ''}${t ? formatDuration(t) : 'Off'}${hit ? ' <span class="plan-tick">✓</span>' : ''}</span>
+                        <span class="habit-chevron ${open ? 'open' : ''}" aria-hidden="true">›</span>
+                    </button>
+                    ${isActive && done && t ? `<div class="plan-thin"><span style="width:${Math.min(100, (done / t) * 100)}%; background-color:${tone(h.color)}"></span></div>` : ''}
+                    ${open ? `
+                    <div class="plan-open">
+                        <div class="plan-edit">
+                            <button class="plan-step" id="plan-less-${h.id}" onclick="stepPlan(${h.id}, -15)" aria-label="15 minutes less">−</button>
+                            <label><input type="number" inputmode="numeric" min="0" max="24" id="plan-h-${h.id}" value="${Math.floor(t / 60)}" onfocus="this.select()" onchange="typePlan(${h.id})">h</label>
+                            <label><input type="number" inputmode="numeric" min="0" max="59" id="plan-m-${h.id}" value="${t % 60}" onfocus="this.select()" onchange="typePlan(${h.id})">m</label>
+                            <button class="plan-step" id="plan-more-${h.id}" onclick="stepPlan(${h.id}, 15)" aria-label="15 minutes more">+</button>
+                        </div>
+                        ${isStudyId(h.id) ? planQuestions(targets) : ''}
+                    </div>` : ''}
                 </div>`;
         }).join('');
+        if (focused) { const el = document.getElementById(focused); if (el) el.focus({ preventScroll: true }); }
 
         renderGoals();
 
@@ -5524,6 +5706,7 @@
 
     function updateTimerDisplay() {
         const s = getElapsedSeconds();
+        document.getElementById('timerCard').classList.toggle('live', s > 0 || timerState.isRunning);
         ['watchTimerActions', 'timerExtra'].forEach(id => { document.getElementById(id).style.display = s > 0 || timerState.isRunning ? '' : 'none'; });
         const two = n => String(n).padStart(2, '0');
         const text = `${two(Math.floor(s / 3600))}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`;
@@ -5946,6 +6129,10 @@
     window.stopGoal = stopGoal;
     window.againGoal = againGoal;
     window.installApp = installApp;
+    window.togglePlanRow = togglePlanRow;
+    window.togglePlanOrder = togglePlanOrder;
+    window.moveHabit = moveHabit;
+    window.toggleAnalyticsFilter = toggleAnalyticsFilter;
 
     init();
 </script>
