@@ -1982,6 +1982,26 @@
         .week-note { padding: 14px 4px 6px; color: var(--text-secondary); } .week-note strong { color: var(--text-primary); }
         .week-foot { color: var(--text-secondary); font-size: .85rem; padding: 12px 4px; }
         .week-empty { padding: 30px 4px; text-align: center; color: var(--text-secondary); }
+
+        /* Watch: options and bottom buttons as big as the activity rows */
+        .watch-options, #watchView .watch-footer-actions { display: flex; flex-direction: column; align-items: center; flex-wrap: nowrap; width: calc(var(--u) * 90); max-width: none; align-self: center; margin: 0; padding: 0; gap: calc(var(--u) * 1.8); }
+        .watch-opt, .watch-footer-actions .watch-exit-btn { flex: none; width: 100%; height: calc(var(--u) * 19.5); min-height: 0; padding: 0 calc(var(--u) * 7); border-radius: 999px; font-size: calc(var(--u) * 5.6); font-weight: 700; color: #fff; background: #1b2233; border: 2px solid #38445f; }
+        .watch-opt { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 2); text-align: left; }
+        .watch-opt strong { white-space: nowrap; font-size: calc(var(--u) * 5.2); color: #a9b8ff; }
+        .watch-footer-actions .watch-exit-btn { width: 80%; text-align: center; }
+        .watch-check { order: 4; max-width: calc(var(--u) * 62); align-self: center; text-align: center; font-size: calc(var(--u) * 3.1); line-height: 1.35; color: #9aa3b8; }
+        html.own-scroll #watchView > *, html.own-scroll #askCard { translate: var(--slide-x, 0px) var(--slide-y, 0px); }
+
+        #watchView .watch-section-label { font-size: calc(var(--u) * 5.4); line-height: 1.25; letter-spacing: 0; text-transform: none; color: #fff; font-weight: 700; text-align: center; }
+        #watchView .watch-hint { font-size: calc(var(--u) * 4.8); line-height: 1.4; color: #c3cad9; margin: 0 0 calc(var(--u) * 2); }
+        #watchView .watch-sync-pill { font-size: calc(var(--u) * 4.4); min-height: calc(var(--u) * 11); padding: 0 calc(var(--u) * 5); }
+
+        .bar-chart-grid.month-days { gap: 3px; min-width: 0; }
+        .bar-chart-grid.month-days .bar-col { min-width: 0; flex: 1 1 0; }
+        .bar-chart-grid.month-days .bar-track { max-width: none !important; border-radius: 4px; }
+        .bar-chart-grid.month-days .bar-label-bottom { overflow: visible; white-space: nowrap; min-height: 1.2em; }
+        #apHabitBreakdown .month-row { grid-template-columns: 34px 1fr 108px; }
+        #apShare .stacked-bar { background-color: var(--border-color); }
     </style>
 </head>
 <body>
@@ -2288,7 +2308,7 @@
     <button class="watch-sync-pill syncing" id="watchSyncStatus" onclick="forceCloudSync()">🔄 Sync</button>
 
     <div class="watch-section-label">Quick Habit Tracker</div>
-    <div class="watch-hint">▶ starts it • tap the name for +/−</div>
+    <div class="watch-hint">▶ = start<br>Name = + / − time</div>
     <div class="watch-habit-list" id="watchHabitList"></div>
 
     <div class="watch-options" id="watchOptions"></div>
@@ -2297,6 +2317,7 @@
         <button class="watch-exit-btn" onclick="newDayReset()">📅 New Day</button>
         <button class="watch-exit-btn" onclick="closeWatchView()">🖥️ Full View</button>
     </div>
+    <div class="watch-check" id="watchCheck"></div>
 </div>
 
 <!-- Question dialog -->
@@ -2557,7 +2578,38 @@
 
     function minutesOn(dayKey, id) {
         const day = store.days[dayKey];
-        return day ? Math.max(0, sumParts(day.by[id])) : 0;
+        return day ? Math.max(0, totalOf(day, id)) : 0;
+    }
+
+    // by['f' + id] holds the start (in seconds) of each timed session; a session without one is simply added
+    const NO_TIME = 9e9;
+    const SLACK = 90;   // rounding to whole minutes may make neighbours touch
+    function timedOf(day, id) {
+        const starts = day.by['f' + id];
+        if (!starts) return [];
+        const parts = day.by[id] || {};
+        return Object.entries(starts).filter(([key, from]) => from > 0 && from < NO_TIME && Number(parts[key]) > 0)
+            .map(([key, from]) => ({ key, id, from: Number(from), to: Number(from) + Number(parts[key]) * 60 })).sort((a, b) => a.from - b.from);
+    }
+    function totalOf(day, id) {
+        let twice = 0, end = 0;
+        timedOf(day, id).forEach(t => {
+            const both = Math.min(end, t.to) - t.from;
+            if (both > SLACK) twice += both;
+            end = Math.max(end, t.to);
+        });
+        return sumParts(day.by[id]) - Math.round(twice / 60);
+    }
+
+    // Start of the running or paused timer, if its time is one unbroken stretch
+    function startOfTimer(mins) {
+        const t = store.timer;
+        const from = t.isRunning && !t.accumulatedMs ? t.startTime : t.runAt;
+        if (!from) return 0;
+        const span = (t.isRunning ? Date.now() : t.at) - from;
+        const ran = (t.accumulatedMs || 0) + (t.isRunning && t.startTime ? Date.now() - t.startTime : 0);
+        if (Math.abs(span - ran) > 60000 || mins * 60000 > ran + 60000) return 0;   // paused in between, or a longer time typed in
+        return Math.round(from / 1000);
     }
 
     function liveConfig() {
@@ -2596,23 +2648,33 @@
     function writeMinutes(dayKey, id, delta) {
         const day = ensureDay(dayKey);
         const parts = day.by[id] || (day.by[id] = {});
-        const raw = sumParts(parts);
+        const raw = totalOf(day, id);
         const next = Math.max(0, Math.max(0, raw) + delta);
         parts[DEV] = (Number(parts[DEV]) || 0) + (next - raw);
         noteOp({ day: dayKey, id, delta: next - Math.max(0, raw) });
     }
 
-    function writeSession(dayKey, id, sid, mins) {
+    function writeSession(dayKey, id, sid, mins, from = 0) {
         const day = ensureDay(dayKey);
         const parts = day.by[id] || (day.by[id] = {});
         const key = 's' + sid;
-        const before = Number(parts[key]) || 0;
-        parts[key] = Math.max(before, mins);
-        noteOp({ day: dayKey, id, delta: parts[key] - before });
+        const before = Math.max(0, totalOf(day, id));
+        parts[key] = Math.max(Number(parts[key]) || 0, mins);
+        if (from) { const f = day.by['f' + id] || (day.by['f' + id] = {}); f[key] = Math.max(Number(f[key]) || 0, from); }
+        noteOp({ day: dayKey, id, key, delta: Math.max(0, totalOf(day, id)) - before });
     }
 
     function setTimer(patch) {
-        Object.assign(store.timer, patch, { at: nextAt(store.timer.at) });
+        const was = { ...store.timer };
+        const busy = t => !!(t.isRunning || t.accumulatedMs > 0);
+        Object.assign(store.timer, patch, { at: nextAt(was.at), run: was.run || '', runs: was.runs || [], runAt: was.runAt || 0 });
+        const t = store.timer;
+        if (busy(t) && (!busy(was) || t.selectedHabitId !== was.selectedHabitId || t.sid !== was.sid)) {
+            // A new run remembers the runs this device knew about before it
+            t.runs = [was.run, ...t.runs].filter(Boolean).slice(0, 12);
+            t.run = randomText(8);
+            t.runAt = Date.now();
+        }
     }
 
     function setActiveDate(dayKey) {
@@ -2671,7 +2733,12 @@
         commit();
         if (plain) { showToast(label); return; }
         const undo = () => {
-            ops.slice().reverse().forEach(op => writeMinutes(op.day, op.id, -op.delta));
+            ops.slice().reverse().forEach(op => {
+                const day = store.days[op.day], f = op.key && day && day.by['f' + op.id];
+                const goal = minutesOn(op.day, op.id) - op.delta;
+                if (f && f[op.key]) f[op.key] = NO_TIME;   // an undone session no longer covers its minutes
+                writeMinutes(op.day, op.id, goal - minutesOn(op.day, op.id));
+            });
             if (store.active.date !== before.active.date) setActiveDate(before.active.date);
             if (JSON.stringify(store.timer) !== JSON.stringify(before.timer)) {
                 setTimer({ ...before.timer, sid: randomText(8) });
@@ -2853,6 +2920,7 @@
         const got = {};
         docs.forEach(d => { got[d.id] = d.data(); });
         const joining = store.joining && got.config;
+        const dayBefore = store.active.date;
         cloud.config = {};
         cloud.state = got.state ? got.state.at : null;
         cloud.timer = got.timer ? got.timer.at : null;
@@ -2900,7 +2968,9 @@
         }
         if (got.timer && (joining || got.timer.at > store.timer.at)) {
             const t = got.timer;
+            if (!joining) keepLostTimer(store.timer, t, dayBefore);
             store.timer = {
+                run: String(t.run || ''), runs: Array.isArray(t.runs) ? t.runs.map(String) : [], runAt: Number(t.runAt) || 0,
                 isRunning: !!(t.isRunning && t.startTime), startTime: t.startTime || null, accumulatedMs: Number(t.accumulatedMs) || 0,
                 selectedHabitId: Number(t.selectedHabitId) || null, sid: String(t.sid || randomText(8)), confirmedAt: Number(t.confirmedAt) || 0, subject: subjectOf(t.subject) ? t.subject : null, at: t.at
             };
@@ -2917,6 +2987,7 @@
         restoreTimerState();
         if (askOpen && askOpen.closeIf && askOpen.closeIf()) closeAsk(null);
         pushChanges();
+        setTimeout(askLostTimers, 1200);
     }
 
     async function connectCloud() {
@@ -3255,7 +3326,7 @@
 
     // Rows shrink towards the top and bottom so that nothing is cut by the round edge
     function curvePicker() {
-        const rows = askOpen ? document.querySelectorAll('#askCard .pick') : isWatchViewActive ? document.querySelectorAll('#watchHabitList .watch-habit-card') : [];
+        const rows = askOpen ? document.querySelectorAll('#askCard .pick') : isWatchViewActive ? document.querySelectorAll('#watchHabitList .watch-habit-card, .watch-opt, .watch-exit-btn') : [];
         if (!rows.length) return;
         const R = Math.min(window.innerWidth, window.innerHeight) / 2, mid = window.innerHeight / 2;
         const edge = askOpen ? 5 : 15;   // the progress ring sits on the edge of the main screen
@@ -3301,6 +3372,23 @@
     function holdBack() {
         if (isWatchViewActive && !ownBack && !(history.state && history.state.ask)) history.pushState({ ...(history.state || {}), ask: 1 }, '');
     }
+    function backToTimer() {
+        watchOpenId = null;
+        renderWatchView();
+        window.scrollTo(0, 0);
+    }
+    // Using the list below the timer is a step of its own too
+    document.getElementById('watchHabitList').addEventListener('click', () => {
+        if (!isWatchViewActive || ownBack || (history.state && (history.state.list || history.state.ask))) return;
+        history.pushState({ ...(history.state || {}), list: 1 }, '');
+    }, true);
+    // Scrolled back up by finger: that step is over
+    window.addEventListener('scroll', () => {
+        if (!isWatchViewActive || askOpen || ownBack || window.scrollY > 10 || drag || !(history.state && history.state.list)) return;
+        ownBack = true;
+        if (watchOpenId !== null) { watchOpenId = null; renderWatchView(); }
+        history.back();
+    }, { passive: true });
     function freeBack() {
         setTimeout(() => {
             if (askOpen || ownBack || !(history.state && history.state.ask)) return;
@@ -3538,7 +3626,7 @@
         return saved;
     }
 
-    async function dispatchSystemNotification(title, body, tag = 'habit-tracker') {
+    async function dispatchSystemNotification(title, body, tag = 'habit-tracker', data = {}) {
         showToast(`${title} — ${body}`);
 
         if ('vibrate' in navigator) {
@@ -3553,6 +3641,7 @@
                     body,
                     tag,
                     renotify: true,
+                    data,
                     vibrate: [120, 60, 120]
                 });
             } else {
@@ -3565,7 +3654,7 @@
 
     function sendGoalAlert(title, body) {
         if (!notificationsEnabled) return;
-        dispatchSystemNotification(title, body, title);
+        dispatchSystemNotification(title, body, title, { open: 'today' });
     }
 
     function checkGoalNotifications(updatedHabit, prevLogged) {
@@ -3616,6 +3705,7 @@
         if (askOpen && ((askOpen.until && Date.now() > askOpen.until) || (askOpen.closeIf && askOpen.closeIf()))) closeAsk(null);
         checkNewMorning();
         checkRunningTimer();
+        askLostTimers();
         syncTimerControlsUI(timerState.isRunning);
         checkWeekly();
 
@@ -3633,7 +3723,7 @@
             if (nowMins >= targetMins && lastSummaryDate !== todayKey) {
                 localStorage.setItem(LAST_SUMMARY_DATE_KEY, todayKey);
                 const msg = buildDailySummaryMessage();
-                dispatchSystemNotification(msg.title, msg.body, 'daily-summary');
+                dispatchSystemNotification(msg.title, msg.body, 'daily-summary', { open: 'summary', day: getActiveDateKey() });
             }
         }
     }
@@ -3643,7 +3733,35 @@
             await Notification.requestPermission();
         }
         const msg = buildDailySummaryMessage();
-        await dispatchSystemNotification(msg.title, msg.body, 'daily-summary-test');
+        await dispatchSystemNotification(msg.title, msg.body, 'daily-summary-test', { open: 'summary', day: getActiveDateKey() });
+    }
+
+    // What a tapped notification was about
+    function openFromTap(about) {
+        if (!about || !about.open) return;
+        const day = /^\d{4}-\d{2}-\d{2}$/.test(about.day) ? about.day : null;
+        if (askOpen) {
+            // The small "report is ready" message is answered by the tap; any other open question comes first
+            if (about.open === 'week' && document.querySelector('#askCard .ask-title').textContent.startsWith('📅 Week')) closeAsk(null);
+            else { setTimeout(() => openFromTap(about), 700); return; }
+        }
+        if (about.open === 'summary') showDaySummary(day || getActiveDateKey());
+        else if (isWatchViewActive) return;
+        else if (about.open === 'week') openWeek(day || dueSunday());
+        else if (about.open === 'today' && openTab !== 'today') goTab('today');
+    }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.notificationTap) openFromTap(e.data.notificationTap); });
+
+    async function showDaySummary(day) {
+        const snap = day === getActiveDateKey() ? buildDaySnapshot(habits) : historyData[day];
+        const rows = dayGlance(day);
+        await askDialog({
+            title: `📊 ${dayLabel(day)}`,
+            big: snap && snap.totalTarget ? `${formatDuration(snap.effectiveCovered)} / ${formatDuration(snap.totalTarget)}` : '',
+            text: snap && snap.totalLogged ? '' : 'Nothing logged yet.',
+            body: glanceList(rows),
+            buttons: [{ label: 'OK', value: null, kind: 'main' }]
+        });
     }
 
     // Settings Modal Controls
@@ -3885,11 +4003,26 @@
     }, true);
     if (window.visualViewport) window.visualViewport.addEventListener('scroll', holdStraight);
 
+    // The watch browser can slide its whole window over the page: move the page along by the same amount
+    function followWindow() {
+        if (!isWatchViewActive || !onWatch()) return;
+        const v = window.visualViewport;
+        const x = v ? Math.round(v.offsetLeft) : 0, y = v ? Math.round(v.offsetTop) : 0;
+        const root = document.documentElement.style;
+        root.setProperty('--slide-x', x + 'px');
+        root.setProperty('--slide-y', y + 'px');
+        document.getElementById('watchCheck').textContent = `27-1 | ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height} | s ${Math.round(scrollX)},${Math.round(scrollY)} | v ${x},${y}` + (v ? ` ${Math.round(v.width)}x${Math.round(v.height)} z${v.scale.toFixed(2)}` : '');
+    }
+    if (window.visualViewport) ['scroll', 'resize'].forEach(n => window.visualViewport.addEventListener(n, followWindow));
+    window.addEventListener('scroll', followWindow, { passive: true });
+    document.addEventListener('touchend', () => setTimeout(followWindow, 250), { passive: true });
+
     function openWatchView(persist = true) {
         isWatchViewActive = true;
         watchOrderIds = null;
         if (persist) localStorage.setItem(WATCH_MODE_STORAGE_KEY, 'watch');
         document.body.classList.add('watch-mode-active');
+        history.scrollRestoration = 'manual';
         lockSideways(true);
         document.getElementById('watchView').classList.remove('hidden-view');
         renderWatchView();
@@ -3907,6 +4040,7 @@
         isWatchViewActive = false;
         if (persist) localStorage.setItem(WATCH_MODE_STORAGE_KEY, 'normal');
         document.body.classList.remove('watch-mode-active');
+        history.scrollRestoration = 'auto';
         lockSideways(false);
         document.getElementById('watchView').classList.add('hidden-view');
         renderAll();
@@ -4004,11 +4138,15 @@
             ? 'Not supported'
             : ({ 60: '1 min', 120: '2 min' }[appSettings.keepAwakeSec] || 'Off');
         const vib = !('vibrate' in navigator) ? 'Not supported' : (appSettings.vibrate ? 'On' : 'Off');
-        el.innerHTML = `
+        const html = `
             <button class="watch-opt" onclick="cycleWatchOption('awake')">🔆 Keep screen on <strong>${awake}</strong></button>
             <button class="watch-opt" onclick="cycleWatchOption('vibrate')">📳 Vibration <strong>${vib}</strong></button>
             <button class="watch-opt" onclick="cycleWatchOption('order')">↕️ Tile order <strong>${appSettings.watchOrder === 'frequent' ? 'Most used' : 'My list'}</strong></button>
         `;
+        if (el.dataset.shown === html) return;   // redrawing under the finger would stop the scrolling
+        el.dataset.shown = html;
+        el.innerHTML = html;
+        curvePicker();
     }
 
     function cycleWatchOption(which) {
@@ -4039,6 +4177,14 @@
         restoreTimerState();
         renderSyncBox();
         if (place) returnTo(place);
+        const link = new URL(location.href);
+        if (link.searchParams.has('open')) {   // the app was closed when the notification was tapped
+            const about = { open: link.searchParams.get('open'), day: link.searchParams.get('day') };
+            link.searchParams.delete('open');
+            link.searchParams.delete('day');
+            history.replaceState(history.state, '', link.pathname + link.search + link.hash);
+            setTimeout(() => openFromTap(about), 300);
+        }
         checkScheduledTasks();
 
         // Watch view: URL param -> saved choice -> small screen
@@ -4451,6 +4597,17 @@
     }
 
     // One line per activity: name and time on top, bar with the details below
+    // Sleep cannot be made up later: count full nights. Short daily habits (up to 1 hour): count the days done. The rest: average.
+    function habitKind(h) { return isSleepId(h.id) ? 'sleep' : h.target > 0 && h.target <= 60 ? 'daily' : 'avg'; }
+    function countDay(t, h, isToday) {
+        const hit = h.target > 0 && h.logged >= h.target;
+        if (h.logged > 0) t.used++;
+        if (hit) t.hit++;
+        if (h.target > 0 && (hit || !isToday)) t.due++;   // today is not over yet
+    }
+    function nights(t) { return `${t.hit} of ${t.used} ${t.used === 1 ? 'night' : 'nights'} full`; }
+    function daysDone(t) { return `Done ${t.hit} of ${t.due} ${t.due === 1 ? 'day' : 'days'}`; }
+
     function activityLine(h, time, pct, streak, notes) {
         return `
             <div class="line-row">
@@ -4538,34 +4695,8 @@
             document.getElementById('apChartSubtitle').textContent = 'Tap a bar for details';
             document.getElementById('apBreakdownSubtitle').textContent = `${niceDate}${analyticsTagFilter === 'All' ? '' : ' • #' + analyticsTagFilter}`;
 
-            const maxMins = Math.max(60, ...items.map(h => h.logged || 0));
-            const chartEl = document.getElementById('apBarChart');
-
-            if (items.length === 0 || totalLogged === 0) {
-                chartEl.innerHTML = `<div class="empty-chart-msg">No logged time found for ${escapeAttr(niceDate)}${analyticsTagFilter !== 'All' ? ' under #' + escapeAttr(analyticsTagFilter) : ''}.</div>`;
-            } else {
-                chartEl.innerHTML = `<div class="bar-chart-grid rotated-labels">${items.map(h => {
-                    const heightPct = Math.round((h.logged / maxMins) * 100);
-                    const goalPct = h.target > 0 ? Math.round((h.logged / h.target) * 100) : 100;
-                    const idx = chartTooltipData.length;
-                    chartTooltipData.push({
-                        title: h.name,
-                        lines: [
-                            `Logged: ${formatDuration(h.logged)}${h.target > 0 ? ` / ${formatDuration(h.target)} (${goalPct}%)` : ' (Open)'}`,
-                            `Tags: ${(h.tags && h.tags.length) ? h.tags.map(t => '#' + t).join(', ') : 'None'}`
-                        ]
-                    });
-                    return `
-                        <div class="bar-col" onclick="showChartTooltip(event, ${idx})" onmouseenter="showChartTooltip(event, ${idx})" onmouseleave="hideChartTooltip()">
-                            <div class="bar-val-top">${h.logged > 0 ? formatDuration(h.logged) : '0m'}</div>
-                            <div class="bar-track">
-                                <div class="bar-fill" style="height: ${heightPct}%; background-color: ${tone(h.color)}"></div>
-                            </div>
-                            <div class="bar-label-bottom">${escapeAttr(h.name)}</div>
-                        </div>
-                    `;
-                }).join('')}</div>`;
-            }
+            // One day needs no chart: the list below says the same with full names
+            document.getElementById('apBarChart').innerHTML = '<div class="empty-chart-msg"></div>';
 
             const sorted = [...items].sort((a, b) => b.logged - a.logged);
             document.getElementById('apHabitBreakdown').innerHTML = sorted.length === 0
@@ -4585,7 +4716,7 @@
                 const free = 1440 - totalLogged;
                 document.getElementById('apShare').innerHTML = `
                     <div class="share-head"><span>Where the time went</span><span>${free < 0 ? `⚠️ ${formatDuration(-free)} over 24h` : analyticsTagFilter === 'All' ? `${formatDuration(free)} not logged` : ''}</span></div>
-                    <div class="stacked-bar">${sorted.filter(h => h.logged > 0).map(h => `<div class="stacked-segment" style="width:${(h.logged / totalLogged) * 100}%; background-color:${tone(h.color)}" title="${escapeAttr(h.name)}: ${formatDuration(h.logged)}"></div>`).join('')}</div>`;
+                    <div class="stacked-bar">${sorted.filter(h => h.logged > 0).map(h => `<div class="stacked-segment" style="width:${(h.logged / Math.max(1440, totalLogged)) * 100}%; background-color:${tone(h.color)}" title="${escapeAttr(h.name)}: ${formatDuration(h.logged)}"></div>`).join('')}</div>`;
             }
             return;
         }
@@ -4600,6 +4731,7 @@
         const dateList = getDateKeysEndingAt(selectedAnalyticsDate, numDays);
 
         let totalPeriodMins = 0;
+        let awakeMins = 0, awakeDays = 0;
         let totalPeriodCovered = 0;
         let totalPeriodTarget = 0;
         let activeDays = 0;
@@ -4618,6 +4750,8 @@
             const target = targeted.reduce((s, h) => s + h.target, 0);
             const covered = targeted.reduce((s, h) => s + Math.min(h.logged || 0, h.target), 0);
 
+            const awake = items.reduce((t, h) => t + (isSleepId(h.id) ? 0 : h.logged || 0), 0);
+            if (awake > 0) { awakeMins += awake; awakeDays++; }
             if (logged > 0) {
                 activeDays++;
                 totalPeriodMins += logged;
@@ -4631,9 +4765,11 @@
             items.forEach(h => {
                 const key = h.name;
                 if (!habitTotals[key]) {
-                    habitTotals[key] = { id: h.id, name: h.name, color: h.color || '#3b82f6', logged: 0, targetSum: 0, daysActive: 0 };
+                    habitTotals[key] = { id: h.id, name: h.name, color: h.color || '#3b82f6', logged: 0, targetSum: 0, daysActive: 0, target: 0, used: 0, hit: 0, due: 0 };
                 }
                 habitTotals[key].logged += (h.logged || 0);
+                if (h.target > 0) habitTotals[key].target = h.target;
+                if (logged > 0) countDay(habitTotals[key], h, d.key === activeKey);
                 if ((h.logged || 0) > 0) {
                     habitTotals[key].daysActive += 1;
                     habitTotals[key].targetSum += (h.target || 0);
@@ -4648,13 +4784,13 @@
             };
         });
 
-        const avgMins = activeDays > 0 ? Math.round(totalPeriodMins / activeDays) : 0;
+        const avgMins = awakeDays > 0 ? Math.round(awakeMins / awakeDays) : 0;
         const consistencyPct = totalPeriodTarget > 0 ? Math.min(100, Math.round((totalPeriodCovered / totalPeriodTarget) * 100)) : 0;
 
         document.getElementById('apTotalTime').textContent = formatDuration(totalPeriodMins);
         document.getElementById('apTotalSub').textContent = `${numDays}d ending ${dateList[dateList.length - 1].shortDate}`;
         document.getElementById('apAvgTime').textContent = formatDuration(avgMins);
-        document.getElementById('apAvgSub').textContent = activeDays > 0 ? `Across ${activeDays} logged day${activeDays > 1 ? 's' : ''}` : 'No days logged yet';
+        document.getElementById('apAvgSub').textContent = awakeDays > 0 ? `Without sleep, ${awakeDays} day${awakeDays > 1 ? 's' : ''}` : 'Without sleep';
         document.getElementById('apConsistency').textContent = `${consistencyPct}%`;
         document.getElementById('apConsistencySub').textContent = 'On logged days';
         document.getElementById('apTrackedDays').textContent = `${activeDays} / ${numDays}`;
@@ -4672,27 +4808,24 @@
         if (totalPeriodMins === 0) {
             chartEl.innerHTML = `<div class="empty-chart-msg">No logged history found for this ${numDays}-day window.</div>`;
         } else {
-            chartEl.innerHTML = `<div class="bar-chart-grid" style="${numDays === 30 ? 'gap:4px;' : ''}">${daySeries.map(d => {
+            chartEl.innerHTML = `<div class="bar-chart-grid ${numDays === 30 ? 'month-days' : ''}">${daySeries.map(d => {
                 const hPct = Math.round((d.logged / maxDayMins) * 100);
-                const label = numDays === 7 ? d.shortDay : String(d.dayNum);
-                const barColor = d.key === activeKey ? 'var(--accent-green)' : getStatusColor(d.pct);
+                const label = numDays === 7 ? d.shortDay : (dateList.length - 1 - dateList.indexOf(dateList.find(x => x.key === d.key))) % 5 === 0 ? String(d.dayNum) : '';
+                const barColor = getStatusColor(d.pct);
                 const topVal = numDays === 7
                     ? (d.logged > 0 ? formatDuration(d.logged) : '')
-                    : (d.logged >= 60 ? `${Math.round(d.logged / 60)}h` : '');
+                    : '';
                 const idx = chartTooltipData.length;
                 chartTooltipData.push({
                     title: `${d.shortDay}, ${d.shortDate}`,
-                    lines: [
-                        `Logged: ${formatDuration(d.logged)}`,
-                        `Target Met: ${d.pct}%`
-                    ]
+                    lines: d.logged ? [`Logged: ${formatDuration(d.logged)}`, `Target Met: ${d.pct}%`] : ['Nothing logged']
                 });
                 return `
-                    <div class="bar-col" style="${numDays === 30 ? 'min-width:14px;' : ''}" 
+                    <div class="bar-col" 
                         onclick="showChartTooltip(event, ${idx})" onmouseenter="showChartTooltip(event, ${idx})" onmouseleave="hideChartTooltip()">
                         <div class="bar-val-top">${topVal}</div>
                         <div class="bar-track" style="${numDays === 30 ? 'max-width:18px;' : ''}">
-                            <div class="bar-fill" style="height: ${hPct}%; background-color: ${barColor}"></div>
+                            ${d.logged ? `<div class="bar-fill" style="height: ${hPct}%; background-color: ${barColor}"></div>` : ''}
                         </div>
                         <div class="bar-label-bottom">${label}</div>
                     </div>
@@ -4707,9 +4840,15 @@
         } else {
             breakdownEl.innerHTML = breakdownArr.map(h => {
                 const share = totalPeriodMins > 0 ? Math.round((h.logged / totalPeriodMins) * 100) : 0;
-                const avgHabit = activeDays > 0 ? Math.round(h.logged / activeDays) : 0;
+                const kind = habitKind(h);
+                const streak = calculateHabitStreak(h, liveHistory);
+                const part = share ? `${share}% of time` : '';
+                if (kind !== 'avg' && (kind === 'sleep' ? h.used : h.due))
+                    return activityLine(h, `<b>${formatDuration(h.logged)}</b>`, Math.round(h.hit / (kind === 'sleep' ? h.used : h.due) * 100), streak, [kind === 'sleep' ? nights(h) : daysDone(h), part]);
+                if (!h.logged) return activityLine(h, '<b>0m</b>', 0, streak, ['No entries']);
+                const avgHabit = Math.round(h.logged / h.used);
                 const targetPct = h.targetSum > 0 ? Math.min(100, Math.round((h.logged / h.targetSum) * 100)) : share;
-                return activityLine(h, `<b>${formatDuration(h.logged)}</b>`, targetPct, calculateHabitStreak(h, liveHistory), [`${formatDuration(avgHabit)}/day`, h.targetSum > 0 ? `${targetPct}%` : '', `${share}% of time`]);
+                return activityLine(h, `<b>${formatDuration(h.logged)}</b>`, targetPct, calculateHabitStreak(h, liveHistory), [`${formatDuration(avgHabit)}/day (${h.used} ${h.used === 1 ? 'day' : 'days'})`, h.targetSum > 0 ? `${targetPct}%` : '', part]);
             }).join('');
         }
     }
@@ -4738,10 +4877,14 @@
             if (logged <= 0) return;
             m.days++;
             m.total += logged;
+            const awake = items.reduce((t, h) => t + (isSleepId(h.id) ? 0 : h.logged), 0);
+            if (awake > 0) { m.awake = (m.awake || 0) + awake; m.awakeDays = (m.awakeDays || 0) + 1; }
             items.forEach(h => {
                 m.target += h.target;
                 m.covered += Math.min(h.logged, h.target);
-                const p = perHabit[h.id] || (perHabit[h.id] = { mins: {}, sum: 0 });
+                const p = perHabit[h.id] || (perHabit[h.id] = { id: h.id, target: 0, mins: {}, by: {}, sum: 0 });
+                if (h.target > 0) p.target = h.target;
+                countDay(p.by[m.key] || (p.by[m.key] = { used: 0, hit: 0, due: 0 }), h, k === getActiveDateKey());
                 p.name = h.name;
                 p.color = h.color;
                 p.mins[m.key] = (p.mins[m.key] || 0) + h.logged;
@@ -4749,10 +4892,11 @@
             });
         });
         months.forEach(m => {
-            m.avg = m.days ? Math.round(m.total / m.days) : 0;
+            m.avg = m.awakeDays ? Math.round(m.awake / m.awakeDays) : 0;
             m.pct = m.target ? Math.min(100, Math.round((m.covered / m.target) * 100)) : 0;
         });
 
+        while (months.length > 1 && !months[0].days) months.shift();
         const used = months.filter(m => m.days);
         const total = used.reduce((s, m) => s + m.total, 0);
         const days = used.reduce((s, m) => s + m.days, 0);
@@ -4761,16 +4905,17 @@
         const best = used.reduce((b, m) => (!b || m.avg > b.avg ? m : b), null);
         const set = (id, text) => { document.getElementById(id).textContent = text; };
         set('apTotalTime', formatDuration(total));
-        set('apTotalSub', `${months[0].label} – ${months[5].full}`);
-        set('apAvgTime', formatDuration(days ? total / days : 0));
-        set('apAvgSub', 'Per logged day');
+        set('apTotalSub', `${months.length > 1 ? months[0].label + ' – ' : ''}${months[months.length - 1].full}`);
+        const awakeAll = used.reduce((t, m) => t + (m.awakeDays || 0), 0);
+        set('apAvgTime', formatDuration(awakeAll ? used.reduce((t, m) => t + (m.awake || 0), 0) / awakeAll : 0));
+        set('apAvgSub', 'Without sleep');
         set('apConsistency', `${target ? Math.round((covered / target) * 100) : 0}%`);
         set('apConsistencySub', 'On logged days');
         set('apTrackedDays', String(days));
         set('apBestDaySub', best ? `Best month: ${best.label}` : 'Start logging daily');
-        set('apChartTitle', 'Average per day, by month');
+        set('apChartTitle', 'Average per day, without sleep');
         set('apChartSubtitle', 'Tap a month for details');
-        set('apBreakdownSubtitle', 'Average per logged day');
+        set('apBreakdownSubtitle', 'Month by month');
 
         const chartEl = document.getElementById('apBarChart');
         const listEl = document.getElementById('apHabitBreakdown');
@@ -4792,12 +4937,18 @@
         }).join('')}</div>`;
 
         listEl.innerHTML = Object.values(perHabit).filter(p => p.sum > 0).sort((a, b) => b.sum - a.sum).map(p => {
-            const avgs = used.map(m => ({ m, avg: Math.round((p.mins[m.key] || 0) / m.days) }));
-            const top = Math.max(1, ...avgs.map(a => a.avg));
+            const kind = habitKind(p);
+            const avgs = used.map(m => {
+                const t = p.by[m.key] || { used: 0, hit: 0, due: 0 };
+                if (kind === 'avg') { const avg = t.used ? Math.round(p.mins[m.key] / t.used) : 0; return { m, avg, text: t.used ? `${formatDuration(avg)}/day` : 'No entries' }; }
+                const all = kind === 'sleep' ? t.used : t.due;
+                return { m, avg: all ? t.hit / all * 100 : 0, text: !all ? 'No entries' : `${t.hit} of ${all} ${kind === 'sleep' ? 'nights' : 'days'}` };
+            });
+            const top = kind === 'avg' ? Math.max(1, ...avgs.map(a => a.avg)) : 100;
             return `
                 <div class="habit-bar-row">
                     <div class="habit-bar-head"><span class="breakdown-left"><span class="dot" style="background-color:${tone(p.color)}"></span><strong>${escapeAttr(p.name)}</strong></span></div>
-                    ${avgs.map(a => `<div class="month-row"><span>${a.m.label}</span><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.round((a.avg / top) * 100)}%; background-color:${tone(p.color)}"></div></div><span>${formatDuration(a.avg)}/day</span></div>`).join('')}
+                    ${avgs.map(a => `<div class="month-row"><span>${a.m.label}</span><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.round((a.avg / top) * 100)}%; background-color:${tone(p.color)}"></div></div><span>${a.text}</span></div>`).join('')}
                 </div>`;
         }).join('');
     }
@@ -5325,7 +5476,11 @@
             if (askOpen) holdBack();
             return;
         }
-        if (isWatchViewActive) { closeAsk(null); return; }
+        if (isWatchViewActive) {
+            if (askOpen) closeAsk(null);
+            else if (!(history.state && history.state.list)) backToTimer();
+            return;
+        }
         if (askOpen) closeAsk(null);
         if (openTab === 'week' && weekFrom === 'settings') { openSettingsModal(); return; }
         showTab('today');
@@ -5627,6 +5782,104 @@
         return a > b ? (m >= a || m < b) : (m >= a && m < b);
     }
 
+    // This device's timer lost against one started elsewhere that knew nothing of it: keep its time for a question
+    function keepLostTimer(mine, other, day) {
+        if (!other.run || !mine.run || mine.run === other.run || (other.runs || []).includes(mine.run)) return;
+        if (!(mine.isRunning || mine.accumulatedMs > 0) || !store.habits[mine.selectedHabitId]) return;
+        let ms = mine.accumulatedMs || 0;
+        let began = 0;
+        if (mine.isRunning && mine.startTime) {
+            let from = mine.startTime, to = Date.now();
+            if (other.runAt > from) to = Math.min(to, other.runAt);       // it counts until the other one began
+            else if (other.selectedHabitId === mine.selectedHabitId) {    // same activity: never count the same minutes twice
+                if (other.isRunning) to = from; else from = Math.min(to, Math.max(from, other.at));
+            }
+            if (!ms) began = Math.round(from / 1000);
+            ms += Math.max(0, to - from);
+        }
+        const mins = Math.round(ms / 60000);
+        if (mins < 1) return;
+        store.lost = [...(store.lost || []).filter(l => l.run !== mine.run), { run: mine.run, id: mine.selectedHabitId, subject: mine.subject || null, mins, day, from: began }].slice(-5);
+    }
+
+    let lostLater = false;
+    const sameTimeLater = new Set();
+    function sameTimeClash() {
+        const today = getActiveDateKey();
+        for (const dayKey of [today, addDaysToDateKey(today, -1)]) {
+            const day = store.days[dayKey];
+            if (!day) continue;
+            const all = habits.flatMap(h => timedOf(day, h.id)).sort((a, b) => a.from - b.from);
+            for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+                const a = all[i], b = all[j];
+                const mins = Math.round((Math.min(a.to, b.to) - b.from) / 60);
+                const mark = 's' + [a.key, b.key].sort().join('_');
+                if (a.id !== b.id && mins >= 3 && !(day.by.k && day.by.k[mark]) && !sameTimeLater.has(mark)) return { dayKey, a, b, mins, mark };
+            }
+        }
+        return null;
+    }
+
+    async function askSameTime() {
+        const c = sameTimeClash();
+        if (!c) return;
+        const one = findHabit(c.a.id), two = findHabit(c.b.id);
+        const clock = sec => new Date(sec * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        const settled = () => { const d = store.days[c.dayKey]; return !!(d && d.by.k && d.by.k[c.mark]); };
+        const pick = await askDialog({
+            title: 'Two activities at the same time',
+            text: `${one.name} and ${two.name} were both timed from ${clock(c.b.from)} to ${clock(Math.min(c.a.to, c.b.to))} (${formatDuration(c.mins)}). What were you doing then?`,
+            buttons: [
+                { label: one.name, value: 'one', kind: 'main' },
+                { label: two.name, value: 'two', kind: 'main' },
+                { label: 'Both, keep both', value: 'both' }
+            ],
+            closeIf: settled
+        });
+        if (settled()) return;
+        if (!pick) { sameTimeLater.add(c.mark); return; }   // asked again when the app is opened next
+        const cutId = pick === 'one' ? two : one;
+        const save = () => {
+            const by = ensureDay(c.dayKey).by;
+            (by.k || (by.k = {}))[c.mark] = 1;
+            if (pick !== 'both') writeMinutes(c.dayKey, cutId.id, -c.mins);
+        };
+        if (pick === 'both') { save(); commit(); }
+        else withUndo(`${cutId.name} −${formatDuration(c.mins)}`, save);
+        setTimeout(askLostTimers, 1500);
+    }
+
+    async function askLostTimers() {
+        const l = (store.lost || [])[0];
+        if (askOpen || document.hidden || sleepingNow()) return;
+        if (!l || lostLater) { askSameTime(); return; }
+        const h = findHabit(l.id);
+        const drop = () => { store.lost = store.lost.filter(x => x.run !== l.run); saveStore(); };
+        if (!h) { drop(); return; }
+        const pick = await askDialog({
+            title: `⏱️ ${h.name}: ${formatDuration(l.mins)}`,
+            text: 'This timer was also running on this device while it had no internet. Add its time?',
+            buttons: [
+                { label: `Add ${formatDuration(l.mins)}`, value: 'add', kind: 'main' },
+                { label: 'Change the time', value: 'edit' },
+                { label: "Don't add", value: 'no' }
+            ]
+        });
+        if (!pick) { lostLater = true; return; }   // closed without an answer: asked again when the app is opened next
+        if (pick === 'no') { drop(); askLostTimers(); return; }
+        const mins = pick === 'edit' ? await askMinutes(h.name, 'How long was it really?', Math.max(5, l.mins)) : l.mins;
+        if (mins === null) { lostLater = true; return; }
+        const prev = h.logged;
+        withUndo(`${h.name} +${formatDuration(mins)} ✓`, () => {
+            const from = mins <= l.mins ? l.from || 0 : 0;
+            writeSession(l.day, l.id, l.run, mins, from);
+            if (l.subject) writeSession(l.day, 't' + l.subject, l.run, mins, from);
+            store.lost = store.lost.filter(x => x.run !== l.run);
+        });
+        if (l.day === getActiveDateKey()) afterLog(h.id, prev);
+        setTimeout(askLostTimers, 1500);
+    }
+
     async function checkRunningTimer() {
         if (!checkDue()) return;
         const h = findHabit(timerState.selectedHabitId);
@@ -5688,6 +5941,7 @@
                 p.color = h.color;
                 p.covered += Math.min(h.logged, h.target);
                 p.target += h.target;
+                countDay(p.by || (p.by = { used: 0, hit: 0, due: 0 }), h, k === getActiveDateKey());
             });
         }
         const list = Object.values(per).filter(p => p.target > 0)
@@ -5748,11 +6002,11 @@
                     : `<div class="week-line none"><div class="week-line-top"><span class="week-name">${name}</span><span class="week-num">${d.key > getActiveDateKey() ? 'Not yet' : 'Nothing logged'}</span></div></div>`;
             }).join('');
         } else if (weekTab === 'acts') {
-            const short = [...w.list].sort((a, b) => (b.target - b.covered) - (a.target - a.covered))[0];
+            const short = [...(w.list.some(q => !isSleepId(q.id)) ? w.list.filter(q => !isSleepId(q.id)) : w.list)].sort((a, b) => (b.target - b.covered) - (a.target - a.covered))[0];
             const gap = short.target - short.covered;
             const was = Object.fromEntries(prev.list.map(q => [q.id, q.pct]));
             rows = `<div class="week-note">${gap > 0 ? `🎯 Most time missed: <strong>${escapeAttr(short.name)}</strong>, ${formatDuration(gap)}` : '🏆 Every target was met!'}</div>`
-                + w.list.map(q => weekLine(escapeAttr(q.name), tone(q.color), T(q.covered), T(q.target), q.id in was ? arrow(q.pct - was[q.id]) : '')).join('')
+                + w.list.map(q => isSleepId(q.id) && q.by.used ? weekLine(escapeAttr(q.name), tone(q.color), N(q.by.hit), { n: q.by.used, t: `${q.by.used} ${q.by.used === 1 ? 'night' : 'nights'} full` }) : weekLine(escapeAttr(q.name), tone(q.color), T(q.covered), T(q.target), q.id in was ? arrow(q.pct - was[q.id]) : '')).join('')
                 ;
         } else {
             rows = asked.map(q => weekLine(q.name, q.color, N(q.q), q.t ? N(q.t) : null)).join('');
@@ -5797,7 +6051,7 @@
         if (!w.list.length) return;
         if (notificationsEnabled) {
             const low = w.list[w.list.length - 1];
-            dispatchSystemNotification('📅 Weekly report', `${w.pct}% of plan done • 🏆 ${w.list[0].name}${low !== w.list[0] ? ` • 🎯 ${low.name}` : ''}`, 'weekly-report');
+            dispatchSystemNotification('📅 Weekly report', `${w.pct}% of plan done • 🏆 ${w.list[0].name}${low !== w.list[0] ? ` • 🎯 ${low.name}` : ''}`, 'weekly-report', { open: 'week', day: sunday });
         }
         if (!isWatchViewActive) showWeeklyReport(sunday);
     }
@@ -5897,8 +6151,9 @@
     // Puts the timer's minutes into the current tracking day, then clears or restarts the timer
     function bookTimer(mins, next = {}) {
         const id = timerState.selectedHabitId;
-        if (findHabit(id)) writeSession(getActiveDateKey(), id, store.timer.sid, mins);
-        if (timerSubject()) writeSession(getActiveDateKey(), 't' + timerState.subject, store.timer.sid, mins);
+        const from = startOfTimer(mins);
+        if (findHabit(id)) writeSession(getActiveDateKey(), id, store.timer.run || store.timer.sid, mins, from);
+        if (timerSubject()) writeSession(getActiveDateKey(), 't' + timerState.subject, store.timer.run || store.timer.sid, mins, from);
         setTimer({ isRunning: false, startTime: null, accumulatedMs: 0, subject: null, sid: randomText(8), ...next });
     }
 

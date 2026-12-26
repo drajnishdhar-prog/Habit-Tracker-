@@ -53,13 +53,16 @@ self.addEventListener('fetch', (event) => {
     })());
 });
 
-// Tapping a notification opens the Habit Tracker, not another app from the same address
+// Tapping a notification opens the Habit Tracker (not another app from the same address) at what it was about
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
+    const about = event.notification.data || {};
     event.waitUntil(
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
             const mine = list.find((client) => client.url.startsWith(self.registration.scope));
-            return mine ? mine.focus() : self.clients.openWindow('./');
+            if (!mine) return self.clients.openWindow(about.open ? './?open=' + about.open + '&day=' + (about.day || '') : './');
+            mine.postMessage({ notificationTap: about });
+            return mine.focus().catch(() => {});
         })
     );
 });
