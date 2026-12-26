@@ -1902,6 +1902,9 @@
                 -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 10px), #000 calc(100% - 9px)); mask: radial-gradient(closest-side, transparent calc(100% - 10px), #000 calc(100% - 9px)); }
         }
         @media (min-width: 400px) { body.watch-mode-active .toast { top: 44px; max-width: 66vw; padding: 10px 18px; } }
+        #backToWatch { display: none; }
+        body.tiny-screen:not(.watch-mode-active) { padding-top: 64px; }
+        body.tiny-screen:not(.watch-mode-active) #backToWatch { display: block; position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 950; min-height: 46px; padding: 8px 20px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 1rem; white-space: nowrap; }
     </style>
 </head>
 <body>
@@ -2165,6 +2168,7 @@
         </div>
     </div>
 
+    <button id="backToWatch" onclick="openWatchView()">⌚ Watch view</button>
     <nav class="bottom-nav" aria-label="Main">
         <button id="navToday" onclick="goTab('today')"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Today</button>
         <button id="navPlan" onclick="openPlan()"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span id="planNavBtn">Plan</span></button>
@@ -2205,6 +2209,7 @@
 
     <div class="watch-options" id="watchOptions"></div>
     <div class="watch-footer-actions">
+        <button class="watch-exit-btn" onclick="location.reload()">🔄 Refresh</button>
         <button class="watch-exit-btn" onclick="newDayReset()">📅 New Day</button>
         <button class="watch-exit-btn" onclick="closeWatchView()">🖥️ Full View</button>
     </div>
@@ -3684,7 +3689,11 @@
         keepScreenOn();
     }
 
+    // A real watch: the whole screen is tiny, not just the window
+    function onWatch() { return Math.max(screen.width, screen.height) <= 520; }
+
     function closeWatchView(persist = true) {
+        if (onWatch()) persist = false;
         releaseScreen();
         isWatchViewActive = false;
         if (persist) localStorage.setItem(WATCH_MODE_STORAGE_KEY, 'normal');
@@ -3823,7 +3832,8 @@
         const forceFull = urlParams.get('watch') === '0' || urlParams.get('mode') === 'normal';
         const savedViewMode = localStorage.getItem(WATCH_MODE_STORAGE_KEY);
         const isWatchViewport = window.innerWidth <= 480 && window.innerHeight <= 500;
-        if (forceWatch) openWatchView(true);
+        document.body.classList.toggle('tiny-screen', onWatch());
+        if (forceWatch || onWatch()) openWatchView(true);
         else if (forceFull) closeWatchView(true);
         else if (savedViewMode === 'watch') openWatchView(false);
         else if (savedViewMode !== 'normal' && isWatchViewport) openWatchView(false);
