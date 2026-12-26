@@ -1,47 +1,65 @@
-const CACHE_NAME = 'habit-tracker-shell-v1';
-const ASSETS = ['./', './index.html'];
+// Habit Tracker service worker: opens the app without internet and handles notification taps
+const PREFIX = 'habit-tracker-';
+const CACHE_NAME = PREFIX + 'shell-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const SLOW_NET_MS = 4000;
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
-    );
     self.skipWaiting();
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) =>
+            // One missing file must not stop the others from being saved
+            Promise.all(ASSETS.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {})))
+        )
+    );
 });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        caches.keys().then((keys) =>
-            Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-        )
+        caches.keys()
+            // Other apps on the same github.io address keep their own copies: delete only this app's old ones
+            .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k))))
+            .then(() => self.clients.claim())
     );
-    self.clients.claim();
 });
 
-// Network-first fetch so updates appear right away, with offline fallback
+async function savedCopy(request) {
+    const cache = await caches.open(CACHE_NAME);
+    const isPage = request.mode === 'navigate';
+    // "?watch=1" and similar open the same page
+    return (await cache.match(request, { ignoreSearch: isPage })) || (isPage ? cache.match('./index.html') : undefined);
+}
+
+// Newest version first; the saved copy is used when the internet is off, broken or very slow
 self.addEventListener('fetch', (event) => {
-    if (event.request.method !== 'GET') return;
-    if (!event.request.url.startsWith(self.location.origin)) return;
+    const request = event.request;
+    if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
 
-    event.respondWith(
-        fetch(event.request)
-            .then((response) => {
-                const clone = response.clone();
-                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-                return response;
-            })
-            .catch(() => caches.match(event.request))
-    );
+    const fromNet = fetch(request, request.mode === 'navigate' ? {} : { cache: 'no-cache' }).then(async (response) => {
+        // Never save an error page over the working copy
+        if (response.ok && response.type === 'basic') {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, response.clone());
+        }
+        return response;
+    });
+    event.waitUntil(fromNet.catch(() => {}));
+
+    event.respondWith((async () => {
+        const slow = new Promise((resolve) => setTimeout(resolve, SLOW_NET_MS, null));
+        const first = await Promise.race([fromNet.catch(() => null), slow]);
+        if (first && first.ok) return first;
+        return (await savedCopy(request)) || first || fromNet;
+    })());
 });
 
-// Focus or open the tracker when tapping a notification
+// Tapping a notification opens the Habit Tracker, not another app from the same address
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
     event.waitUntil(
-        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
-            for (const client of clientsList) {
-                if ('focus' in client) return client.focus();
-            }
-            if (self.clients.openWindow) return self.clients.openWindow('./');
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+            const mine = list.find((client) => client.url.startsWith(self.registration.scope));
+            return mine ? mine.focus() : self.clients.openWindow('./');
         })
     );
 });
