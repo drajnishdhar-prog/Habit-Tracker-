@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Habit Tracker">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <title>Habit & Time Tracker</title>
     <style>
         :root {
@@ -1697,6 +1701,7 @@
         .goal-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
         .goal-head span { color: var(--text-secondary); font-size: 0.9rem; white-space: nowrap; }
         .goal-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.84rem; color: var(--text-secondary); }
+        body:not(.watch-mode-active) { padding-top: max(16px, env(safe-area-inset-top)); }
     </style>
 </head>
 <body>
@@ -1887,6 +1892,11 @@
     <div id="settingsView" class="hidden-view" onchange="saveAppSettings()">
         <div class="analytics-page-bar"><h1>Settings</h1></div>
         <div class="settings-grid">
+        <div class="setting-group">
+            <div class="setting-row"><strong>📲 App</strong></div>
+            <div id="installBox"></div>
+        </div>
+
         <div class="setting-group">
             <div class="setting-row"><strong>Alerts</strong><button class="header-action-btn" id="notifToggleBtn" onclick="toggleNotifications()">🔕 Alerts Off</button></div>
             <div class="setting-row"><strong>Theme</strong><button class="header-action-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark</button></div>
@@ -3593,7 +3603,9 @@
     function init() {
         derive();
         saveStore();
-        goTab('today');
+        if (history.state && history.state.tab) history.replaceState(null, '');
+        showTab('today');
+        renderInstallBox();
         applyTheme(currentTheme);
         updateNotifButton();
         registerServiceWorker();
@@ -3813,6 +3825,13 @@
     // Bottom bar
     const TABS = { today: 'dashboardView', plan: 'planView', analytics: 'analyticsView', settings: 'settingsView' };
     function goTab(name) {
+        const away = !!(history.state && history.state.tab);
+        if (name !== 'today' && !away) history.pushState({ tab: 1 }, '');
+        if (name === 'today' && away) { history.back(); return; }
+        showTab(name);
+    }
+
+    function showTab(name) {
         hideChartTooltip();
         Object.entries(TABS).forEach(([t, id]) => {
             document.getElementById(id).classList.toggle('hidden-view', t !== name);
@@ -4844,6 +4863,51 @@
         if (pick) { editGoal(g.id, { seen: true }); commit(); }
         if (pick === 'again') await newGoal(store.goals[g.id]);
     }
+
+    // =========================================================
+    // INSTALL AS AN APP
+    // =========================================================
+    let installPrompt = null;
+
+    function isInstalledApp() {
+        return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    }
+
+    function renderInstallBox() {
+        const el = document.getElementById('installBox');
+        if (!el) return;
+        el.innerHTML = isInstalledApp()
+            ? '<div class="setting-help">Installed ✓ You are using the app.</div>'
+            : `<button class="btn-add" onclick="installApp()">Install on this device</button>
+               <div class="setting-help">Your data and private sync stay as they are.</div>`;
+    }
+
+    async function installApp() {
+        if (!installPrompt) {
+            const apple = /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+            await askDialog({
+                title: 'Install from the browser menu',
+                text: apple ? 'Tap the Share button, then "Add to Home Screen".' : 'Tap ⋮ at the top right of the browser, then "Add to Home screen" or "Install app".',
+                buttons: [{ label: 'OK', value: true, kind: 'main' }]
+            });
+            return;
+        }
+        const p = installPrompt;
+        installPrompt = null;
+        p.prompt();
+        await p.userChoice;
+        renderInstallBox();
+    }
+
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+    window.addEventListener('appinstalled', () => { installPrompt = null; showToast('📲 App installed'); });
+
+    // Phone back button: first closes a question, then returns to Today, only then leaves the app
+    window.addEventListener('popstate', () => {
+        if (isWatchViewActive) return;
+        if (askOpen) closeAsk(null);
+        showTab('today');
+    });
 
     // =========================================================
     // DAY PLAN: the time planned for a day simply becomes that day's targets.
@@ -5881,6 +5945,7 @@
     window.newGoal = newGoal;
     window.stopGoal = stopGoal;
     window.againGoal = againGoal;
+    window.installApp = installApp;
 
     init();
 </script>
