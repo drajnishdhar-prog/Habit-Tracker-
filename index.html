@@ -2016,6 +2016,24 @@
         body.watch-mode-active #askCard.night .ask-buttons { width: calc(var(--u) * 84); margin: 0 auto; gap: calc(var(--u) * 2); }
         body.watch-mode-active #askCard.night .ask-btn { min-height: calc(var(--u) * 17.5); font-size: calc(var(--u) * 6); padding: 0 calc(var(--u) * 3); }
         body.watch-mode-active #askCard.night .ask-btn:last-child { width: 78%; align-self: center; }
+
+        .ask-end { text-align: center; color: var(--text-secondary); margin-top: 10px; font-variant-numeric: tabular-nums; }
+        .ask-stepper.minutes .ask-step-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .ask-stepper.minutes .ask-step-value { grid-column: 1 / -1; order: -1; }
+        .ask-stepper.minutes .ask-step-btn { width: 100%; min-width: 0; }
+
+        .ask-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+        .ask-chips .ask-step-btn { min-width: 0; padding: 0 4px; font-weight: 700; }
+        .limit-set { margin: 4px 0 14px; }
+        .limit-set summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+        .limit-set .plan-opt { display: flex; min-height: 44px; align-items: center; }
+        #askCard.picking-flat { --u: 4px; }
+        #askCard.picking-flat .pick-list { gap: 6px; max-height: 56vh; overflow-y: auto; }
+        #askCard.picking-flat .pick { width: 100%; height: 58px; border-radius: 16px; padding: 0 14px 0 8px; gap: 12px; color: var(--text-primary); background: color-mix(in srgb, var(--c) 14%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--bg-card)); }
+        #askCard.picking-flat .pick-icon { width: 42px; height: 42px; padding: 3px; }
+        #askCard.picking-flat .pick-icon > span { font-size: 18px; background: var(--bg-card); }
+        #askCard.picking-flat .pick-text strong { font-size: 1rem; }
+        #askCard.picking-flat .pick-text small { font-size: .82rem; color: var(--text-secondary); }
     </style>
 </head>
 <body>
@@ -2445,6 +2463,7 @@
     function habitExtras(h) {
         const x = {};
         if (typeof h.morning === 'boolean') x.morning = h.morning;
+        if (typeof h.askLimit === 'boolean') x.askLimit = h.askLimit;
         if (typeof h.checkMin === 'number' || h.checkMin === null) x.checkMin = h.checkMin;
         return x;
     }
@@ -2688,7 +2707,9 @@
             t.runs = [was.run, ...t.runs].filter(Boolean).slice(0, 12);
             t.run = randomText(8);
             t.runAt = Date.now();
+            if (!('limit' in patch)) t.limit = 0;
         }
+        if (!busy(t)) t.limit = 0;
     }
 
     function setActiveDate(dayKey) {
@@ -2986,7 +3007,7 @@
             store.timer = {
                 run: String(t.run || ''), runs: Array.isArray(t.runs) ? t.runs.map(String) : [], runAt: Number(t.runAt) || 0,
                 isRunning: !!(t.isRunning && t.startTime), startTime: t.startTime || null, accumulatedMs: Number(t.accumulatedMs) || 0,
-                selectedHabitId: Number(t.selectedHabitId) || null, sid: String(t.sid || randomText(8)), confirmedAt: Number(t.confirmedAt) || 0, subject: subjectOf(t.subject) ? t.subject : null, at: t.at
+                selectedHabitId: Number(t.selectedHabitId) || null, sid: String(t.sid || randomText(8)), confirmedAt: Number(t.confirmedAt) || 0, limit: Number(t.limit) || 0, subject: subjectOf(t.subject) ? t.subject : null, at: t.at
             };
         }
         if (store.joining) delete store.joining;
@@ -3238,7 +3259,7 @@
     function askDialog({ title, text = '', big = '', body = null, buttons, closeIf = null, expires = 0 }) {
         if (askOpen) closeAsk(null);
         const card = document.getElementById('askCard');
-        card.classList.remove('picking', 'night');
+        card.classList.remove('picking', 'picking-flat', 'night');
         card.innerHTML = '';
         holdBack();
         const add = (cls, value) => {
@@ -3289,9 +3310,16 @@
         return box;
     }
 
-    function askMinutes(title, text, start) {
+    function askMinutes(title, text, start, from = 0) {
         let mins = start;
-        const body = stepper('Time to log', () => formatDuration(mins), s => { mins = Math.max(5, Math.min(1440, mins + s)); }, [-60, -15, 15, 60]);
+        const end = document.createElement('div');
+        end.className = 'ask-end';
+        const clock = ms => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        const showEnd = () => { end.textContent = from && from + mins * 60000 <= Date.now() + 60000 ? `${clock(from)} to ${clock(from + mins * 60000)}` : ''; };
+        const body = stepper('Time to log', () => formatDuration(mins), s => { mins = Math.max(5, Math.min(1440, mins + s)); showEnd(); }, [-60, -15, -5, 5, 15, 60]);
+        body.classList.add('minutes');
+        body.appendChild(end);
+        showEnd();
         return askDialog({
             title, text, body,
             buttons: [{ label: 'Log this time', value: () => mins, kind: 'main' }, { label: 'Cancel', value: null }]
@@ -3360,9 +3388,14 @@
     window.addEventListener('scroll', () => { if (isWatchViewActive && !askOpen) requestAnimationFrame(curvePicker); }, { passive: true });
 
     async function openHabitPicker() {
+        const id = await pickActivity('Choose activity', 'Close', watchOrdered());
+        if (id) await chooseHabit(id);
+    }
+
+    async function pickActivity(title, closeLabel, list, expires = 0) {
         const body = document.createElement('div');
         body.className = 'pick-list';
-        watchOrdered().forEach(h => {
+        list.forEach(h => {
             const b = document.createElement('button');
             const full = h.target > 0 && h.logged >= h.target;
             const pct = h.target > 0 ? Math.min(100, h.logged / h.target * 100) : (h.logged ? 100 : 0);
@@ -3374,11 +3407,11 @@
             b.onclick = () => { buzz('tap'); closeAsk(h.id); };
             body.appendChild(b);
         });
-        const answer = askDialog({ title: 'Choose activity', body, buttons: [{ label: 'Close', value: null }] });
-        document.getElementById('askCard').classList.add('picking');
-        curvePicker();
-        const id = await answer;
-        if (id) await chooseHabit(id);
+        const answer = askDialog({ title, body, buttons: [{ label: closeLabel, value: null }], expires });
+        const card = document.getElementById('askCard');
+        card.classList.add(isWatchViewActive ? 'picking' : 'picking-flat');
+        if (isWatchViewActive) curvePicker();
+        return answer;
     }
 
     // Watch back button: an open list or question is one step of its own, so back closes it and not the app
@@ -4031,7 +4064,7 @@
         const root = document.documentElement.style;
         root.setProperty('--slide-x', x + 'px');
         root.setProperty('--slide-y', y + 'px');
-        document.getElementById('watchCheck').textContent = `27-2 | ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height} | s ${Math.round(scrollX)},${Math.round(scrollY)} | v ${x},${y}` + (v ? ` ${Math.round(v.width)}x${Math.round(v.height)} z${v.scale.toFixed(2)}` : '');
+        document.getElementById('watchCheck').textContent = `27-4 | ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height} | s ${Math.round(scrollX)},${Math.round(scrollY)} | v ${x},${y}` + (v ? ` ${Math.round(v.width)}x${Math.round(v.height)} z${v.scale.toFixed(2)}` : '');
     }
     if (window.visualViewport) ['scroll', 'resize'].forEach(n => window.visualViewport.addEventListener(n, followWindow));
     window.addEventListener('scroll', followWindow, { passive: true });
@@ -5100,20 +5133,24 @@
             commit();
             showToast(`▶ ${name}`);
             buzz('start');
+            await askLimit(h.id);
             return;
         }
         const old = findHabit(timerState.selectedHabitId);
         const label = timerLabel(old) || 'Timer';
         const mins = await timerMinutes();
         if (mins === null) return;
+        const left = restOf(mins);
+        const began = await beganWhen(name, left);
         const studied = studyBooking();
         withUndo(`${label} +${formatDuration(mins)} ✓  ▶ ${name}`, () => {
             wakeDayIfNeeded();
-            bookTimer(mins, { ...start, startTime: Date.now() });
+            bookTimer(mins, { ...start, startTime: began });
         });
         if (old) afterLog(old.id, old.logged);
         buzz('start');
         await askAfterStudy(studied);
+        if (!left) await askLimit(h.id);
     }
 
     // Remembers what was being studied, so the questions can be asked once the time is logged
@@ -5694,6 +5731,7 @@
         document.getElementById('planOptions').innerHTML = `
             <div class="setting-row"><strong>Ask "still on it?" every</strong><select onchange="setDefaultCheck(this.value)">${opts(store.prefs.checkMin)}</select></div>
             <div class="setting-help" style="margin-bottom:12px;">☀️ = morning activity. It stays on top on the watch until it is done. The time next to it is how often the running timer asks; Sleep is never asked.</div>
+            <details class="limit-set"><summary>Ask "how long?" when it starts</summary>${list.filter(h => !isSleepId(h.id)).map(h => `<label class="plan-opt"><input type="checkbox" ${asksLimit(h.id) ? 'checked' : ''} onchange="setAskLimit(${h.id}, this.checked)"> ${escapeAttr(h.name)}</label>`).join('')}</details>
             ${studyHabit() ? `<div class="plan-q usual"><div class="plan-done">Usual questions a day</div>${SUBJECTS.map(s => `<label class="plan-q-item"><span>${s.name}</span><input type="number" inputmode="numeric" min="0" max="500" value="${usualQ()[s.key]}" onfocus="this.select()" onchange="setUsualQuestions('${s.key}', this.value)"></label>`).join('')}</div>` : ''}
             ${list.map(h => `
                 <div class="setting-row">
@@ -5788,7 +5826,17 @@
 
     function lastYes() { return Math.max(timerState.startTime || 0, timerState.confirmedAt || 0); }
 
+    // Moment the chosen time was used up (0 = none chosen)
+    function limitHitAt() {
+        const t = store.timer;
+        if (!t.limit || !t.isRunning || !t.startTime) return 0;
+        return t.startTime + t.limit * 60000 - (t.accumulatedMs || 0);
+    }
+    function limitOpen() { const at = limitHitAt(); return !!at && Date.now() >= at && (timerState.confirmedAt || 0) < at; }
+
     function checkDue() {
+        if (limitHitAt() && Date.now() < limitHitAt()) return false;   // the chosen time is still running
+        if (limitOpen()) return true;
         const mins = timerState.isRunning ? checkMinutes(timerState.selectedHabitId) : 0;
         return mins > 0 && Date.now() - lastYes() >= mins * 60000;
     }
@@ -5915,12 +5963,24 @@
         }
         if (document.hidden || askOpen) return;
         buzz('goal');
-        const sure = Math.round((timerState.accumulatedMs + lastYes() - timerState.startTime) / 60000);
         const sid = timerState.sid;
+        const limit = limitOpen() ? store.timer.limit : 0;
+        const late = limit ? mins - limit : 0;
+        const next = limit && late < 5 ? likelyNext(h) : null;
         const pick = await askDialog({
-            title: `Still on ${timerLabel(h)}?`,
-            text: `Timer: ${formatDuration(mins)}`,
-            buttons: [
+            title: limit ? `${shortName(h)}: ${formatDuration(limit)} done` : `Still on ${timerLabel(h)}?`,
+            text: limit && late < 5 ? 'What now?' : `Timer: ${formatDuration(mins)}`,
+            buttons: limit ? [
+                ...(late < 5 ? [
+                    ...(next ? [{ label: `Finished, start ${shortName(next)}`, value: 'next', kind: 'main' }] : []),
+                    { label: 'Finished', value: 'log', kind: next ? '' : 'main' }
+                ] : [
+                    { label: `Stopped at ${formatDuration(limit)}`, value: 'ontime', kind: 'main' },
+                    { label: `Just finished: ${formatDuration(mins)}`, value: 'log' }
+                ]),
+                { label: 'Still going', value: 'yes' },
+                { label: 'Another time', value: 'fix' }
+            ] : [
                 { label: 'Yes, still on it', value: 'yes', kind: 'main' },
                 { label: 'Just finished: log it', value: 'log' },
                 { label: 'I stopped earlier', value: 'fix' }
@@ -5929,13 +5989,118 @@
         });
         if (!pick || timerState.sid !== sid) return;
         if (pick === 'yes') { setTimer({ confirmedAt: Date.now() }); commit(); return; }
-        const real = pick === 'log' ? await timerMinutes() : await askMinutes(h.name, 'How long was it really?', Math.max(5, sure));
+        const real = pick === 'ontime' ? limit : pick === 'fix' ? await askMinutes(h.name, `The timer ran ${formatDuration(mins)}. Take off the extra time.`, Math.max(5, mins), oneStretch())
+            : limit ? Math.max(1, Math.round(getElapsedSeconds() / 60)) : await timerMinutes();
         if (real === null || timerState.sid !== sid) return;
         const before = findHabit(h.id).logged;
         const studied = studyBooking();
-        withUndo(`${timerLabel(h)} +${formatDuration(real)} logged`, () => bookTimer(real));
+        const left = restOf(real);
+        const start = pick === 'next' && next ? { selectedHabitId: next.id, isRunning: true, startTime: Date.now() } : {};
+        withUndo(`${timerLabel(h)} +${formatDuration(real)} logged${pick === 'next' && next ? `  ▶ ${shortName(next)}` : ''}`, () => bookTimer(real, start));
         afterLog(h.id, before);
         await askAfterStudy(studied);
+        await askRest(h.id, left);
+    }
+
+    // After a class usually comes the way to the next place
+    function likelyNext(h) {
+        const x = habits.find(o => /travel|commute/i.test(o.name));
+        return x && x.id !== h.id && /tuition|coaching|class/i.test(h.name || '') ? x : null;
+    }
+
+    // What stays over when less than the running timer is logged: { from, to } in ms, or null
+    function restOf(mins) {
+        if (!timerState.isRunning) return null;
+        const over = getElapsedSeconds() * 1000 - mins * 60000;
+        return over >= 5 * 60000 - 30000 ? { from: Date.now() - over, to: Date.now() } : null;
+    }
+
+    async function askRest(oldId, left) {
+        if (!left) return;
+        const day = getActiveDateKey();
+        const mins = Math.round((left.to - left.from) / 60000);
+        const first = likelyNext(findHabit(oldId) || {});
+        const list = watchOrdered().filter(h => h.id !== oldId && !isSleepId(h.id)).sort((a, b) => (first && b.id === first.id ? 1 : 0) - (first && a.id === first.id ? 1 : 0));
+        const id = await pickActivity(`Where did ${formatDuration(mins)} go?`, 'Skip', list, 15 * 60000);
+        const h = id && findHabit(id);
+        if (!h) return;
+        const clock = new Date(left.from).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        const free = getElapsedSeconds() < 1;
+        const how = free ? await askDialog({
+            title: `${shortName(h)} since ${clock}`,
+            text: 'Is it over?',
+            buttons: [
+                { label: `Finished: log ${formatDuration(mins)}`, value: 'log', kind: 'main' },
+                { label: 'Still on it: keep timing', value: 'run' },
+                { label: 'Cancel', value: null }
+            ],
+            expires: 15 * 60000
+        }) : 'log';
+        if (!how) return;
+        if (how === 'run' && getElapsedSeconds() < 1) {
+            setTimer({ selectedHabitId: h.id, subject: null, isRunning: true, startTime: left.from, accumulatedMs: 0, confirmedAt: Date.now(), sid: randomText(8) });
+            commit();
+            showToast(`▶ ${h.name} since ${clock}`);
+            buzz('start');
+            return;
+        }
+        const before = h.logged;
+        withUndo(`${h.name} +${formatDuration(mins)} logged`, () => writeSession(day, h.id, randomText(8), mins, Math.round(left.from / 1000)));
+        afterLog(h.id, before);
+        if (isStudyId(h.id)) await askAfterStudy({ sub: null });
+    }
+
+    // Switching after a forgotten timer: did the new activity begin when the old one ended?
+    async function beganWhen(name, left) {
+        if (!left) return Date.now();
+        const clock = new Date(left.from).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        const pick = await askDialog({
+            title: `▶ ${name}`,
+            text: 'Since when?',
+            buttons: [{ label: `Since ${clock} (${formatDuration(Math.round((left.to - left.from) / 60000))})`, value: 'then', kind: 'main' }, { label: 'From now', value: 'now' }]
+        });
+        return pick === 'then' ? left.from : Date.now();
+    }
+
+    // "How long?" The timer already runs while this is asked, so it can simply be ignored
+    const LAST_LIMIT_KEY = 'habitTrackerLastLimit_v1';
+    function asksLimit(id) {
+        const h = store.habits[id];
+        return !!h && !isSleepId(id) && h.askLimit !== false;
+    }
+    function setAskLimit(id, on) { editHabit(id, { askLimit: on }); commit(); }
+
+    async function askLimit(id) {
+        const h = findHabit(id);
+        if (!h || !asksLimit(id) || !timerState.isRunning || timerState.selectedHabitId !== id) return;
+        const sid = timerState.sid, run = store.timer.run;
+        const last = safeJsonParse(localStorage.getItem(LAST_LIMIT_KEY), {}) || {};
+        let mins = Number(last[id]) || (/tuition|coaching/i.test(h.name) ? 60 : Math.max(15, Math.min(120, h.target || 60)));
+        const body = document.createElement('div');
+        const chips = document.createElement('div');
+        chips.className = 'ask-chips';
+        (h.target && h.target <= 60 ? [15, 30, 60] : [60, 90, 120]).forEach(n => {
+            const b = document.createElement('button');
+            b.className = 'ask-step-btn';
+            b.textContent = formatDuration(n);
+            b.onclick = () => { buzz('tap'); closeAsk(n); };
+            chips.appendChild(b);
+        });
+        const step = stepper('', () => formatDuration(mins), d => { mins = Math.max(5, Math.min(720, mins + d)); }, [-15, -5, 5, 15]);
+        body.append(chips, step);
+        const pick = await askDialog({
+            title: `▶ ${shortName(h)}: how long?`,
+            body,
+            buttons: [{ label: 'Set this time', value: () => mins, kind: 'main' }, { label: 'No limit', value: null }],
+            expires: 3 * 60000,
+            closeIf: () => store.timer.run !== run || !timerState.isRunning
+        });
+        if (!pick || store.timer.run !== run || timerState.sid !== sid) return;
+        last[id] = pick;
+        localStorage.setItem(LAST_LIMIT_KEY, JSON.stringify(last));
+        setTimer({ limit: pick });
+        commit();
+        showToast(`${shortName(h)}: asks after ${formatDuration(pick)}`);
     }
 
     // =========================================================
@@ -6260,16 +6425,28 @@
     }
 
     // Minutes to log for the current timer. Asks if it clearly ran too long. null = cancelled.
+    // Start of a timer that ran without a pause, so that its end can be shown as a clock time
+    function oneStretch() { return timerState.isRunning && !timerState.accumulatedMs ? timerState.startTime : 0; }
+
     async function timerMinutes() {
         const mins = Math.max(1, Math.round(getElapsedSeconds() / 60));
         const h = findHabit(timerState.selectedHabitId);
         if (!h) return mins;
+        const chosen = limitOpen() ? store.timer.limit : 0;
+        if (chosen && mins - chosen >= 5) {
+            const pick = await askDialog({
+                title: `${shortName(h)}: how long was it?`,
+                text: `You chose ${formatDuration(chosen)}, the timer ran ${formatDuration(mins)}.`,
+                buttons: [{ label: formatDuration(chosen), value: chosen, kind: 'main' }, { label: formatDuration(mins), value: mins }, { label: 'Another time', value: -1 }, { label: 'Cancel', value: null }]
+            });
+            return pick === -1 ? askMinutes(h.name, `The timer ran ${formatDuration(mins)}. Take off the extra time.`, mins, oneStretch()) : pick;
+        }
         const limit = isSleepId(h.id) ? 720 : Math.max(240, h.target * 1.5);
         if (mins <= limit) return mins;
         return askMinutes(
             `${h.name}: timer ran ${formatDuration(mins)}`,
-            'Was it left on by mistake? Set the real time.',
-            h.target > 0 ? h.target : 60
+            'Left on by mistake? Take off the extra time.',
+            mins, oneStretch()
         );
     }
 
@@ -6351,9 +6528,11 @@
         if (!id) { showToast('Add an activity first'); return; }
         if (isStudyId(id) && !timerState.accumulatedMs) { await studySheet(); return; }
         if (isSleepId(id) && !timerState.accumulatedMs) { await goToSleep(); return; }
+        const fresh = !timerState.accumulatedMs;
         setTimer({ isRunning: true, startTime: Date.now(), selectedHabitId: id });
         commit();
         buzz('start');
+        if (fresh) await askLimit(id);
     }
 
     // Tap on a watch tile's round button: start it. If another one was running, that one is logged by itself.
@@ -6373,6 +6552,8 @@
             const old = findHabit(timerState.selectedHabitId);
             const mins = await timerMinutes();
             if (mins === null) return;
+            const left = restOf(mins);
+            start.startTime = await beganWhen(shortName(next), left);
             const studied = studyBooking();
             withUndo(`${old ? timerLabel(old) : 'Timer'} +${formatDuration(mins)} ✓  ▶ ${next.name}`, () => {
                 wakeDayIfNeeded();
@@ -6381,9 +6562,11 @@
             if (old) afterLog(old.id, old.logged);
             buzz('start');
             await askAfterStudy(studied);
+            if (!left) await askLimit(id);
             return;
         }
         buzz('start');
+        await askLimit(id);
     }
 
     // Activity changed in the selector while time is already on the clock: ask whose time it is
@@ -6406,13 +6589,16 @@
             const mins = pick === 'log' ? await timerMinutes() : 0;
             if (!pick || mins === null) { renderSelect(); return; }
             if (pick === 'log') {
+                const left = running ? restOf(mins) : null;
+                const began = running ? await beganWhen(shortName(next), left) : null;
                 const studied = studyBooking();
                 withUndo(`${timerLabel(old)} +${formatDuration(mins)} ✓`, () => {
                     wakeDayIfNeeded();
-                    bookTimer(mins, { selectedHabitId: next.id, isRunning: running, startTime: running ? Date.now() : null });
+                    bookTimer(mins, { selectedHabitId: next.id, isRunning: running, startTime: began });
                 });
                 afterLog(old.id, old.logged);
                 await askAfterStudy(studied);
+                if (running && !left) await askLimit(next.id);
                 return;
             }
         }
@@ -6436,12 +6622,14 @@
         if (mins === null) return;
         const before = h.logged;
         const studied = studyBooking();
+        const left = restOf(mins);
         withUndo(`${timerLabel(h)} +${formatDuration(mins)} logged`, () => {
             wakeDayIfNeeded();
             bookTimer(mins);
         });
         afterLog(h.id, before);
         await askAfterStudy(studied);
+        await askRest(h.id, left);
         return true;
     }
 
@@ -6733,6 +6921,7 @@
     window.copyPlan = copyPlan;
     window.clearPlan = clearPlan;
     window.setMorning = setMorning;
+    window.setAskLimit = setAskLimit;
     window.setHabitCheck = setHabitCheck;
     window.setDefaultCheck = setDefaultCheck;
     window.showWeeklyNow = showWeeklyNow;
