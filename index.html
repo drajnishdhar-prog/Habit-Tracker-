@@ -2034,6 +2034,9 @@
         #askCard.picking-flat .pick-icon > span { font-size: 18px; background: var(--bg-card); }
         #askCard.picking-flat .pick-text strong { font-size: 1rem; }
         #askCard.picking-flat .pick-text small { font-size: .82rem; color: var(--text-secondary); }
+
+        .week-beyond { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+        .week-beyond strong { color: var(--accent-green); }
     </style>
 </head>
 <body>
@@ -4064,7 +4067,7 @@
         const root = document.documentElement.style;
         root.setProperty('--slide-x', x + 'px');
         root.setProperty('--slide-y', y + 'px');
-        document.getElementById('watchCheck').textContent = `27-4 | ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height} | s ${Math.round(scrollX)},${Math.round(scrollY)} | v ${x},${y}` + (v ? ` ${Math.round(v.width)}x${Math.round(v.height)} z${v.scale.toFixed(2)}` : '');
+        document.getElementById('watchCheck').textContent = `27-5 | ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height} | s ${Math.round(scrollX)},${Math.round(scrollY)} | v ${x},${y}` + (v ? ` ${Math.round(v.width)}x${Math.round(v.height)} z${v.scale.toFixed(2)}` : '');
     }
     if (window.visualViewport) ['scroll', 'resize'].forEach(n => window.visualViewport.addEventListener(n, followWindow));
     window.addEventListener('scroll', followWindow, { passive: true });
@@ -6205,11 +6208,12 @@
                 <div class="week-big">${formatDuration(w.covered)}<small> / ${formatDuration(w.target)}</small></div>
                 <div class="week-track big"><span style="width:${w.pct}%; background-color:var(--accent)"></span></div>
                 <div class="week-sub"><span>${w.pct}% of the plan${prev.days ? arrow(w.pct - prev.pct) : ''}</span><span>${w.days} ${w.days === 1 ? 'day' : 'days'} logged</span></div>
+                ${over > 0 ? `<div class="week-sub week-beyond"><span>Beyond the plan</span><strong>+${formatDuration(over)}</strong></div>` : ''}
             </div>
             <div class="range-tabs week-tabs">${tabs.map(([t, l]) => `<button class="range-tab ${t === weekTab ? 'active' : ''}" onclick="setWeekTab('${t}')">${l}</button>`).join('')}</div>
             <div class="week-list">${rows}</div>
             ${prev.days && weekTab !== 'study' ? '<div class="week-foot">▲ ▼ compared with the week before</div>' : ''}
-            ${over > 0 && weekTab !== 'study' ? `<div class="week-foot">${formatDuration(over)} above or outside the plan is not counted here.</div>` : ''}`;
+            `;
     }
 
     async function showWeeklyReport(sunday) {
