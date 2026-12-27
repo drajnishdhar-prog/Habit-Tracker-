@@ -2002,6 +2002,20 @@
         .bar-chart-grid.month-days .bar-label-bottom { overflow: visible; white-space: nowrap; min-height: 1.2em; }
         #apHabitBreakdown .month-row { grid-template-columns: 34px 1fr 108px; }
         #apShare .stacked-bar { background-color: var(--border-color); }
+
+        html.own-scroll.watch-lock #watchView { padding-bottom: 80vh; }
+
+        /* Bedtime question */
+        #askCard.night { text-align: center; }
+        #askCard.night .ask-btn { min-height: 56px; font-size: 1.1rem; font-weight: 700; }
+        body.watch-mode-active #askCard .ask-btn.main { background: #2440c8; color: #fff; border: 2px solid #8b9bff; }
+        body.watch-mode-active #askCard.night { --u: min(1vmin, 4.56px); background: none; border: none; box-shadow: none; padding: calc(var(--u) * 7) 0 calc(var(--u) * 14); margin: 0 auto; width: 100%; max-width: none; }
+        body.watch-mode-active #askCard.night .ask-title { font-size: calc(var(--u) * 5); padding: 0; margin: 0 auto calc(var(--u) * 1.5); width: calc(var(--u) * 62); line-height: 1.3; }
+        body.watch-mode-active #askCard.night .ask-text { font-size: calc(var(--u) * 4.4); margin: 0; }
+        body.watch-mode-active #askCard.night .ask-big { font-size: calc(var(--u) * 7.6); margin: 0 0 calc(var(--u) * 2); }
+        body.watch-mode-active #askCard.night .ask-buttons { width: calc(var(--u) * 84); margin: 0 auto; gap: calc(var(--u) * 2); }
+        body.watch-mode-active #askCard.night .ask-btn { min-height: calc(var(--u) * 17.5); font-size: calc(var(--u) * 6); padding: 0 calc(var(--u) * 3); }
+        body.watch-mode-active #askCard.night .ask-btn:last-child { width: 78%; align-self: center; }
     </style>
 </head>
 <body>
@@ -3224,7 +3238,7 @@
     function askDialog({ title, text = '', big = '', body = null, buttons, closeIf = null, expires = 0 }) {
         if (askOpen) closeAsk(null);
         const card = document.getElementById('askCard');
-        card.classList.remove('picking');
+        card.classList.remove('picking', 'night');
         card.innerHTML = '';
         holdBack();
         const add = (cls, value) => {
@@ -3940,6 +3954,12 @@
     // On a real watch the browser may not move the page by finger at all; only up/down happens, done here
     const ownScroll = () => isWatchViewActive && onWatch();
     let drag = null, glide = 0, stoppedGlide = false;
+    // Last position that is ever shown; empty space stays below it
+    function lastTop() { return Math.max(0, Math.round(document.getElementById('watchCheck').getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.72)); }
+    function scrollOwn(el, pos) { el.scrollTop = el === document.scrollingElement ? Math.min(pos, lastTop()) : pos; }
+    window.addEventListener('scroll', () => {   // the turning edge of the watch scrolls by itself
+        if (ownScroll() && !askOpen && window.scrollY > lastTop() + 1) window.scrollTo(0, lastTop());
+    }, { passive: true });
     const scroller = () => askOpen ? document.getElementById('askBackdrop') : document.scrollingElement;
     document.addEventListener('touchstart', e => {
         if (!ownScroll()) return;
@@ -3959,7 +3979,7 @@
             drag.moving = true;
             drag.y = y;
         }
-        drag.el.scrollTop = drag.top + drag.y - y;
+        scrollOwn(drag.el, drag.top + drag.y - y);
         drag.track.push([e.timeStamp, y]);
         if (drag.track.length > 6) drag.track.shift();
     };
@@ -3975,7 +3995,7 @@
             last = now;
             pos += v * dt;
             v *= Math.pow(0.996, dt);
-            d.el.scrollTop = pos;
+            scrollOwn(d.el, pos);
             glide = Math.abs(v) > 0.03 && Math.abs(d.el.scrollTop - pos) < 2 ? requestAnimationFrame(step) : 0;
         };
         glide = requestAnimationFrame(step);
@@ -4011,7 +4031,7 @@
         const root = document.documentElement.style;
         root.setProperty('--slide-x', x + 'px');
         root.setProperty('--slide-y', y + 'px');
-        document.getElementById('watchCheck').textContent = `27-1 | ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height} | s ${Math.round(scrollX)},${Math.round(scrollY)} | v ${x},${y}` + (v ? ` ${Math.round(v.width)}x${Math.round(v.height)} z${v.scale.toFixed(2)}` : '');
+        document.getElementById('watchCheck').textContent = `27-2 | ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height} | s ${Math.round(scrollX)},${Math.round(scrollY)} | v ${x},${y}` + (v ? ` ${Math.round(v.width)}x${Math.round(v.height)} z${v.scale.toFixed(2)}` : '');
     }
     if (window.visualViewport) ['scroll', 'resize'].forEach(n => window.visualViewport.addEventListener(n, followWindow));
     window.addEventListener('scroll', followWindow, { passive: true });
@@ -5708,26 +5728,29 @@
 
     // After "going to sleep": how the day went, and tomorrow's plan in one tap
     async function nightGlance(finished, next, undo) {
-        const rows = dayGlance(finished);
-        const hits = rows.filter(r => r.state === 'hit').length;
+        const snap = historyData[finished];
         const ready = !!planFor(next);
         const hadPlan = !!planFor(finished);
-        const name = dayLabel(next).split(',')[0];
-        const pick = await askDialog({
-            title: `🌙 ${dayLabel(finished)}: ${hits} of ${rows.length} done`,
-            text: ready ? `Sleep timer is on. ${name}'s plan is ready.` : `Sleep timer is on. What about ${name}?`,
-            body: glanceList(rows),
+        // After midnight "कल" would be the wrong word, so the day is named
+        const name = next === getLocalDateKey() ? parseDateKey(next).toLocaleDateString('hi-IN', { weekday: 'long' }) : 'कल';
+        const usual = { label: 'रोज़ वाला प्लान', value: null };
+        const answer = askDialog({
+            title: '🌙 नींद का टाइमर चालू है',
+            text: snap && snap.totalTarget ? 'आज प्लान में से इतना हुआ' : '',
+            big: snap && snap.totalTarget ? `${formatDuration(snap.effectiveCovered)} / ${formatDuration(snap.totalTarget)}` : '',
             buttons: [
-                hadPlan && !ready ? { label: `${name}: same plan as today`, value: 'same', kind: 'main' } : { label: ready ? 'Good night' : `${name}: usual targets`, value: null, kind: 'main' },
-                ...(hadPlan && !ready ? [{ label: `${name}: usual targets`, value: null }] : []),
-                ...(isWatchViewActive ? [] : [{ label: `Change ${name}'s plan`, value: 'edit' }]),
-                { label: 'Not sleeping yet', value: 'undo' }
+                ...(ready ? [{ label: 'ठीक है, शुभ रात्रि', value: null, kind: 'main' }]
+                    : hadPlan ? [{ label: `${name} भी यही प्लान`, value: 'same', kind: 'main' }, usual] : [{ ...usual, kind: 'main' }]),
+                ...(isWatchViewActive ? [] : [{ label: `${name} का प्लान बदलें`, value: 'edit' }]),
+                { label: 'अभी नहीं सोना', value: 'undo' }
             ],
             expires: 10 * 60000,
             closeIf: () => getActiveDateKey() !== next || !timerState.isRunning
         });
+        document.getElementById('askCard').classList.add('night');
+        const pick = await answer;
         if (pick === 'undo') undo();
-        if (pick === 'same') { setPlan(next, targetsOf(finished)); commit(); showToast(`${name}: same plan as today ✓`); }
+        if (pick === 'same') { setPlan(next, targetsOf(finished)); commit(); showToast(`${name} भी यही प्लान ✓`); }
         if (pick === 'edit') openPlan(next);
     }
 
