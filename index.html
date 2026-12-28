@@ -2037,6 +2037,15 @@
 
         .week-beyond { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
         .week-beyond strong { color: var(--accent-green); }
+
+        /* Watch: running timer a little less bright by day; dawn colours while asleep */
+        body.watch-mode-active #watchStartStopBtn.running { background: #e0a040; color: #1f1400; }
+        body.watch-mode-active #watchView.sleeping #watchSleepBtn { background: #e8b79a; color: #3a1f13; border-color: transparent; font-weight: 700; }
+        body.watch-mode-active #watchView.sleeping #watchStartStopBtn { background: #1b1d2a; color: #c9c4d6; border: 1px solid #3a3d52; }
+        body.watch-mode-active #watchView.sleeping .watch-btn-log { background: #1b1d2a; color: #c9c4d6; border: 1px solid #3a3d52; }
+        body.watch-mode-active #watchView.sleeping .watch-btn-reset { background: #12131b; color: #a9a7b8; border: 1px solid #2c2e3e; }
+        body.watch-mode-active #watchView.sleeping #watchTimerDisplay { color: #e9dccb; }
+        body.watch-mode-active #watchView.sleeping #watchRing { filter: saturate(.35) brightness(.72); }
     </style>
 </head>
 <body>
@@ -4067,7 +4076,7 @@
         const root = document.documentElement.style;
         root.setProperty('--slide-x', x + 'px');
         root.setProperty('--slide-y', y + 'px');
-        document.getElementById('watchCheck').textContent = `27-5 | ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height} | s ${Math.round(scrollX)},${Math.round(scrollY)} | v ${x},${y}` + (v ? ` ${Math.round(v.width)}x${Math.round(v.height)} z${v.scale.toFixed(2)}` : '');
+        document.getElementById('watchCheck').textContent = `28-1 | ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height} | s ${Math.round(scrollX)},${Math.round(scrollY)} | v ${x},${y}` + (v ? ` ${Math.round(v.width)}x${Math.round(v.height)} z${v.scale.toFixed(2)}` : '');
     }
     if (window.visualViewport) ['scroll', 'resize'].forEach(n => window.visualViewport.addEventListener(n, followWindow));
     window.addEventListener('scroll', followWindow, { passive: true });
@@ -5091,16 +5100,35 @@
         const mine = timerState.selectedHabitId === h.id && (timerState.isRunning || timerState.accumulatedMs > 0);
         const now = mine ? timerSubject() : null;
         const body = document.createElement('div');
-        body.className = 'ask-list';
+        const round = isWatchViewActive;
+        body.className = round ? 'pick-list' : 'ask-list';
+        const roundRow = (icon, name, note, color, pct, value) => {
+            const b = document.createElement('button');
+            b.className = 'pick' + (note ? '' : ' plain');
+            b.style.setProperty('--c', color);
+            b.style.setProperty('--p', pct);
+            b.innerHTML = `<span class="pick-icon"><span>${icon}</span></span><span class="pick-text"><strong>${name}</strong>${note ? `<small>${note}</small>` : ''}</span>`;
+            b.onclick = () => { buzz('tap'); closeAsk(value); };
+            return b;
+        };
         const list = SUBJECTS.filter(s => !now || s.key !== now.key);
-        list.forEach(s => {
+        if (round) {
+            if (mine) body.append(roundRow('✓', 'Finish and log', '', '#22c55e', 100, 'finish'),
+                timerState.isRunning ? roundRow('⏸', 'Break', '', '#f59e0b', 100, 'pause') : roundRow('▶', 'Continue', '', '#6366f1', 100, 'pause'));
+            list.forEach(s => {
+                const day = getActiveDateKey(), t = qTarget(day, s.key), done = qDone(day, s.key), mins = minutesOn(day, 't' + s.key);
+                body.appendChild(roundRow({ phy: '⚛️', che: '🧪', bio: '🧬', mat: '📐' }[s.key.slice(0, 3).toLowerCase()] || s.name[0], s.name,
+                    `${done}${t ? ` of ${t}` : ''}${t && done >= t ? ' ✓' : ' questions'}${mins ? ` • ${formatDuration(mins)}` : ''}`, s.color, t ? Math.min(100, done / t * 100) : 0, s.key));
+            });
+            if (!mine) body.appendChild(roundRow('▶', 'No subject', 'just start', '#64748b', 0, 'none'));
+        } else list.forEach(s => {
             const b = document.createElement('button');
             b.className = 'ask-choice';
             b.innerHTML = `<span class="dot" style="background-color:${s.color}"></span><span class="ask-choice-text">${mine ? 'Switch to ' : ''}${s.name}<small>${subjectSummary(s.key)}</small></span>`;
             b.onclick = () => closeAsk(s.key);
             body.appendChild(b);
         });
-        if (mine) {
+        if (mine && !round) {
             const top = document.createElement('div');
             top.className = 'ask-list study-now';
             [['finish', '✓ Finish and log', 'main'], ['pause', timerState.isRunning ? '⏸ Break' : '▶ Continue', '']].forEach(([v, label, kind]) => {
@@ -5112,11 +5140,13 @@
             });
             body.prepend(top);
         }
-        const pick = await askDialog({
+        const asking = askDialog({
             title: mine ? `${now ? now.name : h.name}: ${formatDuration(Math.round(getElapsedSeconds() / 60))}` : 'Which subject?',
             body,
-            buttons: [...(mine ? [] : [{ label: 'No subject, just start', value: 'none' }]), { label: 'Close', value: null }]
+            buttons: [...(mine || round ? [] : [{ label: 'No subject, just start', value: 'none' }]), { label: 'Close', value: null }]
         });
+        if (round) { document.getElementById('askCard').classList.add('picking'); curvePicker(); }
+        const pick = await asking;
         if (!pick) return;
         if (pick === 'finish') {
             if (getElapsedSeconds() >= 30) await logSession();
@@ -6479,6 +6509,8 @@
         document.querySelector('.watch-timer-card').classList.toggle('on', running);
 
         const asleep = running && isSleepId(timerState.selectedHabitId);
+        document.getElementById('watchView').classList.toggle('sleeping', asleep);
+        if (asleep) document.getElementById('watchStartStopBtn').textContent = '❚❚ Pause';
         ['sleepBtn', 'watchSleepBtn'].forEach(id => {
             const b = document.getElementById(id);
             if (!b) return;
